@@ -1,6 +1,5 @@
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { KeyboardEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/atoms/button';
 import { Card } from '@/components/atoms/card';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden';
 import { cn } from '@/lib/cn';
@@ -10,25 +9,12 @@ import { InfoPopover, type InfoPopoverProps } from '@/lib/info-popover';
 /** The heat level of a day, from `heatLevel(pct)`: 0 for no log, then 1-39, 40-69, 70-99, 100 %. */
 export type CalendarGridLevel = 0 | 1 | 2 | 3 | 4;
 
-/** How the month is shown: the heat grid, or a text table of the same days. */
-export type CalendarGridView = 'grid' | 'list';
-
 /** The `DaySummary` of one day, as the product computes it. */
 export interface CalendarGridDay {
   /** The day as `YYYY-MM-DD`. */
   date: string;
   /** The heat level that paints the day. */
   level: CalendarGridLevel;
-  /**
-   * A short count shown after the share in the list view, formatted by the product, such as "3/4"
-   * for 3 habits met of 4 due; left out, the share shows alone. Not shown on a day with no share.
-   */
-  detail?: string;
-  /**
-   * Why the day has no share, such as "Not here yet", with `pct: null`: the list reads it in its
-   * blank cell and never shows it. In the grid `dayLabel` says it.
-   */
-  blankLabel?: string;
   /** The share of the due habits met, from 0 to 100; `null` leaves the day as its number alone. */
   pct: number | null;
 }
@@ -45,16 +31,8 @@ export interface CalendarGridDayInfo {
   today: boolean;
 }
 
-/** The texts of the list view, passed by the product in its language. */
-export interface CalendarGridLabels {
-  /** The header of the completion column of the list, such as "Completion". */
-  completion: string;
-  /** The header of the date column of the list, such as "Date". */
-  date: string;
-}
-
 export interface CalendarGridProps {
-  /** Names the grid and the list, such as "October 2026". */
+  /** Names the grid, such as "October 2026". */
   'aria-label': string;
   /** Extra classes for layout, such as width or margin; never to restyle the component. */
   className?: string;
@@ -67,13 +45,6 @@ export interface CalendarGridProps {
   days: CalendarGridDay[];
   /** Explains the shares: an info button in the top start corner of the card opens it in a Popover. */
   info?: InfoPopoverProps;
-  /** The headers of the list view; the grid needs none. */
-  labels?: CalendarGridLabels;
-  /**
-   * The page's button to switch the view, such as "View as list": at the end of the legend row in
-   * the grid view, below the table in the list view.
-   */
-  legendAction?: ReactNode;
   /** The language of the day names, dates and numbers, such as `es`; the browser's by default. */
   locale?: string;
   /** The month shown, as `YYYY-MM`. */
@@ -90,8 +61,6 @@ export interface CalendarGridProps {
   selectedDate?: string;
   /** Today as `YYYY-MM-DD`, in the person's time zone; its number is underlined. */
   today?: string;
-  /** `grid` for the heat grid, `list` for a text table of the days with a summary. */
-  view?: CalendarGridView;
   /** The first day of the week, as the product's `week_start_day`: 0 is Monday, 6 is Sunday. */
   weekStartDay?: number;
 }
@@ -139,8 +108,7 @@ const levels: CalendarGridLevel[] = [0, 1, 2, 3, 4];
  * stop, the arrows move by day and week, Home and End to the edges of the week (with Control, of
  * the month), and Page Up and Page Down ask the product for the previous or next month. The days
  * of the neighbouring months leave their cells in the first and last week empty. The grid sits in
- * a Card with a legend of the five levels below it, and `view="list"` shows the same days as a
- * text table in the same Card.
+ * a Card with a legend of the five levels below it.
  */
 export function CalendarGrid({
   'aria-label': ariaLabel,
@@ -148,15 +116,12 @@ export function CalendarGrid({
   dayLabel,
   days,
   info,
-  labels,
-  legendAction,
   locale,
   month,
   onMonthChange,
   onSelectDay,
   selectedDate,
   today,
-  view = 'grid',
   weekStartDay = 0,
 }: CalendarGridProps) {
   const gridRef = useRef<HTMLTableElement>(null);
@@ -232,63 +197,6 @@ export function CalendarGrid({
     event.preventDefault();
     go(move());
   };
-
-  if (view === 'list') {
-    const listed = days
-      .filter((day) => inMonth(day.date))
-      .sort((a, b) => (a.date < b.date ? -1 : 1));
-    return (
-      <div className={cn('flex flex-col gap-3', className)}>
-        <Card padding="sm" className="relative overflow-x-auto scrollbar-brand">
-          {info && (
-            <div data-part="info" className="-mx-2 -mt-2">
-              <InfoPopover {...info} />
-            </div>
-          )}
-          <table className="w-full border-collapse text-left">
-            <caption className="sr-only">{ariaLabel}</caption>
-            <thead>
-              <tr className="border-b border-border">
-                <th scope="col" className="py-2 pr-4 text-xs font-semibold text-fg-muted">
-                  {labels?.date}
-                </th>
-                <th scope="col" className="py-2 text-right text-xs font-semibold text-fg-muted">
-                  {labels?.completion}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {listed.map((day) => (
-                <tr key={day.date} className="border-b border-border">
-                  <th scope="row" className="py-1 pr-4 font-normal">
-                    <Button variant="ghost" size="sm" onClick={() => onSelectDay(day.date)}>
-                      {capitalize(format({ dateStyle: 'full' }, parseIso(day.date)))}
-                    </Button>
-                  </th>
-                  <td className="py-1 text-right text-sm font-semibold text-fg tabular-nums">
-                    {day.pct === null ? (
-                      <VisuallyHidden>{day.blankLabel}</VisuallyHidden>
-                    ) : (
-                      percent.format(day.pct / 100)
-                    )}
-                    {day.pct !== null && day.detail && (
-                      <>
-                        {' '}
-                        <span data-part="detail" className="ms-2 font-normal text-fg-muted">
-                          {day.detail}
-                        </span>
-                      </>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
-        {legendAction && <div className="flex justify-end">{legendAction}</div>}
-      </div>
-    );
-  }
 
   return (
     // Seven 44 px days fit any phone column, so the grid never scrolls sideways on a phone. Below
@@ -403,23 +311,20 @@ export function CalendarGrid({
           </tbody>
         </table>
       </Card>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {/* Each day names its share, so the legend is a visual key only. */}
-        <div
-          aria-hidden="true"
-          className="flex items-center gap-1 text-2xs font-medium text-fg-muted tabular-nums"
-        >
-          {percent.format(0)}
-          {levels.map((level) => (
-            <span
-              key={level}
-              data-level={level}
-              className={cn('size-3.5 rounded-sm', heatClasses[level])}
-            />
-          ))}
-          {percent.format(1)}
-        </div>
-        {legendAction}
+      {/* Each day names its share, so the legend is a visual key only. */}
+      <div
+        aria-hidden="true"
+        className="flex items-center gap-1 text-2xs font-medium text-fg-muted tabular-nums"
+      >
+        {percent.format(0)}
+        {levels.map((level) => (
+          <span
+            key={level}
+            data-level={level}
+            className={cn('size-3.5 rounded-sm', heatClasses[level])}
+          />
+        ))}
+        {percent.format(1)}
       </div>
     </div>
   );

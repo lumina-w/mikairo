@@ -35,10 +35,8 @@ export { CalendarGrid } from '@/components/organisms/calendar-grid';
 export type {
   CalendarGridDay,
   CalendarGridDayInfo,
-  CalendarGridLabels,
   CalendarGridLevel,
   CalendarGridProps,
-  CalendarGridView,
 } from '@/components/organisms/calendar-grid';
 export { ConfirmDialog } from '@/components/organisms/confirm-dialog';
 export type {

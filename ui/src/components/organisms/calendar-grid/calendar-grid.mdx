@@ -10,12 +10,12 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-The CalendarGrid is the month of the calendar screen (`/calendar`): every day of the month is a button painted by its heat level, with its number and the share of its scheduled habits met, and it opens that day's detail. The days of the neighbouring months leave their cells in the first and last week empty. The grid sits in a [Card](?path=/docs/atoms-card--docs) with the `sm` padding. A legend of the five heat levels sits below, with a slot at its end for the page's "View as list" button, and `view="list"` shows the same days as a text table of [Button](?path=/docs/atoms-button--docs) dates and shares. It follows the WAI-ARIA grid pattern: one tab stop, and the arrow keys move between days. It never changes the month by itself: the page composes a [PeriodNavigator](?path=/docs/molecules-periodnavigator--docs) above it, and Page Up and Page Down ask the page for the month through `onMonthChange`.
+The CalendarGrid is the month of the calendar screen (`/calendar`): every day of the month is a button painted by its heat level, with its number and the share of its scheduled habits met, and it opens that day's detail. The days of the neighbouring months leave their cells in the first and last week empty. The grid sits in a [Card](?path=/docs/atoms-card--docs) with the `sm` padding. A legend of the five heat levels sits below. It follows the WAI-ARIA grid pattern: one tab stop, and the arrow keys move between days. It never changes the month by itself: the page composes a [PeriodNavigator](?path=/docs/molecules-periodnavigator--docs) above it, and Page Up and Page Down ask the page for the month through `onMonthChange`.
 
 ## When to use
 
 - **The month at a glance:** the calendar screen, one summary per day from the product's `DaySummary`.
-- **The same month without colour:** the list view, for a person who prefers text or reads with a screen reader.
+- **The same month week by week, with each habit:** Use the [WeekTable](?path=/docs/organisms-weektable--docs) with its weeks as groups.
 - **Choosing a date in a form:** Use the [Calendar](?path=/docs/molecules-calendar--docs) molecule; the CalendarGrid opens a day, it does not set a value.
 - **Months or years of history:** Use the heatmap of the dashboard or the habit detail.
 
@@ -27,13 +27,13 @@ The CalendarGrid is the month of the calendar screen (`/calendar`): every day of
 4. **Today:** its number underlined, with `aria-current="date"`.
 5. **Selected day:** the day whose detail is open, with a 2 px `fg` ring 2 px off the day.
 6. **Neighbouring days:** the cells of the previous and next month, left empty so the first day sits under its weekday.
-7. **Legend:** 0 %, the five level swatches and 100 %, in `fg-muted` and hidden from assistive technology, as each day names its share; then `legendAction`, such as the page's "View as list" button.
+7. **Legend:** 0 %, the five level swatches and 100 %, in `fg-muted` and hidden from assistive technology, as each day names its share.
 
 <ThemePreview of={CalendarGridStories.Playground} layout="light" />
 
 ## Variants
 
-The month as a grid of days, the current one or a past one with a day open, or as a list of days.
+The month as a grid of days, the current one or a past one with a day open.
 
 ### Current month
 
@@ -70,37 +70,6 @@ Every day has its summary, and the day whose detail is open is ringed.
       part: 'Selected ring',
       token: '--mk-color-fg',
       utility: 'ring-2 ring-fg ring-offset-2',
-    },
-  ]}
-/>
-
-### List
-
-`view="list"` shows the days with a summary as a table in the same Card: the full date, a button that opens the day, and its share, followed by the day's `detail` in `fg-muted` when the product passes one, such as "3/4" for 3 habits met of 4 due. A day with no share is a blank cell that reads its `blankLabel`, such as Still open. `legendAction`, such as View as grid, sits below the table.
-
-**When to use:** when the person asks for the list, through the button the page passes in `legendAction`.
-
-**When not to use:** as the only view of the month; the grid is the default.
-
-<ThemePreview of={CalendarGridStories.List} layout="rows" />
-
-<ComponentTokens
-  componentColumn
-  rows={[
-    {
-      part: 'Row line',
-      token: '--mk-color-border',
-      utility: 'border-b border-border',
-    },
-    {
-      part: 'Headers',
-      token: '--mk-color-fg-muted',
-      utility: 'text-xs font-semibold',
-    },
-    {
-      part: 'Detail',
-      token: '--mk-color-fg-muted',
-      utility: 'ms-2 font-normal text-fg-muted',
     },
   ]}
 />
@@ -380,8 +349,8 @@ Each level has its own text color, `on-heatmap-0` to `on-heatmap-4`, which keeps
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The grid is a table with the `grid` role, named by `aria-label`, with a column header for each weekday, and the list view is a table with a caption and headers.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each painted day shows its share as text, and `view="list"` gives the month with no colour at all.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The grid is a table with the `grid` role, named by `aria-label`, with a column header for each weekday.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each painted day shows its share as text.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The day number and share take an ink chosen for each level, in both themes.
 - [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two dimensions. Seven 44 px days fit a 320 px column, so the grid never scrolls sideways.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrows, Home, End, Page Up and Page Down move between days and months, and Enter or Space open a day.
@@ -450,9 +419,6 @@ Each level has its own text color, `on-heatmap-0` to `on-heatmap-4`, which keeps
 
 - **Grid name:** the month and year, such as October 2026, through `aria-label`.
 - **Day label:** the date, its share and its state, such as 27 October: 71 % met, selected; a day with no share says why, such as 30 October: not here yet.
-- **List headers:** one or two words, sentence case: Date, Completion.
-- **Blank label:** why a day has no share, in two to four words, such as Still open, Not here yet or Nothing was due; it is read, not shown.
-- **Legend action:** the page's button, such as View as list or View as grid.
 - **Language:** every text comes in through props, translated by the product; dates and shares follow `locale`.
 
 ## Do and don't
@@ -490,20 +456,6 @@ Each level has its own text color, `on-heatmap-0` to `on-heatmap-4`, which keeps
         Leave the month fixed while Page Up and Page Down promise a move.
         <PracticeExample>
           <code>{'onMonthChange={() => undefined}'}</code>
-        </PracticeExample>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        Offer the list view next to the legend.
-        <PracticeExample>
-          <code>{'legendAction={<Button variant="ghost">View as list</Button>}'}</code>
-        </PracticeExample>
-      </td>
-      <td>
-        Leave the heat colours as the only way to read the month.
-        <PracticeExample>
-          <code>{'legendAction={undefined} and no list'}</code>
         </PracticeExample>
       </td>
     </tr>

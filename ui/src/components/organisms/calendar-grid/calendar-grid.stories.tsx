@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
-import { Button } from '@/components/atoms/button';
 import { Text } from '@/components/atoms/text';
 import {
   CalendarGrid,
@@ -16,7 +15,7 @@ function october(lastDay: number): CalendarGridDay[] {
   return Array.from({ length: lastDay }, (_, index) => {
     const day = index + 1;
     const date = `2026-10-${String(day).padStart(2, '0')}`;
-    if (day === 4) return { date, pct: null, level: 0, blankLabel: 'Nothing was due' };
+    if (day === 4) return { date, pct: null, level: 0 };
     const pct = day === 12 ? 0 : day === 27 ? 71 : shares[(day * 7) % shares.length]!;
     return { date, pct, level: heatmapLevel(pct / 100) };
   });
@@ -49,24 +48,13 @@ const meta = {
     weekStartDay: 0,
     days: october(28),
     dayLabel,
-    labels: {
-      date: 'Date',
-      completion: 'Completion',
-    },
-    legendAction: (
-      <Button variant="ghost" size="sm" onClick={fn()}>
-        View as list
-      </Button>
-    ),
     onSelectDay: fn(),
     onMonthChange: fn(),
   },
   argTypes: {
     dayLabel: { control: false },
     days: { control: false },
-    labels: { control: false },
     info: { control: false },
-    legendAction: { control: false },
   },
   // The grid fills its column, so the preview gives it the whole width.
   decorators: [
@@ -86,22 +74,6 @@ export const Playground: Story = {};
 export const PastMonth: Story = {
   tags: ['!dev'],
   args: { days: october(31), today: '2026-11-09', selectedDate: '2026-10-27' },
-};
-
-export const List: Story = {
-  tags: ['!dev'],
-  args: {
-    view: 'list',
-    // The product passes the count of each day, met over due, after its share.
-    days: october(7).map((day) =>
-      day.pct === null ? day : { ...day, detail: `${Math.round((day.pct / 100) * 7)}/7` },
-    ),
-    legendAction: (
-      <Button variant="ghost" size="sm" onClick={fn()}>
-        View as grid
-      </Button>
-    ),
-  },
 };
 
 /** The narrowest phone: a 320 px column still fits seven 44 px days. */

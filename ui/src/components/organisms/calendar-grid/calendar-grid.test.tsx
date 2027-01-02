@@ -11,16 +11,11 @@ import {
 import { contrastRatio } from '@/foundations/contrast';
 import tokens from '@/tokens/tokens.json';
 
-const labels = {
-  date: 'Date',
-  completion: 'Completion',
-};
-
 const days: CalendarGridDay[] = [
   { date: '2026-10-01', pct: 100, level: 4 },
   { date: '2026-10-02', pct: 71, level: 3 },
   { date: '2026-10-03', pct: 50, level: 2 },
-  { date: '2026-10-04', pct: null, level: 0, blankLabel: 'Nothing was due' },
+  { date: '2026-10-04', pct: null, level: 0 },
   { date: '2026-10-05', pct: 0, level: 0 },
   { date: '2026-10-06', pct: 20, level: 1 },
 ];
@@ -46,7 +41,6 @@ function renderGrid(props: Partial<CalendarGridProps> = {}) {
       locale="en"
       days={days}
       dayLabel={dayLabel}
-      labels={labels}
       onSelectDay={onSelectDay}
       onMonthChange={onMonthChange}
       {...props}
@@ -99,7 +93,7 @@ describe('CalendarGrid', () => {
     expect(blank).not.toHaveClass('border-dashed');
     expect(blank).not.toHaveAttribute('data-level');
     expect(within(blank).getByText('4')).toHaveAttribute('aria-hidden', 'true');
-    expect(within(blank).queryByText(/%|Nothing was due/)).not.toBeInTheDocument();
+    expect(within(blank).queryByText(/%/)).not.toBeInTheDocument();
   });
 
   it('keeps one tab stop on the selected day, else today (WCAG 2.4.3)', () => {
@@ -198,7 +192,6 @@ describe('CalendarGrid', () => {
           month={month}
           days={[]}
           dayLabel={({ date }) => date}
-          labels={labels}
           locale="en"
           onSelectDay={() => undefined}
           onMonthChange={setMonth}
@@ -226,62 +219,16 @@ describe('CalendarGrid', () => {
     expect(onSelectDay).toHaveBeenLastCalledWith('2026-10-05');
   });
 
-  it('lists a day with no share as a blank that reads why, and still opens it', async () => {
-    const { onSelectDay } = renderGrid({
-      view: 'list',
-      days: [{ date: '2026-10-05', pct: null, level: 0, blankLabel: 'Still open' }],
-    });
-    const open = screen.getByRole('row', { name: /October 5.*Still open/ });
-    expect(within(open).getByText('Still open')).toHaveClass('sr-only');
-    await userEvent.click(within(open).getByRole('button'));
-    expect(onSelectDay).toHaveBeenCalledWith('2026-10-05');
-  });
-
-  it('shows a legend from 0 % to 100 % and the legend action', () => {
-    renderGrid({ legendAction: <button type="button">View as list</button> });
+  it('shows a legend from 0 % to 100 %', () => {
+    renderGrid();
     expect(screen.getByText('0%').closest('[aria-hidden]')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'View as list' })).toBeInTheDocument();
   });
 
-  it('shows the days with a summary as a text table in the list view', async () => {
-    const { onSelectDay } = renderGrid({
-      view: 'list',
-      legendAction: <button type="button">View as grid</button>,
-    });
-    expect(screen.getByRole('button', { name: 'View as grid' })).toBeInTheDocument();
-    expect(screen.queryByRole('grid')).not.toBeInTheDocument();
-    const table = screen.getByRole('table', { name: 'October 2026' });
-    expect(
-      within(table)
-        .getAllByRole('columnheader')
-        .map((cell) => cell.textContent),
-    ).toEqual(['Date', 'Completion']);
-    const rows = within(table).getAllByRole('row').slice(1);
-    expect(rows).toHaveLength(6);
-    expect(rows[0]).toHaveTextContent('Thursday, October 1, 2026100%');
-    expect(rows[3]).toHaveTextContent('Nothing scheduled');
-    await userEvent.click(within(rows[1]!).getByRole('button'));
-    expect(onSelectDay).toHaveBeenCalledWith('2026-10-02');
-  });
-
-  it('shows the count of a day after its share in the list view, never on a day with nothing scheduled', () => {
-    renderGrid({
-      view: 'list',
-      days: [
-        { date: '2026-10-01', pct: 75, level: 3, detail: '3/4' },
-        { date: '2026-10-02', pct: null, level: 0, detail: '0/0', blankLabel: 'Not here yet' },
-      ],
-    });
-    const rows = screen.getAllByRole('row').slice(1);
-    expect(rows[0]).toHaveTextContent(/75%\s3\/4$/);
-    expect(within(rows[0]!).getByText('3/4')).toHaveClass('text-fg-muted');
-    expect(rows[1]).toHaveTextContent(/Not here yet$/);
-    expect(within(rows[1]!).queryByText('0/0')).toBeNull();
-  });
-
-  it('formats dates and shares in the locale', () => {
-    renderGrid({ locale: 'es', view: 'list' });
-    expect(screen.getAllByRole('row')[1]).toHaveTextContent(/^Jueves, 1 de octubre de 2026100\s%$/);
+  it('formats the weekdays and shares in the locale', () => {
+    renderGrid({ locale: 'es' });
+    expect(screen.getAllByRole('columnheader')[0]).toHaveAttribute('abbr', 'lunes');
+    const first = screen.getByRole('button', { name: '2026-10-01 100%' });
+    expect(within(first).getByText(/^100\s%$/)).toBeInTheDocument();
   });
 
   it('keeps the ink of each level at 4.5:1 on its fill, in light and dark (WCAG 1.4.3)', () => {
