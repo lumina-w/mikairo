@@ -111,7 +111,7 @@ def paid_periods(habit) -> list[date]:
     """The start of each period a result of the habit paid, one per transaction."""
     return sorted(
         CoinTransaction.objects.filter(
-            habit=habit, reason__in=("habit_minimum", "habit_target")
+            habit=habit, reason__in=("habit_minimum", "habit_partial", "habit_target")
         ).values_list("period_start", flat=True)
     )
 

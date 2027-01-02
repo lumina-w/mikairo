@@ -242,9 +242,15 @@ went in. Nothing waits for the owner.
   the last word of a long title, in the list and in the cards. Needs `ui/dist`
   built again.
 - [ ] `api`, `web`, `ui`, `docs`: **try the changes of Calendar approved on
-  01-01-2027**, on the branch since that night. The owner allowed two checks, the
-  types of `web` and the `api` tests of habits, focus and gamification; the rest was
-  never run nor seen: the other suites, lint, `docs` and every end-to-end test.
+  01-01-2027**, on the branch since that night. Run once, on `c21fc0dc`: the
+  `api` tests of habits, focus and gamification, 283 passed and 4 failed. Never run
+  nor seen: the types of `web`, the other suites, lint, `docs` and every end-to-end
+  test.
+  - Three failures were in `test_calendar_days.py`: its helper left out the coins of a
+    partial day. Corrected, not run again.
+  - Open, of Sessions: `test_leaving_keeps_no_time_and_charges_once` expects a balance
+    of 98 and gets 90. The charge is right (-2); the other 8 are probably past days
+    settled by the evaluation, not confirmed.
   - The week: its seven days always show a figure and a colour; one day dialog for
     the week and the month, with four results in one row and the habits in a tree by
     area; "Implementar" and "Dejar" over the month.
