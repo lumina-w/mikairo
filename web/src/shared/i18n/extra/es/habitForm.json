@@ -96,7 +96,9 @@
     },
     "description": "Descripción",
     "descriptionHelper": "Opcional. Para qué lo haces o cómo.",
+    "descriptionHelperShort": "Opcional. Para qué o cómo.",
     "descriptionPlaceholder": "Un vaso al despertar y otro con cada comida.",
+    "descriptionPlaceholderShort": "Un vaso al despertar.",
     "link": {
       "legend": "Tipo de hábito",
       "free": "Libre",
@@ -263,6 +265,8 @@
       "today": "Desde hoy",
       "nextMonth": "Desde el primer día del próximo mes",
       "checkpoint": "Este hábito sigue el periodo de su objetivo: del {{start}} al {{end}}.",
+      "checkpointUndated": "Este hábito sigue el periodo de su objetivo.",
+      "goalUndated": "Este hábito sigue el periodo de su meta.",
       "goal": "Este hábito sigue el periodo de su meta: del {{start}} al {{end}}."
     },
     "reminders": {

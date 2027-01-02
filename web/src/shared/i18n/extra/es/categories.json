@@ -2,37 +2,16 @@
   "habits": {
     "title": "Hábitos",
     "new": "Nuevo hábito",
-    "listTitle": "Tus hábitos",
-    "noLabel": "Sin etiqueta",
-    "noArea": "Fuera del árbol",
     "tabs": {
       "label": "Estado de los hábitos",
       "invalid": "Revisa esta pestaña",
       "active": "Activos",
       "archived": "Archivados"
     },
-    "views": {
-      "name": "Cómo ver tus hábitos",
-      "list": "Lista",
-      "area": "Por área",
-      "label": "Por etiqueta"
-    },
     "search": {
       "label": "Buscar hábitos",
       "placeholder": "Busca por nombre",
       "clear": "Borrar la búsqueda"
-    },
-    "filters": {
-      "title": "Filtrar hábitos",
-      "all": "Todos",
-      "kind": "Tipo",
-      "linkType": "Vínculo",
-      "free": "Libre",
-      "calendar": "De calendario",
-      "area": "Área",
-      "category": "Categoría",
-      "subcategory": "Subcategoría",
-      "label": "Etiqueta"
     },
     "kind": {
       "positive": "Construir",
@@ -41,10 +20,6 @@
     "archived": "Archivado",
     "streak": "Racha actual",
     "loading": "Cargando tus hábitos",
-    "loadingMore": "Cargando más hábitos",
-    "loadMore": "Ver más hábitos",
-    "shown": "{{shown}} de {{total}} hábitos",
-    "loadMoreFailed": "No pudimos cargar más hábitos. Intenta de nuevo.",
     "failedTitle": "No pudimos cargar tus hábitos",
     "failed": "Revisa tu conexión e intenta de nuevo.",
     "retry": "Reintentar",

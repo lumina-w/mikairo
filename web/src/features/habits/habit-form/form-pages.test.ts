@@ -100,7 +100,6 @@ describe('the pages of the habit dialog', () => {
     const pages = measure(milliliters);
     expect(names(pages)).toEqual(['measure unit amounts', 'measure more horizon']);
     expect(pageIndexOf(pages, { step: 'horizon' })).toBe(1);
-    expect(names(measure(milliliters, true))).toContain('horizon');
     // Two units take the room of the amounts and of the horizon.
     const both = { ...water, allowed_units: ['milliliters', 'minutes'] } as Subcategory;
     expect(names(measure({ ...milliliters, subcategory: both }))).toEqual([
@@ -125,16 +124,85 @@ describe('the pages of the habit dialog', () => {
     expect(pages).not.toContain('reminders habit');
   });
 
-  it('lets a calendar habit move to another series or goal in an edit, never its link type', () => {
-    const calendar = draft({ linkType: 'calendar' });
-    const link = (value: HabitDraft, wide: boolean) =>
-      names(habitPages(value, { wide, editing: true })).filter((name) => name.startsWith('link'));
-    for (const wide of [true, false]) {
-      expect(link(calendar, wide)).toEqual(['link series', 'link goal']);
-      // A checkpoint takes the place of the goal.
-      expect(link({ ...calendar, checkpoint: 'c1' }, wide)).toEqual(['link series']);
+  /** A habit measured in the units, the first one chosen. */
+  const measured = (units: Subcategory['allowed_units'], patch: Partial<HabitDraft> = {}) =>
+    draft({ subcategory: { ...water, allowed_units: units }, unit: units[0], ...patch });
+  const edit = (value: HabitDraft, wide: boolean) => habitPages(value, { wide, editing: true });
+
+  it('closes the measure of an edit with the horizon on the wide card, never on a phone', () => {
+    const free = measured(['minutes']);
+    expect(names(edit(free, true))).toEqual([
+      'name name label',
+      'fixed',
+      'frequency frequency days end',
+      'measure amounts',
+      'measure more horizon',
+      'reminders reminders',
+    ]);
+    expect(names(edit(free, false))).toEqual([
+      'name name',
+      'name label',
+      'fixed',
+      'frequency frequency',
+      'frequency days',
+      'frequency end',
+      'measure amounts',
+      'measure more',
+      'horizon',
+      'reminders reminders',
+    ]);
+    const pages = edit(free, true);
+    expect(pageIndexOf(pages, { step: 'horizon' })).toBe(4);
+    // Without the start to ask, a second unit leaves room for it.
+    expect(names(edit(measured(['minutes', 'yes_no']), true))).toContain('measure more horizon');
+  });
+
+  it('keeps the horizon of a yes or no habit on a page when it has nothing to join', () => {
+    expect(names(edit(draft(), true))).toContain('horizon');
+    expect(names(edit(measured(['yes_no', 'minutes']), true))).toContain('measure more horizon');
+  });
+
+  it('puts the goal of a calendar habit with its name in an edit on the wide card', () => {
+    const calendar = measured(['minutes'], { linkType: 'calendar' });
+    expect(names(edit(calendar, true))).toEqual([
+      'name name goal label',
+      'link series',
+      'fixed',
+      'frequency frequency end',
+      'measure amounts horizon',
+      'reminders reminders',
+    ]);
+    expect(names(edit(calendar, false))).toEqual([
+      'name name',
+      'name label',
+      'link series',
+      'link goal',
+      'fixed',
+      'frequency frequency',
+      'frequency end',
+      'measure amounts',
+      'horizon',
+      'reminders reminders',
+    ]);
+    // A checkpoint takes the place of the goal.
+    for (const wide of [true, false])
+      expect(names(edit({ ...calendar, checkpoint: 'c1' }, wide)).join()).not.toContain('goal');
+    // A free habit never changes its link.
+    expect(names(edit(draft(), true)).join()).not.toMatch(/link|goal/);
+  });
+
+  it('leads a problem with the goal to the page that holds it', () => {
+    const calendar = measured(['minutes'], { linkType: 'calendar' });
+    for (const [wide, page] of [
+      [true, 'name name goal label'],
+      [false, 'link goal'],
+    ] as const) {
+      const pages = edit(calendar, wide);
+      const holder = pages.filter((item) => holdsProblem(item, 'goal'));
+      expect(names(holder)).toEqual([page]);
+      expect(pages[pageIndexOf(pages, { step: 'link', part: 'goal' })]).toBe(holder[0]);
+      expect(names(pages.filter((item) => holdsProblem(item, 'series')))).toEqual(['link series']);
     }
-    expect(names(habitPages(draft(), { wide: true, editing: true })).join()).not.toContain('link');
   });
 
   it('finds the page of a problem and falls back to the first one of its question', () => {

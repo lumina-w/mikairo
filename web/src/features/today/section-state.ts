@@ -10,6 +10,11 @@ export type TodaySectionId =
   | 'goalsQuarter'
   | 'goalsWeek'
   | 'goalsWeekMonth'
+  /** The habits of the Habits page, organized the same way, and the person's own names. */
+  | 'habitsBuild'
+  | 'habitsOwn'
+  | 'habitsQuit'
+  | 'habitsReview'
   | 'measures'
   | 'quit'
   | 'savings'

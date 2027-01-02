@@ -50,10 +50,10 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 | `/vision/:year/balance` | The balance of a year (flow 28) | Signed in |
 | `/notifications` | Notifications over Today (flow 18): the bell opens the same dialog over any page, in the history state (`FormDialogHost`) | Signed in |
 | `/reports/:horizon?/:periodStart?` | Weekly, monthly, quarterly and yearly reports (flow 17, replaces the Dashboard), one part at a time in `?section=` (`habits`, `areas`, `time`; the summary without it) | Signed in |
-| `/habits` | Habits (flow 07): tabs Active and Archived, views list, by area and by label, title search and filters, kept in the address | Signed in |
+| `/habits` | Habits (flow 07): tabs Active and Archived and title search, kept in the address; sections To review, Build and Quit, the last two filtered, grouped and sorted like those of Today, then the own labels and subcategories; Archived is a history | Signed in |
 | `/archive`, `/categories/:id?` | Redirect to `/habits` (archived tab, by-area view): Habits absorbs them (navigation.md) | Signed in |
 | `/habits/new` | Create a habit (flow 06): opens `/habits` with the form in a dialog of five tabs (`StepDialog`); from any other screen the dialog opens over it. Draft kept on the device | Signed in |
-| `/habits/:id` | Habit detail (flow 07): breadcrumb, Summary (rule, pending change, horizon, streak, stats by week, month or quarter with the extra unit trend) and History (closed results, latest logs); menu to edit, archive or unarchive and delete, each confirmed and disabled offline | Signed in |
+| `/habits/:id` | Habit detail (flow 07): breadcrumb and tabs in `?tab=`: Summary (state, streaks, horizon, what it feeds, rules), Progress (period with arrows and filter, figures, charts), History (a row per period, its logs in a dialog) and Plan for a calendar habit; menu to edit, archive or unarchive and delete, each confirmed and disabled offline | Signed in |
 | `/habits/:id/edit` | Habit edit (flow 07): opens the habit with the form in the same dialog, saved from any page of it; the flow 06 fields that can change, the fixed ones read-only (R26); sends only the changed fields with `updated_at`, keeps the person's changes on `stale_update` | Signed in |
 | `/shop` | Shop (wallet, coin activity, streak freezes) | Signed in |
 | `/settings` and sub-routes (`calendar`, `notifications`, `focus`, `privacy`, `sessions`, `sync`) | Settings; profile, onboarding answers and preferences are on the index (flow 04) | Signed in |
@@ -114,7 +114,7 @@ A summary dialog:
 
 - shows what matters where it opens, not the whole detail;
 - has at most one main action, the one of that page: Today logs, the main page of
-  the thing edits it, Calendar has none;
+  the thing edits it (an archived habit is unarchived), Calendar has none;
 - always has the link "See full detail", which opens the page;
 - never opens another dialog over itself: its links go to pages;
 - is defined once, by the module that owns the thing, and the others reuse it;
@@ -189,11 +189,9 @@ as movements, notices or closed goals, has the same format:
 - a row opens its detail when it has more to show;
 - a text of its own when it is empty, and another when the filter finds nothing.
 
-Models: `goals/goal-history.tsx`, `notifications/notifications-dialog.tsx` in a
+Models: `goals/goal-history.tsx`, `habits/habit-detail/habit-history.tsx` (a row
+opens the records of its period), `notifications/notifications-dialog.tsx` in a
 dialog and, for the values of a metric, `goals/goal-metric-block.tsx`.
-
-Still with the dropdown, to change to `HistoryFilter`: the results,
-logs and sessions of a habit and the sessions of a label (`habits/habit-detail/use-history-filter.tsx`).
 
 ## State management
 

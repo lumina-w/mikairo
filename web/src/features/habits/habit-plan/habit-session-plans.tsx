@@ -1,14 +1,19 @@
 import { Pagination, SessionRow, Stack, Text } from '@mikairo/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 import { useMe } from '@/features/account/use-me';
-import { useHistoryFilter } from '@/features/habits/habit-detail/use-history-filter';
+import type { FocusSession } from '@/features/habits/use-habit-detail';
 import { isClosed } from '@/features/sessions/session-blocks';
+import { HistoryFilter } from '@/shared/filters/history-filter';
 import { usePages } from '@/shared/hooks/use-pages';
 import { db } from '@/shared/offline/db';
 
 const PAGE_ROWS = 10;
+
+/** How a closed session can end, as the filter lists them. */
+const STATUSES = ['completed', 'interrupted'] as const;
 
 /** How much of each closed session's plan got done, from the device's own plan rows. */
 async function pastSessions(habitId: string) {
@@ -31,13 +36,13 @@ export function HabitSessionPlans({ habitId, title }: { habitId: string; title: 
   const { t, i18n } = useTranslation('habitDetail');
   const me = useMe();
   const sessions = useLiveQuery(() => pastSessions(habitId), [habitId]) ?? [];
-  const { filtered, filter } = useHistoryFilter({
-    rows: sessions,
-    kindOf: ({ session }) => session.status,
-    label: t('history.byStatus'),
-    nameOf: (status) => t(`plan.sessions.status.${status}`),
-    onChange: () => goTo(1),
-  });
+  const [picked, setPicked] = useState<FocusSession['status']>();
+  const options = STATUSES.filter((status) =>
+    sessions.some(({ session }) => session.status === status),
+  );
+  // A status that goes away with its last session filters nothing.
+  const status = options.find((value) => value === picked);
+  const filtered = sessions.filter(({ session }) => !status || session.status === status);
   const { shown, pagination, goTo } = usePages(filtered, PAGE_ROWS, t('history.sessionPages'));
   if (sessions.length === 0) return null;
   return (
@@ -45,7 +50,21 @@ export function HabitSessionPlans({ habitId, title }: { habitId: string; title: 
       <Text as="h3" variant="title" id={`${habitId}-sessions`}>
         {t('plan.sessions.title')}
       </Text>
-      {filter}
+      {options.length > 1 ? (
+        <HistoryFilter
+          label={t('history.byStatus')}
+          allLabel={t('history.all')}
+          options={options.map((value) => ({
+            value,
+            label: t(`plan.sessions.status.${value}`),
+          }))}
+          value={status}
+          onChange={(value) => {
+            setPicked(value);
+            goTo(1);
+          }}
+        />
+      ) : null}
       <Stack as="ul" gap={1} aria-labelledby={`${habitId}-sessions`}>
         {shown.map(({ session, progress }, index) => (
           <SessionRow

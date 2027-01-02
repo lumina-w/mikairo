@@ -19,7 +19,6 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { useLifeTree } from '@/features/categories/use-life-tree';
-import { useHistoryFilter } from '@/features/habits/habit-detail/use-history-filter';
 import {
   type Label,
   useDeleteLabel,
@@ -33,9 +32,13 @@ import type { FocusSession } from '@/features/habits/use-habit-detail';
 import { useGoalsOf, useLabelHabits, useLabelSessions } from '@/features/labels/use-label-page';
 import { GroupSummary } from '@/features/reports/group-summary';
 import { type ReportHorizon, useReport } from '@/features/reports/use-reports';
+import { HistoryFilter } from '@/shared/filters/history-filter';
 import { usePages } from '@/shared/hooks/use-pages';
 
 const SESSION_ROWS = 10;
+
+/** How a session can be, as the filter lists them. */
+const STATUSES = ['in_progress', 'completed', 'interrupted'] as const;
 
 /** The compliance of the label's habits in the open week, month or quarter (R29). */
 function Compliance({ label }: { label: Label }) {
@@ -86,13 +89,11 @@ function LabelSessions({
 }) {
   const { t, i18n } = useTranslation(['categories', 'sessions', 'habitDetail']);
   const me = useMe();
-  const { filtered, filter } = useHistoryFilter({
-    rows: sessions,
-    kindOf: ({ status }) => status,
-    label: t('habitDetail:history.byStatus'),
-    nameOf: (status) => t(`sessions:list.status.${status}`),
-    onChange: () => goTo(1),
-  });
+  const [picked, setPicked] = useState<FocusSession['status']>();
+  const options = STATUSES.filter((value) => sessions.some(({ status }) => status === value));
+  // A status that goes away with its last session filters nothing.
+  const status = options.find((value) => value === picked);
+  const filtered = sessions.filter((session) => !status || session.status === status);
   const { shown, pagination, goTo } = usePages(
     filtered,
     SESSION_ROWS,
@@ -100,7 +101,21 @@ function LabelSessions({
   );
   return (
     <Stack gap={4}>
-      {filter}
+      {options.length > 1 ? (
+        <HistoryFilter
+          label={t('habitDetail:history.byStatus')}
+          allLabel={t('habitDetail:history.all')}
+          options={options.map((value) => ({
+            value,
+            label: t(`sessions:list.status.${value}`),
+          }))}
+          value={status}
+          onChange={(value) => {
+            setPicked(value);
+            goTo(1);
+          }}
+        />
+      ) : null}
       <ListSection title={t('labels.sessions')}>
         {shown.map((session, index) => (
           <SessionRow

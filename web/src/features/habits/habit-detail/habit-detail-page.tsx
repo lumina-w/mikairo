@@ -10,16 +10,18 @@ import {
   Tabs,
 } from '@mikairo/ui';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { useLifeTree } from '@/features/categories/use-life-tree';
+import { useGoalLinks } from '@/features/goals/use-goal-links';
 import { HabitActions } from '@/features/habits/habit-detail/habit-actions';
 import { HabitHistory } from '@/features/habits/habit-detail/habit-history';
+import { HabitProgress } from '@/features/habits/habit-detail/habit-progress';
 import { HabitSummary } from '@/features/habits/habit-detail/habit-summary';
-import { useGoals, useLabels } from '@/features/habits/habit-form/use-habit-form-data';
-import { branchesOf } from '@/features/habits/habit-list/habit-groups';
+import { useLabels } from '@/features/habits/habit-form/use-habit-form-data';
+import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
 import { HabitPlan } from '@/features/habits/habit-plan/habit-plan';
 import { HabitSessionPlans } from '@/features/habits/habit-plan/habit-session-plans';
 import { useHabit } from '@/features/habits/use-habits';
@@ -27,28 +29,40 @@ import { isApiError } from '@/shared/api/problem';
 import { useOnline } from '@/shared/hooks/use-online';
 import { todayIn } from '@/shared/lib/dates';
 
-const TABS = ['summary', 'history', 'plan'] as const;
+const TABS = ['summary', 'progress', 'history', 'plan'] as const;
 type Tab = (typeof TABS)[number];
 
-function nameIn(item: { name_es: string | null; name_en: string | null }, locale: string): string {
-  const english = locale.startsWith('en');
-  return (english ? item.name_en : item.name_es) ?? item.name_es ?? item.name_en ?? '';
-}
+/** The texts of the summaries it opens too, so opening one never blanks the page. */
+const TEXTS = [
+  'habitDetail',
+  'categories',
+  'common',
+  'goals',
+  'habitForm',
+  'habitList',
+  'onboarding',
+  'routines',
+  'tasks',
+  'today',
+  'vision',
+];
 
-/** `/habits/:id` (flow 07, step 2): where the habit sits, its rules, results and logs, and its menu. */
+/**
+ * `/habits/:id` (flow 07, step 2): Summary, Progress, History and, for a calendar habit, Plan, with
+ * its menu. The goal and the objective of the summary open theirs over the page.
+ */
 export function HabitDetailPage() {
-  const { t, i18n } = useTranslation(['habitDetail', 'categories']);
+  const { t, i18n } = useTranslation(TEXTS);
   const locale = i18n.language;
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const habit = useHabit(id);
   const tree = useLifeTree();
   const labels = useLabels();
-  const goals = useGoals();
   const me = useMe();
   const online = useOnline();
-  const [searchParams] = useSearchParams();
-  const [tab, setTab] = useState<Tab>(searchParams.get('tab') === 'plan' ? 'plan' : 'summary');
+  const [params, setParams] = useSearchParams();
+  const links = useGoalLinks();
   const [failure, setFailure] = useState<string | null>(null);
   const today = me.data ? todayIn(me.data.timezone) : '';
 
@@ -109,7 +123,8 @@ export function HabitDetailPage() {
   const data = habit.data;
   const branch = branchesOf(tree.data ?? []).get(data.subcategory);
   const label = labels.data?.find((item) => item.id === data.label);
-  const goal = goals.data?.find((item) => item.id === data.goal);
+  const tabs = TABS.filter((item) => item !== 'plan' || data.link_type === 'calendar');
+  const tab = tabs.find((item) => item === params.get('tab')) ?? 'summary';
   const crumbs: BreadcrumbItem[] = [
     { label: t('categories:habits.title'), link: <Link to="/habits" /> },
     ...(branch
@@ -135,6 +150,33 @@ export function HabitDetailPage() {
     ...(label ? [{ label: label.name, link: <Link to={`/labels/${label.id}`} /> }] : []),
     { label: data.title, link: <Link to={`/habits/${data.id}`} />, current: true },
   ];
+
+  const names: Record<Tab, string> = {
+    summary: t('page.summary'),
+    progress: t('page.progress'),
+    history: t('history.title'),
+    plan: t('plan.tab'),
+  };
+  const panels: Record<Tab, () => ReactNode> = {
+    summary: () => <HabitSummary habit={data} links={links} onError={setFailure} />,
+    // A new key: the period and the page chosen belong to one habit.
+    progress: () => <HabitProgress key={data.id} habit={data} today={today} />,
+    history: () => <HabitHistory key={data.id} habit={data} today={today} />,
+    plan: () => (
+      <HabitPlan
+        habitId={data.id}
+        online={online}
+        block={
+          data.status === 'archived'
+            ? { kind: 'archived', reason: t('plan.archived') }
+            : online
+              ? null
+              : { kind: 'offline', reason: t('plan.offline') }
+        }
+        history={<HabitSessionPlans habitId={data.id} title={data.title} />}
+      />
+    ),
+  };
 
   return (
     <PageTemplate
@@ -166,61 +208,19 @@ export function HabitDetailPage() {
             {t('page.archivedBody')}
           </Banner>
         ) : null}
-        {goal ? (
-          <Banner
-            tone="info"
-            title={t('page.goal', { goal: goal.title })}
-            dismissLabel={t('page.dismiss')}
-            action={null}
-          >
-            {t('page.goalBody')}
-          </Banner>
-        ) : null}
         <Tabs
           aria-label={t('page.tabs')}
           invalidLabel={t('page.tabsInvalid')}
           value={tab}
-          onValueChange={(value) => setTab(TABS.find((item) => item === value) ?? 'summary')}
-          items={[
-            {
-              value: 'summary',
-              label: t('page.summary'),
-              panel:
-                tab === 'summary' ? (
-                  <HabitSummary habit={data} today={today} onError={setFailure} />
-                ) : null,
-            },
-            {
-              value: 'history',
-              label: t('history.title'),
-              panel: tab === 'history' ? <HabitHistory habit={data} today={today} /> : null,
-            },
-            ...(data.link_type === 'calendar'
-              ? [
-                  {
-                    value: 'plan',
-                    label: t('plan.tab'),
-                    panel:
-                      tab === 'plan' ? (
-                        <HabitPlan
-                          habitId={data.id}
-                          online={online}
-                          block={
-                            data.status === 'archived'
-                              ? { kind: 'archived', reason: t('plan.archived') }
-                              : online
-                                ? null
-                                : { kind: 'offline', reason: t('plan.offline') }
-                          }
-                          history={<HabitSessionPlans habitId={data.id} title={data.title} />}
-                        />
-                      ) : null,
-                  },
-                ]
-              : []),
-          ]}
+          onValueChange={(value) => setParams({ tab: value }, { replace: true })}
+          items={tabs.map((item) => ({
+            value: item,
+            label: names[item],
+            panel: item === tab ? panels[item]() : null,
+          }))}
         />
       </Stack>
+      {links.summary}
     </PageTemplate>
   );
 }

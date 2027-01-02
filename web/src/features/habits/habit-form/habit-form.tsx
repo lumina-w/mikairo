@@ -707,7 +707,11 @@ export function HabitForm({
         title: byEvent
           ? t('create.steps.frequency.calendarTitle')
           : t(`create.steps.${asked}.title`),
-        namesItself: withHorizon || (page?.parts.includes('series') ?? false),
+        namesItself:
+          withHorizon ||
+          (page?.parts.includes('series') ?? false) ||
+          // The name, its description and the label fill the card.
+          (wide && asked === 'name'),
         subtitle:
           draft && asked === 'measure'
             ? measureRule(draft, t, locale)

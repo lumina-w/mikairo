@@ -18,13 +18,13 @@ const base = example<Habit>('getHabit');
 
 function Where() {
   const location = useLocation();
-  return <output data-testid="path">{location.pathname}</output>;
+  return <output data-testid="path">{location.pathname + location.search}</output>;
 }
 
 let habit: Habit;
 let deleted = false;
 
-function renderDetail() {
+function renderDetail(search = '') {
   return renderUi(
     <>
       <Routes>
@@ -33,7 +33,7 @@ function renderDetail() {
       </Routes>
       <Where />
     </>,
-    { route: `/habits/${base.id}` },
+    { route: `/habits/${base.id}${search}` },
   );
 }
 
@@ -89,59 +89,65 @@ describe('the habit detail (flow 07)', { timeout: 20000 }, () => {
     expect(await screen.findByText(/La regla cambia el 28 de diciembre/)).toBeInTheDocument();
   });
 
-  it('lists the closed results and the logs in the history tab', async () => {
-    const { user } = renderDetail();
-    await user.click(await screen.findByRole('tab', { name: 'Historial' }));
-    expect(await screen.findByRole('heading', { name: 'Resultados' })).toBeInTheDocument();
-    expect(await screen.findByText(/Porción/)).toBeInTheDocument();
+  it('says how it stands: its state, its streaks and its horizon so far', async () => {
+    renderDetail();
+    expect(await screen.findByText('Activo')).toBeInTheDocument();
+    expect(screen.getByText('Construir')).toBeInTheDocument();
+    expect(screen.getByText('Racha actual')).toBeInTheDocument();
+    expect(screen.getByText('Mejor racha')).toBeInTheDocument();
+    expect(await screen.findByText('Cumplimiento del horizonte')).toBeInTheDocument();
+    expect(screen.getByText('Hasta hoy; se aprueba con 90 %')).toBeInTheDocument();
   });
 
-  it('shows ten results a page and filters them by result', async () => {
-    const [result] = example<{ results: S['PeriodResult'][] }>('getHabitHistory').results;
-    if (!result) throw new Error('The contract lacks an example');
-    const results = Array.from({ length: 12 }, (_, index): S['PeriodResult'] => ({
-      ...result,
-      id: `r${index}`,
-      habit: base.id,
-      state: index === 11 ? 'failed' : 'target',
-    }));
-    server.use(
-      http.get('/habits/{id}/history', () =>
-        HttpResponse.json({ count: 12, next: null, previous: null, results }),
-      ),
-    );
-    const { user } = renderDetail();
-    await user.click(await screen.findByRole('tab', { name: 'Historial' }));
-    const list = await screen.findByRole('region', { name: 'Resultados' });
-    await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(10));
-    const pages = screen.getByRole('navigation', { name: 'Páginas de los resultados' });
-    await user.click(within(pages).getByRole('button', { name: /siguiente/i }));
-    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
-
-    await user.click(screen.getByRole('combobox', { name: 'Resultado' }));
-    await user.click(await screen.findByRole('option', { name: 'No cumplido' }));
-    expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+  it('leaves out the figures without data', async () => {
+    habit = { ...habit, streaks: [], current_horizon: null };
+    renderDetail();
+    expect(await screen.findByText('Activo')).toBeInTheDocument();
+    expect(screen.queryByText('Racha actual')).not.toBeInTheDocument();
+    expect(screen.queryByText('Cumplimiento del horizonte')).not.toBeInTheDocument();
   });
 
-  it('offers no freeze on a closed failed day: only today can be protected (R19)', async () => {
-    const history = example<{ results: S['PeriodResult'][] }>('getHabitHistory');
-    const failed: S['PeriodResult'] = {
-      ...(history.results[0] as S['PeriodResult']),
-      habit: base.id,
-      state: 'failed',
-      met_minimum: false,
-      met_target: false,
-      protected_by_freeze: false,
-    };
-    server.use(
-      http.get('/habits/{id}/history', () =>
-        HttpResponse.json({ count: 1, next: null, previous: null, results: [failed] }),
-      ),
-    );
+  it('says what it feeds, with the summary of its goal over the page', async () => {
+    const [goal] = example<S['Goal'][]>('listGoals');
+    if (!goal) throw new Error('The contract lacks an example');
+    habit = { ...habit, goal: goal.id };
+    server.use(http.get('/goals', () => HttpResponse.json([goal])));
     const { user } = renderDetail();
-    await user.click(await screen.findByRole('tab', { name: 'Historial' }));
-    expect(await screen.findByRole('heading', { name: 'Resultados' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Proteger/ })).not.toBeInTheDocument();
+    const feeds = within(await screen.findByRole('region', { name: 'Qué alimenta' }));
+    await user.click(feeds.getByRole('link', { name: new RegExp(goal.title) }));
+    expect(await screen.findByRole('dialog', { name: goal.title })).toBeInTheDocument();
+    expect(screen.getByTestId('path')).toHaveTextContent(`/habits/${base.id}`);
+  });
+
+  it('says so when it feeds nothing', async () => {
+    renderDetail();
+    expect(await screen.findByText('No alimenta ninguna meta')).toBeInTheDocument();
+  });
+
+  it('keeps the tab in the address', async () => {
+    const { user } = renderDetail();
+    await user.click(await screen.findByRole('tab', { name: 'Progreso' }));
+    expect(screen.getByTestId('path')).toHaveTextContent('?tab=progress');
+    await user.click(screen.getByRole('tab', { name: 'Historial' }));
+    expect(screen.getByTestId('path')).toHaveTextContent('?tab=history');
+    expect(await screen.findByRole('region', { name: 'Historial' })).toBeInTheDocument();
+  });
+
+  it('opens on the plan of a calendar habit, and only of one', async () => {
+    habit = { ...habit, link_type: 'calendar' };
+    const { unmount } = renderDetail('?tab=plan');
+    expect(await screen.findByRole('tab', { name: 'Plan' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    unmount();
+    habit = { ...habit, link_type: 'free' };
+    renderDetail('?tab=plan');
+    expect(await screen.findByRole('tab', { name: 'Resumen' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.queryByRole('tab', { name: 'Plan' })).not.toBeInTheDocument();
   });
 
   it('archives the habit after confirming', async () => {

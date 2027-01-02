@@ -46,6 +46,7 @@ const habit = (id: string, patch: Partial<Habit> = {}): Habit => ({
   streaks: [],
   current_horizon: null,
   calendar_link_broken: false,
+  follows_calendar: false,
   ...patch,
 });
 const goal = (id: string, patch: Partial<Schemas['Goal']> = {}): Schemas['Goal'] => ({
@@ -188,6 +189,24 @@ describe('filter and organize the habits (flow 07)', () => {
       'daily',
       'weekly',
     ]);
+  });
+
+  it('puts a habit due on the events of its series apart, never under its frequency', async () => {
+    const { filters, groupings } = await organize();
+    const [block] = entriesOf(
+      [habit('Block', { frequency: 'daily', link_type: 'calendar', follows_calendar: true })],
+      branches,
+      [],
+      [],
+    );
+    const all = [block!, ...entries];
+    const byFrequency = groupings.find(({ value }) => value === 'frequency');
+    expect(groupItems(all, byFrequency, 'en').map(({ key }) => key)).toEqual([
+      'daily',
+      'weekly',
+      'byEvent',
+    ]);
+    expect(titles(applyFilters(all, filters, { frequency: ['byEvent'] }))).toEqual(['Block']);
   });
 
   it('sorts by name first, and by the newest', async () => {

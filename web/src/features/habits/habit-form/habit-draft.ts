@@ -274,6 +274,8 @@ export function toHabitCreate(draft: HabitDraft, monthDaysConfirmed = false): Ha
 type Habit = components['schemas']['Habit'];
 type HabitUpdate = components['schemas']['HabitUpdate'];
 
+const horizonOf = (habit: Habit): Horizon => habit.horizon_days ?? 30;
+
 /** The form's values for an existing habit (flow 07, step 2), in what the person types. */
 export function draftFromHabit(
   habit: Habit,
@@ -311,7 +313,7 @@ export function draftFromHabit(
     recurrenceEnd: habit.recurrence_end,
     endDate: habit.end_date ?? '',
     endCount: habit.end_count ?? 10,
-    horizon: habit.horizon_days ?? 30,
+    horizon: horizonOf(habit),
     start: 'today',
     reminders,
   };
@@ -360,8 +362,9 @@ function editableOf(draft: HabitDraft, habit: Habit): Record<(typeof EDITABLE)[n
     recurrence_end: create.recurrence_end,
     end_date: create.end_date ?? null,
     end_count: create.end_count ?? null,
-    // A goal or a checkpoint sets the horizon.
-    horizon_days: habit.goal ? habit.horizon_days : create.horizon_days,
+    // A goal or a checkpoint sets the horizon, also a goal chosen in this edit.
+    horizon_days:
+      habit.goal || habit.checkpoint || draft.goal ? horizonOf(habit) : create.horizon_days,
     // R26: only a calendar habit chooses them here, and it never goes without them.
     calendar_series: draft.linkType === 'calendar' ? draft.series : habit.calendar_series,
     goal: draft.linkType === 'calendar' ? draft.goal : habit.goal,

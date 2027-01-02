@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { Route, Routes, useLocation } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -150,6 +150,33 @@ describe('the label page (R23)', () => {
     const pages = screen.getByRole('navigation', { name: 'Páginas de las sesiones' });
     await user.click(within(pages).getByRole('button', { name: /siguiente/i }));
     expect(within(sessions).getAllByRole('link')).toHaveLength(2);
+  });
+
+  it('filters its sessions by how they ended', async () => {
+    server.use(
+      http.get('/focus/sessions', () =>
+        HttpResponse.json({
+          next: null,
+          previous: null,
+          results: (['completed', 'completed', 'interrupted'] as const).map((status, index) => ({
+            ...session,
+            id: `s${index}`,
+            habit: 'h1',
+            status,
+          })),
+        }),
+      ),
+    );
+    const { user } = renderAt('/labels/casa');
+    const sessions = await screen.findByRole('region', { name: 'Últimas sesiones' });
+    expect(within(sessions).getAllByRole('link')).toHaveLength(3);
+    await user.click(screen.getByRole('button', { name: 'Filtrar' }));
+    const filters = await screen.findByRole('dialog', { name: 'Filtrar' });
+    await user.click(within(filters).getByRole('combobox', { name: /^Estado/ }));
+    await user.click(await screen.findByRole('option', { name: 'Interrumpida' }));
+    await user.keyboard('{Escape}');
+    await user.click(within(filters).getByRole('button', { name: 'Aplicar' }));
+    await waitFor(() => expect(within(sessions).getAllByRole('link')).toHaveLength(1));
   });
 
   it('renames the label and shows a taken name in the field', async () => {

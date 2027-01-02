@@ -23,22 +23,30 @@ const serve = (patch: Partial<Habit> = {}) => {
 function Form() {
   return <output>{formDialogOf(useLocation().state)?.form}</output>;
 }
-const open = (props: { editable?: boolean; title?: string } = {}) => {
+const open = ({ editable = false, title }: { editable?: boolean; title?: string } = {}) => {
   const onClose = vi.fn();
+  const onReactivate = vi.fn();
   const view = renderUi(
     <>
       <Form />
       <Routes>
         <Route
           path="/goals"
-          element={<HabitSummaryDialog habitId={base.id} onClose={onClose} {...props} />}
+          element={
+            <HabitSummaryDialog
+              habitId={base.id}
+              onClose={onClose}
+              {...(title ? { title } : {})}
+              {...(editable ? { editable: true as const, onReactivate } : {})}
+            />
+          }
         />
         <Route path="*" element={<p>Otra página</p>} />
       </Routes>
     </>,
     { route: '/goals' },
   );
-  return { ...view, onClose };
+  return { ...view, onClose, onReactivate };
 };
 
 beforeEach(() => {
@@ -66,6 +74,14 @@ describe('the summary of a habit out of Today (flow 07)', () => {
     expect(within(dialog).queryByRole('button', { name: 'Editar' })).toBeNull();
   });
 
+  it('lists its last periods, the ones of its page', async () => {
+    serve();
+    const { user } = open();
+    await user.click(await screen.findByRole('tab', { name: 'Historial' }));
+    const list = within(await screen.findByRole('region', { name: 'Historial' }));
+    expect(list.getByRole('listitem')).toHaveTextContent(/8 de noviembre de 2026/);
+  });
+
   it('has the plan of a calendar habit', async () => {
     serve({ link_type: 'calendar' });
     open();
@@ -84,11 +100,24 @@ describe('the summary of a habit out of Today (flow 07)', () => {
     );
   });
 
-  it('does not offer to edit an archived habit', async () => {
+  it('reactivates an archived habit in place of editing it, once the summary is closed', async () => {
     serve({ status: 'archived' });
-    open({ editable: true });
-    await screen.findByRole('tab', { name: 'Progreso' });
+    const { user, onClose, onReactivate } = open({ editable: true });
+    await user.click(await screen.findByRole('button', { name: 'Reactivar' }));
     expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
+    expect(onClose).toHaveBeenCalledOnce();
+    await waitFor(() =>
+      expect(onReactivate).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ id: base.id }),
+      ),
+    );
+  });
+
+  it('only reads an archived habit on the other pages', async () => {
+    serve({ status: 'archived' });
+    open();
+    await screen.findByRole('tab', { name: 'Progreso' });
+    expect(screen.queryByRole('button', { name: 'Reactivar' })).toBeNull();
   });
 
   it('keeps the title of the page and says when the habit could not be read', async () => {

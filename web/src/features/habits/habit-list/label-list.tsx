@@ -7,9 +7,8 @@ import type { Label } from '@/features/habits/habit-form/use-habit-form-data';
 /** The person's labels, each opening its page (R23), the ones without habits included. */
 export function LabelList({ labels }: { labels: readonly Label[] }) {
   const { t } = useTranslation('categories');
-  if (labels.length === 0) return null;
   return (
-    <ListSection title={t('labels.title')}>
+    <ListSection headingLevel="h3" title={t('labels.title')}>
       {labels.map((label, index) => (
         <ListRow
           key={label.id}

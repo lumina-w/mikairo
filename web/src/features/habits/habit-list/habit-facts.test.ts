@@ -54,17 +54,23 @@ describe('what the card of a habit says (flow 07)', () => {
     expect(facts({ unit: 'yes_no', minimum: 1, target: 1 }).rules).toEqual([]);
   });
 
-  it('links the parent goal of a sub-goal, or the objective, or says it has none', () => {
+  it('opens the goal or the sub-goal it feeds, or the objective, or says it has none', () => {
     const goal = {
       id: 's1',
       title: 'Sub',
       status: 'active' as const,
       parent: { id: 'g1', title: 'Goal' },
     };
-    expect(facts({}, { goal }).target).toEqual({ label: 'Sub', to: '/goals/g1' });
+    expect(facts({}, { goal }).target).toEqual({
+      label: 'Goal: Sub',
+      opens: { kind: 'goal', id: 's1', title: 'Sub' },
+    });
     expect(
       facts({}, { objective: { id: 'o1', title: 'Objective', closed: false } }).target,
-    ).toEqual({ label: 'Objective', to: '/vision/objectives/o1' });
+    ).toEqual({
+      label: 'Objective: Objective',
+      opens: { kind: 'objective', id: 'o1', title: 'Objective' },
+    });
     expect(facts({}).target).toEqual({ label: 'No goal' });
     expect(facts({}, { goal: undefined }).target).toBeUndefined();
   });
@@ -85,8 +91,8 @@ describe('what the card of a habit says (flow 07)', () => {
     const active = facts(patch);
     expect(active.horizon).toMatch(/^Horizon until .*2027/);
     expect(active.notices).toEqual([
-      'Calendar unlinked',
-      expect.stringMatching(/^Changes on .*2027/),
+      { label: 'Calendar unlinked', tone: 'warning' },
+      { label: expect.stringMatching(/^Changes on .*2027/), tone: 'info' },
     ]);
     const archived = facts({ ...patch, status: 'archived' });
     expect(archived.horizon).toBeUndefined();

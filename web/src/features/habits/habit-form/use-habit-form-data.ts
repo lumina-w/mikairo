@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useVision, type Vision } from '@/features/vision/use-vision';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
@@ -92,6 +93,21 @@ export function useGoals(enabled = true) {
     queryFn: () => unwrap(api.GET('/goals')),
     enabled,
   });
+}
+
+/**
+ * The checkpoint a habit plans, read from the vision as the list of habits does: the one of this
+ * year, or the one before or after it. Nothing while it loads or when it cannot be read.
+ */
+export function useHabitCheckpoint(id: string | null | undefined, today: string, online: boolean) {
+  const year = id && today ? Number(today.slice(0, 4)) : 0;
+  const find = (vision: Vision | null | undefined) =>
+    vision?.objectives.flatMap(({ checkpoints }) => checkpoints).find((item) => item.id === id);
+  const current = useVision(year, today, online).data;
+  const elsewhere = year > 0 && current !== undefined && !find(current);
+  const previous = useVision(elsewhere ? year - 1 : 0, today, online).data;
+  const next = useVision(elsewhere ? year + 1 : 0, today, online).data;
+  return find(current) ?? find(previous) ?? find(next);
 }
 
 /** A goal a habit of `area` can join on `today`: active and not over (flow 06). */

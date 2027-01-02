@@ -29,6 +29,7 @@ import {
   toHabitUpdate,
 } from '@/features/habits/habit-form/habit-draft';
 import {
+  CalendarGoalField,
   FrequencyStep,
   HorizonStep,
   LabelField,
@@ -44,6 +45,7 @@ import {
   isOpenGoalOf,
   useCreateLabel,
   useGoals,
+  useHabitCheckpoint,
   useLabels,
 } from '@/features/habits/habit-form/use-habit-form-data';
 import { branchesOf } from '@/features/habits/habit-list/habit-groups';
@@ -140,6 +142,7 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
 
   const user = me.data;
   const today = user ? todayIn(user.timezone) : '';
+  const checkpoint = useHabitCheckpoint(base?.checkpoint, today, online);
   const limits = enums.data?.limits;
   // A habit that lost its series can still change the rest before it gets another one (R14).
   const problems: DraftProblem[] =
@@ -174,7 +177,11 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
   };
   const tabs = DIALOG_TABS.filter((tab) => tab !== 'place');
   const quit = base.kind === 'negative';
-  const goal = goals.data?.find((item) => item.id === base.goal);
+  const savedGoal = goals.data?.find((item) => item.id === base.goal);
+  // A sub-goal shares the period of its goal.
+  const chosenGoal = goals.data?.find(
+    ({ id, subgoals }) => id === draft.goal || subgoals.some((item) => item.id === draft.goal),
+  );
   const blockedReason = !online ? t('edit.offlineReason') : undefined;
 
   const save = async (confirmed = false) => {
@@ -352,6 +359,26 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
       }}
     />
   );
+  const changeLink = (patch: Partial<HabitDraft>) => {
+    setLinkError(undefined);
+    change(patch);
+  };
+  const openGoals = [
+    // The goal it is in shows too once it is over, so the list never hides the choice.
+    ...(savedGoal && !isOpenGoalOf(savedGoal, branch.area.key, today) ? [savedGoal] : []),
+    ...(goals.data ?? []).filter((item) => isOpenGoalOf(item, branch.area.key, today)),
+  ];
+  const horizonStep = (
+    <HorizonStep
+      draft={draft}
+      update={change}
+      show={show}
+      goal={base.checkpoint ? checkpoint : chosenGoal}
+      checkpoint={Boolean(base.checkpoint)}
+      linked={Boolean(base.checkpoint ?? draft.goal)}
+      fixed
+    />
+  );
   const content: Record<Exclude<FormStep, 'place'>, () => ReactNode> = {
     name: () => (
       <NameStep
@@ -361,6 +388,16 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
         titleError={titleError}
         onTitleChange={() => setTitleError(undefined)}
         only={only}
+        goalField={
+          <CalendarGoalField
+            draft={draft}
+            update={changeLink}
+            show={show}
+            goals={openGoals}
+            linkError={linkError}
+            errorAlone
+          />
+        }
         labelField={labelField}
       />
     ),
@@ -368,18 +405,11 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
       <LinkStep
         wide={wide}
         draft={draft}
-        update={(patch) => {
-          setLinkError(undefined);
-          change(patch);
-        }}
+        update={changeLink}
         show={show}
         only={only}
         calendarReason={undefined}
-        goals={[
-          // The goal it is in shows too once it is over, so the list never hides the choice.
-          ...(goal && !isOpenGoalOf(goal, branch.area.key, today) ? [goal] : []),
-          ...(goals.data ?? []).filter((item) => isOpenGoalOf(item, branch.area.key, today)),
-        ]}
+        goals={openGoals}
         // Its own series is not taken for it.
         series={(series.data ?? [])
           .filter((item) => item.is_active)
@@ -450,16 +480,19 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
       />
     ),
     measure: () => (
-      <MeasureStep
-        draft={draft}
-        update={change}
-        show={show}
-        only={only}
-        fixed
-        errors={measureErrors}
-      />
+      <>
+        <MeasureStep
+          draft={draft}
+          update={change}
+          show={show}
+          only={only}
+          fixed
+          errors={measureErrors}
+        />
+        {only.includes('horizon') ? horizonStep : null}
+      </>
     ),
-    horizon: () => <HorizonStep draft={draft} update={change} show={show} goal={goal} fixed />,
+    horizon: () => horizonStep,
     reminders: () => (
       <StepParts
         only={only}
@@ -481,6 +514,8 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
           ? `${t('edit.rulesTitle')}. ${measureRule(draft, t, locale)}`
           : undefined;
   const shown = page.step === 'place' ? 'name' : page.step;
+  // On the card the name and the series say it in their own label, and the title takes their room.
+  const namesItself = wide && (shown === 'name' || page.parts.includes('series'));
   const next =
     index < pages.length - 1 ? (
       <Button type="button" variant="ghost" onClick={() => goToPage(index + 1)}>
@@ -502,11 +537,13 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
       <HabitDialogFrame
         title={t('habitDetail:edit')}
         pageTitle={
-          page.step === 'fixed'
-            ? t('edit.kind')
-            : calendar && shown === 'frequency'
-              ? t('create.steps.frequency.calendarTitle')
-              : t(`edit.parts.${shown}`)
+          namesItself
+            ? undefined
+            : page.step === 'fixed'
+              ? t('edit.kind')
+              : calendar && shown === 'frequency'
+                ? t('create.steps.frequency.calendarTitle')
+                : t(`edit.parts.${shown}`)
         }
         hint={hint}
         tabs={{

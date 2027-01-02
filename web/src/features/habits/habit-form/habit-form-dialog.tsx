@@ -86,7 +86,6 @@ export function HabitFormDialog({ params, onClose, onSaved }: FormDialogProps) {
           onBack={onBack}
           onClose={onClose}
           busy={busy}
-          compact
           banner={banner}
           actions={action}
           onSubmit={onSubmit}

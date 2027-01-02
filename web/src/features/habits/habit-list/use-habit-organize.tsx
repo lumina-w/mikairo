@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { nameIn, rowStreak } from '@/features/habits/habit-list/habit-groups';
 import type { HabitEntry } from '@/features/habits/habit-list/habit-links';
 import type {
@@ -14,7 +15,8 @@ import type { components } from '@/shared/api/schema.gen';
 type Label = components['schemas']['Label'];
 
 const LINK_TYPES = ['calendar', 'free'] as const;
-const FREQUENCIES = ['daily', 'weekly', 'biweekly', 'monthly', 'quarterly'] as const;
+/** From the most to the least often; a habit due on the events of its series has no frequency. */
+const FREQUENCIES = ['daily', 'weekly', 'biweekly', 'monthly', 'quarterly', 'byEvent'] as const;
 const DAYS_OF = { days: 1, weeks: 7, months: 30 } as const;
 
 /** The value of the habits without a goal, an objective or a label. */
@@ -37,6 +39,13 @@ export const filtersFromAddress = (params: URLSearchParams): ChosenValues =>
       return values.length > 0 ? [[id, values]] : [];
     }),
   );
+
+/** The page with only the habits of an area, or of a category, in the section of the habit. */
+function placePath({ habit }: HabitEntry, area: string, category?: string) {
+  const params = new URLSearchParams({ kind: habit.kind, area });
+  if (category) params.set('category', category);
+  return `/habits?${params.toString()}`;
+}
 
 const streakDays = ({ habit }: HabitEntry) => {
   const streak = rowStreak(habit);
@@ -141,7 +150,7 @@ export function useHabitOrganize(
   const frequency = filter(
     'frequency',
     FREQUENCIES.map((value) => ({ value, label: t(`habitForm:create.frequency.${value}`) })),
-    ({ habit }) => habit.frequency,
+    ({ habit }) => (habit.follows_calendar ? 'byEvent' : habit.frequency),
   );
   const label = filter(
     'label',
@@ -170,13 +179,25 @@ export function useHabitOrganize(
       {
         value: 'area',
         label: t('group.area'),
-        groupOf: ({ branch }) =>
-          branch && {
-            levels: [
-              { key: branch.area.key, label: nameIn(branch.area, locale) },
-              { key: branch.category.key, label: nameIn(branch.category, locale) },
-            ],
-          },
+        groupOf: (entry) => {
+          const { branch } = entry;
+          return (
+            branch && {
+              levels: [
+                {
+                  key: branch.area.key,
+                  label: nameIn(branch.area, locale),
+                  link: <Link to={placePath(entry, branch.area.key)} />,
+                },
+                {
+                  key: branch.category.key,
+                  label: nameIn(branch.category, locale),
+                  link: <Link to={placePath(entry, branch.area.key, branch.category.key)} />,
+                },
+              ],
+            }
+          );
+        },
       },
       { value: 'goal', label: goal.label, groupOf: byName(goal) },
       { value: 'objective', label: objective.label, groupOf: byName(objective) },
@@ -184,9 +205,11 @@ export function useHabitOrganize(
       {
         value: 'frequency',
         label: frequency.label,
-        // From the most to the least often, never by name.
-        groupOf: ({ habit }) => {
-          const order = FREQUENCIES.indexOf(habit.frequency);
+        // In the order of its options, never by name.
+        groupOf: (entry) => {
+          const order = frequency.options.findIndex(
+            ({ value }) => value === frequency.valueOf(entry),
+          );
           const option = frequency.options[order];
           return option && { levels: [{ key: option.value, label: option.label }], order };
         },

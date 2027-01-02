@@ -1,87 +1,94 @@
 import { Stack, Text } from '@mikairo/ui';
 import { useTranslation } from 'react-i18next';
-import { HabitLogs, HabitResults } from '@/features/habits/habit-detail/habit-history-lists';
+import { useMe } from '@/features/account/use-me';
+import { type Charted, HabitChart } from '@/features/habits/habit-detail/habit-chart';
+import { HabitDayMap } from '@/features/habits/habit-detail/habit-day-map';
+import { figuresOf } from '@/features/habits/habit-detail/habit-periods';
 import { HabitRules } from '@/features/habits/habit-detail/habit-rules';
-import {
-  BestStreakKpi,
-  CompletionKpi,
-  HabitTrend,
-} from '@/features/habits/habit-detail/habit-stats';
+import { BestStreakKpi } from '@/features/habits/habit-detail/habit-stats';
+import { ownStreak } from '@/features/habits/habit-detail/habit-streak';
+import { PeriodList } from '@/features/habits/habit-detail/period-list';
+import { RateKpi } from '@/features/habits/habit-detail/progress-figures';
+import { useRecentPeriods } from '@/features/habits/habit-detail/use-habit-periods';
+import type { useKnownHabit } from '@/features/habits/habit-summary/use-known-habit';
 import type { Habit } from '@/features/habits/use-habits';
 import { DetailPanel } from '@/features/today/detail/detail-dialog';
-import type { useHabitWeek } from '@/features/today/detail/use-habit-week';
+import { addDaysLocal, type LocalDate, weekRuleOf, weekStartDayOn } from '@/shared/lib/dates';
 
-type HabitWeek = ReturnType<typeof useHabitWeek>;
-type HabitFigures = Pick<Habit, 'currency' | 'extra_unit' | 'frequency' | 'kind' | 'unit'>;
+type SummaryHabit = Charted & Pick<Habit, 'id' | 'start_date' | 'status' | 'streaks'>;
 
-/** The week of a habit, its share of periods met and its best streak. */
-export function HabitProgressPanel({
-  habit,
-  minimum,
-  week: { stats, history },
-}: {
-  habit: HabitFigures;
-  /** The rule to draw over the points, only when it is on their scale: one per day. */
-  minimum: number | undefined;
-  week: HabitWeek;
-}) {
-  const { t } = useTranslation(['today', 'habitForm']);
-  const guides =
-    minimum && habit.unit !== 'yes_no'
-      ? [
-          {
-            label: t(`habitForm:create.measure.${habit.kind === 'negative' ? 'limit' : 'minimum'}`),
-            value: minimum,
-          },
-        ]
-      : [];
+/** The periods of the chart: two weeks of a daily habit, or the last eight of any other. */
+const CHARTED = { daily: 14, other: 8 } as const;
+/** The days of the map of a yes or no habit: four weeks. */
+const MAP_DAYS = 28;
+/** The rows of a history in a dialog (`web/docs/frontend-architecture.md`, "History"). */
+const ROWS = 6;
+
+/** How a habit goes lately: the chart of its page over its last periods, and two figures. */
+export function HabitProgressPanel({ habit, today }: { habit: SummaryHabit; today: LocalDate }) {
+  const { t } = useTranslation('habitDetail');
+  const weekRule = weekRuleOf(useMe().data);
+  const { periods, loading, error, refetch } = useRecentPeriods(habit, today);
+  const daily = habit.frequency === 'daily';
+  const mapped = daily && habit.unit === 'yes_no';
+  // An archived habit ends with its last period.
+  const to = habit.status === 'archived' ? (periods?.[0]?.end ?? today) : today;
+  const since = addDaysLocal(to, 1 - MAP_DAYS);
+  const from = since < habit.start_date ? habit.start_date : since;
+  const latest = mapped
+    ? periods?.filter(({ start }) => start >= from)
+    : periods?.slice(0, daily ? CHARTED.daily : CHARTED.other);
+  const shown = latest?.reverse();
+  const streak = ownStreak(habit);
   return (
-    <DetailPanel loading={!stats.data && !stats.error} error={stats.error} onRetry={stats.refetch}>
-      {stats.data ? (
+    <DetailPanel loading={loading} error={error} onRetry={refetch}>
+      {!shown ? null : shown.length === 0 ? (
+        <Text tone="muted">{t('progress.noPeriods')}</Text>
+      ) : (
         <>
-          {stats.data.series.some((point) => point.total_value > 0) ? (
-            <HabitTrend habit={habit} stats={stats.data} guides={guides} />
+          {mapped ? (
+            <HabitDayMap
+              habit={habit}
+              periods={shown}
+              from={from}
+              to={to}
+              today={today}
+              weekStartDay={weekStartDayOn(to, weekRule)}
+            />
           ) : (
-            <Text tone="muted">
-              {t(history.hasLogs ? 'detail.weekAtZero' : 'detail.weekEmpty')}
-            </Text>
+            <HabitChart habit={habit} periods={shown} today={today} />
           )}
           <Stack direction="horizontal" gap={3}>
-            <CompletionKpi stats={stats.data} frequency={habit.frequency} fill />
-            <BestStreakKpi best={stats.data.best_streak} frequency={habit.frequency} fill />
+            <RateKpi figures={figuresOf(shown, habit.kind)} habit={habit} fill />
+            {streak ? <BestStreakKpi best={streak.best} frequency={habit.frequency} fill /> : null}
           </Stack>
         </>
-      ) : null}
+      )}
     </DetailPanel>
   );
 }
 
-/** Whether the last days of a habit have nothing to list, so its tab is left out. */
-export const isHistoryEmpty = ({ history }: HabitWeek) =>
-  !history.loading && !history.error && !history.results?.length && !history.logs?.length;
-
-/** The last results and logs of a habit. */
-export function HabitHistoryPanel({
-  habit,
-  week: { history },
-}: {
-  habit: Parameters<typeof HabitResults>[0]['habit'];
-  week: HabitWeek;
-}) {
+/** The last periods of a habit, as its History tab lists them; the page has the rest. */
+export function HabitHistoryPanel({ habit, today }: { habit: SummaryHabit; today: LocalDate }) {
+  const { t } = useTranslation('habitDetail');
+  const { periods, loading, error, refetch } = useRecentPeriods(habit, today);
   return (
-    <DetailPanel loading={history.loading} error={history.error} onRetry={history.refetch}>
-      {history.results?.length ? (
-        <HabitResults habit={habit} results={history.results} headingLevel="h3" />
-      ) : null}
-      {history.logs?.length ? (
-        <HabitLogs habit={habit} logs={history.logs} headingLevel="h3" />
+    <DetailPanel loading={loading} error={error} onRetry={refetch}>
+      {periods ? (
+        <PeriodList
+          habit={habit}
+          periods={periods.slice(0, ROWS)}
+          today={today}
+          empty={t('progress.noPeriods')}
+          headingLevel="h3"
+        />
       ) : null}
     </DetailPanel>
   );
 }
 
 /** What a habit asks for, how often and since when. */
-export function HabitRulesPanel({ week: { habit } }: { week: HabitWeek }) {
+export function HabitRulesPanel({ habit }: { habit: ReturnType<typeof useKnownHabit> }) {
   return (
     <DetailPanel loading={!habit.data && !habit.error} error={habit.error} onRetry={habit.refetch}>
       {habit.data ? <HabitRules habit={habit.data} brief /> : null}

@@ -38,8 +38,6 @@
     },
     "archivedTitle": "Este hábito está archivado",
     "archivedBody": "No recibe registros ni se evalúa. Reactívalo desde el menú para volver a llevarlo.",
-    "goal": "Parte de la meta {{goal}}",
-    "goalBody": "Su horizonte sigue el periodo de la meta.",
     "tabs": "Secciones del hábito",
     "tabsInvalid": "Revisa esta sección",
     "summary": "Resumen",
@@ -64,10 +62,12 @@
         "approved": "Aprobado",
         "failed": "No aprobado",
         "dropped": "Cerrado"
-      }
+      },
+      "rate": "Cumplimiento del horizonte",
+      "soFar": "Hasta hoy; se aprueba con {{threshold}} %",
+      "needed": "Se aprueba con {{threshold}} %"
     },
     "periods": {
-      "name": "Periodo de las estadísticas",
       "navigator": "Periodo mostrado",
       "week": "Semana",
       "month": "Mes",
@@ -83,7 +83,10 @@
         "week": "Semana siguiente",
         "month": "Mes siguiente",
         "quarter": "Trimestre siguiente"
-      }
+      },
+      "noPast": "El hábito empezó en este periodo.",
+      "noLater": "El hábito se archivó en este periodo.",
+      "latest": "Ir al último"
     },
     "met": "{{met}} de {{due}} cumplidos",
     "metIn": {
@@ -100,7 +103,6 @@
     },
     "bestQuarters_one": "trimestre",
     "bestQuarters_other": "trimestres seguidos",
-    "total": "Total del periodo",
     "trend": "Tendencia del periodo",
     "trendPeriod": "Fecha",
     "trendValue": "Registrado",
@@ -129,6 +131,34 @@
       "target": "Ideal",
       "approved": "Aprobado",
       "approved_target": "Aprobado en ideal"
+    },
+    "progress": "Progreso",
+    "status": {
+      "active": "Activo",
+      "archived": "Archivado"
+    },
+    "times_zero": "Sin hacer",
+    "times_one": "Hecho",
+    "times_other": "Hecho {{count}} veces",
+    "relapses_zero": "Sin recaídas",
+    "relapses_one": "{{count}} recaída",
+    "relapses_other": "{{count}} recaídas",
+    "quarterName": "T{{quarter}} {{year}}",
+    "running": "En curso",
+    "stateMet": "Cumplido",
+    "change": {
+      "more": "{{amount}} más que la vez anterior",
+      "less": "{{amount}} menos que la vez anterior",
+      "same": "Igual que la vez anterior"
+    },
+    "feeds": {
+      "title": "Qué alimenta",
+      "goal": "Meta",
+      "subgoal": "Submeta de {{goal}}",
+      "objective": "Objetivo de tu visión",
+      "label": "Etiqueta",
+      "none": "No alimenta ninguna meta",
+      "noneHint": "Puedes unirlo a una meta o ponerle una etiqueta al editarlo."
     }
   },
   "plan": {
@@ -191,12 +221,83 @@
   },
   "history": {
     "all": "Todos",
-    "noOptions": "No hay opciones.",
     "byResult": "Resultado",
-    "bySource": "Origen",
     "byStatus": "Estado",
     "resultPages": "Páginas de los resultados",
     "logPages": "Páginas de los registros",
-    "sessionPages": "Páginas de las sesiones"
+    "sessionPages": "Páginas de las sesiones",
+    "logs": "Registros del periodo",
+    "noLogs": "No registraste nada en este periodo.",
+    "pages": "Páginas del historial",
+    "count_one": "{{count}} periodo",
+    "count_other": "{{count}} periodos"
+  },
+  "progress": {
+    "period": "Periodo",
+    "empty": "En este periodo no hay datos.",
+    "noPeriods": "Todavía no hay datos.",
+    "atTarget": "En el objetivo",
+    "atIdeal": "En el ideal",
+    "total": {
+      "amount": "Total ({{unit}})",
+      "times": "Veces hecho",
+      "relapses": "Recaídas"
+    },
+    "average": {
+      "daily": "Promedio de {{amount}} por día",
+      "weekly": "Promedio de {{amount}} por semana",
+      "biweekly": "Promedio de {{amount}} por quincena",
+      "monthly": "Promedio de {{amount}} por mes",
+      "quarterly": "Promedio de {{amount}} por trimestre"
+    },
+    "of": {
+      "daily_one": "de {{count}} día",
+      "daily_other": "de {{count}} días",
+      "weekly_one": "de {{count}} semana",
+      "weekly_other": "de {{count}} semanas",
+      "biweekly_one": "de {{count}} quincena",
+      "biweekly_other": "de {{count}} quincenas",
+      "monthly_one": "de {{count}} mes",
+      "monthly_other": "de {{count}} meses",
+      "quarterly_one": "de {{count}} trimestre",
+      "quarterly_other": "de {{count}} trimestres"
+    },
+    "change": {
+      "up_one": "{{count}} punto más que {{period}}",
+      "up_other": "{{count}} puntos más que {{period}}",
+      "down_one": "{{count}} punto menos que {{period}}",
+      "down_other": "{{count}} puntos menos que {{period}}",
+      "same": "igual que {{period}}",
+      "before": {
+        "week": "la semana anterior",
+        "month": "el mes anterior",
+        "quarter": "el trimestre anterior"
+      },
+      "sameDays": {
+        "week": "en los mismos días de la semana anterior",
+        "month": "en los mismos días del mes anterior",
+        "quarter": "en los mismos días del trimestre anterior"
+      }
+    },
+    "chart": {
+      "title": "Lo que registraste",
+      "build": "Cada punto es un día, frente a tu mínimo y tu objetivo.",
+      "quit": "Cada punto es un día, frente a tu máximo y tu ideal.",
+      "weekly": "Cada punto es una semana.",
+      "biweekly": "Cada punto es una quincena.",
+      "monthly": "Cada punto es un mes; se ven los últimos 12.",
+      "quarterly": "Cada punto es un trimestre; se ven los últimos 12.",
+      "running": "En curso: aún puede cambiar"
+    },
+    "map": {
+      "title": "Día a día",
+      "description": "Cada cuadro es un día. Con borde punteado: no tocaba, sigue abierto o lo cubre un protector.",
+      "notDue": "No tocaba"
+    },
+    "weekdays": {
+      "title": "Tus mejores días de la semana",
+      "description": "De las veces que tocaba cada día, cuántas cumpliste.",
+      "day": "Día"
+    }
   }
 }

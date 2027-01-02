@@ -11,11 +11,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 import { itemsOf, stagesOf } from '@/features/habits/habit-plan/backlog-order';
+import { habitPlanPath } from '@/features/habits/habit-plan/habit-plan-path';
 import { useBacklog } from '@/features/habits/habit-plan/use-backlog';
 import { db } from '@/shared/offline/db';
 
-/** Where the plan of a habit is edited. */
-export const habitPlanPath = (habitId: string) => `/habits/${habitId}?tab=plan`;
+// eslint-disable-next-line react-refresh/only-export-components -- Today imports it from here
+export { habitPlanPath };
 
 /**
  * The plan of a calendar habit to look at outside its page (flow 15): how much is done and its

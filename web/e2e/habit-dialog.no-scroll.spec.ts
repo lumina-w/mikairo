@@ -168,6 +168,74 @@ for (const lang of ['es', 'en'] as const) {
     }
   });
 
+  test(`the goal and five labels of a calendar habit fit ${lang}`, async ({ page }, info) => {
+    const [goal] = examples.listGoals.responses['200'];
+    const [label] = examples.listLabels.responses['200'].results;
+    const [series] = examples.listCalendarSeries.responses['200'].results;
+    // Five labels take two rows of the card.
+    const others = [
+      ['Trabajo', 'Work'],
+      ['Familia', 'Family'],
+      ['Estudio', 'Study'],
+      ['Viajes', 'Travel'],
+    ].map(([name, name_alt], index) => ({
+      ...label,
+      id: `5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e${String(index + 1)}`,
+      name,
+      name_alt,
+    }));
+    await start(page, lang, {
+      responses: {
+        '/goals': [goal],
+        '/labels': { count: 5, next: null, previous: null, results: [label, ...others] },
+        '/calendar/series': {
+          count: 1,
+          next: null,
+          previous: null,
+          results: [{ ...series, held_by: habit.id }],
+        },
+        [`/habits/${habit.id}`]: {
+          ...habit,
+          subcategory: 'id-health.physical.hydration',
+          link_type: 'calendar',
+          calendar_series: series?.id,
+          goal: goal?.id,
+          label: label?.id,
+          unit: 'minutes',
+          serving: null,
+          repeatable: false,
+        },
+      },
+    });
+    await page.goto(`/habits/${habit.id}/edit`);
+    await dialogOf(page).getByRole('textbox').first().waitFor();
+    if (info.project.name !== 'mobile') {
+      const goalField = dialogOf(page).getByRole('combobox', { name: /^(Meta|Goal)/ });
+      const labels = dialogOf(page).getByRole('group', { name: /^(Etiqueta|Label)$/ });
+      const description = dialogOf(page).getByRole('textbox', {
+        name: /^(Descripción|Description)/,
+      });
+      await expect(labels.getByRole('button', { name: /^(Viajes|Travel)$/ })).toBeVisible();
+      await fits(page, 'calendar edit, name');
+      const [left, right, below] = [
+        await description.boundingBox(),
+        await goalField.boundingBox(),
+        await labels.boundingBox(),
+      ];
+      expect(right?.x).toBeGreaterThanOrEqual((left?.x ?? 0) + (left?.width ?? 0));
+      expect(Math.abs((right?.y ?? 0) - (left?.y ?? 0))).toBeLessThanOrEqual(1);
+      expect(below?.y).toBeGreaterThanOrEqual((left?.y ?? 0) + (left?.height ?? 0));
+      expect(below?.width).toBeGreaterThan((left?.width ?? 0) + (right?.width ?? 0));
+      await whole(page, 'calendar edit, name');
+    }
+    const next = dialogOf(page).getByRole('button', { name: /^(Siguiente|Next)$/ });
+    for (let index = 1; index < 20; index += 1) {
+      await fits(page, `calendar edit, page ${String(index)}`);
+      if ((await next.count()) === 0) return;
+      await next.click();
+    }
+  });
+
   test(`the series of a calendar habit fits ${lang}`, async ({ page }) => {
     const [series] = examples.listCalendarSeries.responses['200'].results;
     const results = Array.from({ length: 12 }, (_, index) => ({

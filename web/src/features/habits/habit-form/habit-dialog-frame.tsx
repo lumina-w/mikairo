@@ -24,7 +24,6 @@ export function HabitDialogFrame({
   onBack,
   onClose,
   busy,
-  compact = false,
   banner,
   actions,
   onSubmit,
@@ -39,8 +38,6 @@ export function HabitDialogFrame({
   onBack: (() => void) | undefined;
   onClose: () => void;
   busy: boolean;
-  /** Lowers the card, when every page fits in it. */
-  compact?: boolean;
   banner: ReactNode;
   actions: ReactNode;
   onSubmit: () => void;
@@ -56,7 +53,6 @@ export function HabitDialogFrame({
       onClose={onClose}
       closeDisabledReason={busy ? t('create.saving') : undefined}
       busy={busy}
-      compact={compact}
       progress={{
         name: t('create.dialog.steps'),
         label: t('create.dialog.progress', {

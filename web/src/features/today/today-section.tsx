@@ -10,7 +10,13 @@ import { sectionElementId, useShownSection } from '@/features/today/section-regi
 import { type TodaySectionId, useOpenGroups, useSectionOpen } from '@/features/today/section-state';
 
 /** The sections whose groups the menu of the page lists too. */
-const GROUPS_IN_MENU: readonly TodaySectionId[] = ['build', 'goals', 'quit'];
+const GROUPS_IN_MENU: readonly TodaySectionId[] = [
+  'build',
+  'goals',
+  'habitsBuild',
+  'habitsQuit',
+  'quit',
+];
 
 /** How many items a section always shows: four cards. */
 const LIMIT = 4;

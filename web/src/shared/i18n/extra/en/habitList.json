@@ -80,9 +80,19 @@
     "target": "Target {{amount}}",
     "ideal": "Ideal {{amount}}",
     "horizon": "Horizon until {{date}}",
-    "pending": "Changes on {{date}}"
+    "pending": "Changes on {{date}}",
+    "goal": "Goal: {{title}}",
+    "objective": "Objective: {{title}}",
+    "openGoal": "See the goal",
+    "openObjective": "See the objective"
   },
   "summary": {
     "title": "Habit"
+  },
+  "archive": {
+    "filter": "Type",
+    "all": "All",
+    "date": "Archived on {{date}}",
+    "pages": "Pages of the archived habits"
   }
 }

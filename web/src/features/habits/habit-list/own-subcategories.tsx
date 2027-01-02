@@ -1,30 +1,21 @@
 import { ListRow, ListSection } from '@mikairo/ui';
 import { useTranslation } from 'react-i18next';
-import { nameIn } from '@/features/habits/habit-list/habit-groups';
+import { type Branch, nameIn } from '@/features/habits/habit-list/habit-groups';
 import { NameActions } from '@/features/habits/habit-list/name-actions';
 import {
   useDeleteSubcategory,
   useRenameSubcategory,
 } from '@/features/habits/habit-form/use-habit-form-data';
-import type { LifeAreaTree } from '@/features/categories/use-life-tree';
 
 /** The "Otro" subcategories of the person (R22), each with Rename and Delete. */
-export function OwnSubcategories({ tree }: { tree: readonly LifeAreaTree[] }) {
+export function OwnSubcategories({ own }: { own: readonly Branch[] }) {
   const { t, i18n } = useTranslation('categories');
   const locale = i18n.language;
   const rename = useRenameSubcategory();
   const remove = useDeleteSubcategory();
-  const own = tree.flatMap((area) =>
-    area.categories.flatMap((category) =>
-      category.subcategories
-        .filter((item) => item.is_custom)
-        .map((item) => ({ item, where: `${nameIn(area, locale)} · ${nameIn(category, locale)}` })),
-    ),
-  );
-  if (own.length === 0) return null;
   return (
-    <ListSection title={t('own.title')} footer={t('own.footer')}>
-      {own.map(({ item, where }, index) => {
+    <ListSection headingLevel="h3" title={t('own.title')} footer={t('own.footer')}>
+      {own.map(({ area, category, subcategory: item }, index) => {
         const name = nameIn(item, locale);
         return (
           <ListRow
@@ -32,7 +23,7 @@ export function OwnSubcategories({ tree }: { tree: readonly LifeAreaTree[] }) {
             as="li"
             divider={index > 0}
             title={name}
-            description={where}
+            description={`${nameIn(area, locale)} · ${nameIn(category, locale)}`}
             control="button"
             action={
               <NameActions

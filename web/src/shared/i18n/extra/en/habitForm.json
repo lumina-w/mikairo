@@ -96,7 +96,9 @@
     },
     "description": "Description",
     "descriptionHelper": "Optional. Why or how you do it.",
+    "descriptionHelperShort": "Optional. Why or how.",
     "descriptionPlaceholder": "A glass on waking up and one with each meal.",
+    "descriptionPlaceholderShort": "A glass on waking up.",
     "link": {
       "legend": "Kind of habit",
       "free": "Free",
@@ -263,6 +265,8 @@
       "today": "From today",
       "nextMonth": "From the first day of next month",
       "checkpoint": "This habit follows the period of its objective: from {{start}} to {{end}}.",
+      "checkpointUndated": "This habit follows the period of its objective.",
+      "goalUndated": "This habit follows its goal's period.",
       "goal": "This habit follows its goal's period: from {{start}} to {{end}}."
     },
     "reminders": {

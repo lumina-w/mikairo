@@ -10,52 +10,36 @@ import {
 } from '@mikairo/ui';
 import { useTranslation } from 'react-i18next';
 import { amountText } from '@/features/habits/habit-detail/habit-amount';
-import { useHistoryFilter } from '@/features/habits/habit-detail/use-history-filter';
 import type { HabitLog, PeriodResult } from '@/features/habits/use-habit-detail';
 import type { Habit } from '@/features/habits/use-habits';
 import { usePages } from '@/shared/hooks/use-pages';
 import { formatLocalDate } from '@/shared/lib/dates';
 
-/** The rows of a history on a page and in a dialog (`web/docs/frontend-architecture.md`, "History"). */
-const PAGE_ROWS = 10;
-const DIALOG_ROWS = 6;
+/** The rows of a history in a dialog (`web/docs/frontend-architecture.md`, "History"). */
+const ROWS = 6;
 
 const shortDate = { day: 'numeric', month: 'short' } as const;
 
 type Measured = Pick<Habit, 'currency' | 'extra_unit' | 'kind' | 'unit'>;
 
-/** The closed results of a habit, in pages; on its page (`full`) with a filter by result. */
+/** The closed results of a habit in the detail of Today, in pages. */
 export function HabitResults({
   habit,
   results,
   headingLevel = 'h2',
-  full = false,
 }: {
   habit: Measured;
   results: readonly PeriodResult[];
   headingLevel?: ListSectionHeadingLevel;
-  full?: boolean;
 }) {
   const { t, i18n } = useTranslation(['habitDetail', 'onboarding']);
   const locale = i18n.language;
   const date = (value: string) => formatLocalDate(value, locale, shortDate);
   const stateName = (state: PeriodResult['state']) =>
     t(`page.${habit.kind === 'negative' ? 'stateQuit' : 'state'}.${state}`);
-  const { filtered, filter } = useHistoryFilter({
-    rows: results,
-    kindOf: ({ state }) => state,
-    label: t('history.byResult'),
-    nameOf: stateName,
-    onChange: () => goTo(1),
-  });
-  const { shown, pagination, goTo } = usePages(
-    filtered,
-    full ? PAGE_ROWS : DIALOG_ROWS,
-    t('history.resultPages'),
-  );
+  const { shown, pagination } = usePages(results, ROWS, t('history.resultPages'));
   return (
     <Stack gap={4}>
-      {full ? filter : null}
       <ListSection title={t('page.results')} headingLevel={headingLevel}>
         {results.length === 0 ? (
           <ListRow as="li" title={t('page.noResults')} />
@@ -94,36 +78,22 @@ export function HabitResults({
   );
 }
 
-/** The logs of a habit, in pages; on its page (`full`) with a filter by source. */
+/** The logs of a habit in the detail of Today, in pages. */
 export function HabitLogs({
   habit,
   logs,
   headingLevel = 'h2',
-  full = false,
 }: {
   habit: Measured;
   logs: readonly HabitLog[];
   headingLevel?: ListSectionHeadingLevel;
-  full?: boolean;
 }) {
   const { t, i18n } = useTranslation(['habitDetail', 'habitForm', 'onboarding']);
   const amount = (value: number, unit = habit.unit) =>
     amountText(value, unit, habit.currency, t, i18n.language);
-  const { filtered, filter } = useHistoryFilter({
-    rows: logs,
-    kindOf: ({ source }) => source,
-    label: t('history.bySource'),
-    nameOf: (source) => t(`page.source.${source}`),
-    onChange: () => goTo(1),
-  });
-  const { shown, pagination, goTo } = usePages(
-    filtered,
-    full ? PAGE_ROWS : DIALOG_ROWS,
-    t('history.logPages'),
-  );
+  const { shown, pagination } = usePages(logs, ROWS, t('history.logPages'));
   return (
     <Stack gap={4}>
-      {full ? filter : null}
       <ListSection title={t('history.title')} headingLevel={headingLevel}>
         {logs.length === 0 ? (
           <ListRow as="li" title={t('noHistory')} />

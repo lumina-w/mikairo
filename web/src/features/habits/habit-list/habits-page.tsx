@@ -1,121 +1,112 @@
 import {
+  Banner,
   Button,
   EmptyState,
-  type FilterSheetFilter,
-  type FilterSheetValue,
   HabitCardSkeleton,
-  ListSection,
-  LoadMore,
   SearchField,
-  SegmentedControl,
   SkeletonRegion,
   Stack,
   Tabs,
-  Banner,
+  TabsActions,
 } from '@mikairo/ui';
 import { Plus, RefreshCw } from 'lucide-react';
-import { type ReactNode, useDeferredValue, useMemo, useState } from 'react';
+import { type ReactNode, useContext, useDeferredValue, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { MainPage } from '@/app/layout/main-page';
+import { useMe } from '@/features/account/use-me';
 import { useLifeTree } from '@/features/categories/use-life-tree';
+import { GoalSummaryDialog } from '@/features/goals/goal-summary-dialog';
 import { useLabels } from '@/features/habits/habit-form/use-habit-form-data';
-import {
-  branchesOf,
-  byArea,
-  byLabel,
-  type HabitGroup,
-  nameIn,
-} from '@/features/habits/habit-list/habit-groups';
-import { HabitLinkRow } from '@/features/habits/habit-list/habit-link-row';
+import { HabitArchive } from '@/features/habits/habit-list/habit-archive';
+import { HabitItem, type OpenedSummary } from '@/features/habits/habit-list/habit-item';
+import { branchesOf } from '@/features/habits/habit-list/habit-groups';
+import type { HabitEntry } from '@/features/habits/habit-list/habit-links';
+import { reviewReasons } from '@/features/habits/habit-list/habit-review';
+import { HabitSection } from '@/features/habits/habit-list/habit-section';
 import { LabelList } from '@/features/habits/habit-list/label-list';
 import { OwnSubcategories } from '@/features/habits/habit-list/own-subcategories';
-import { useHabitList } from '@/features/habits/habit-list/use-habit-list';
-import type { Habit, HabitFilters } from '@/features/habits/use-habits';
-import { activeFilters } from '@/shared/filters/active-filters';
-import { FilterButton, FilterChips, FilterWindow } from '@/shared/filters/filters';
+import { useHabitInventory } from '@/features/habits/habit-list/use-habit-inventory';
+import { filtersFromAddress } from '@/features/habits/habit-list/use-habit-organize';
+import { HabitSummaryDialog } from '@/features/habits/habit-summary/habit-summary-dialog';
+import { ReactivateHabitDialog } from '@/features/habits/habit-summary/reactivate-habit-dialog';
+import type { Habit } from '@/features/habits/use-habits';
+import { goToSection } from '@/features/today/go-to-section';
+import { SectionRegistryContext } from '@/features/today/section-registry';
+import { TodaySection } from '@/features/today/today-section';
+import { TodaySectionMenu, TodaySections } from '@/features/today/today-section-menu';
+import { ObjectiveSummaryDialog } from '@/features/vision/objective-summary-dialog';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
-import { areaColor } from '@/shared/lib/life-areas';
+import { deviceTimeZone, todayIn } from '@/shared/lib/dates';
 
-const VIEWS = ['list', 'area', 'label'] as const;
-type View = (typeof VIEWS)[number];
-const FILTER_IDS = ['kind', 'link_type', 'area', 'category', 'subcategory', 'label'] as const;
+/** A text without case or accents, so "habito" finds "Hábito". */
+const plain = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
 
-/** The area and the category chosen; a link can name a category without its area. */
-function branchIn(
-  tree: NonNullable<ReturnType<typeof useLifeTree>['data']>,
-  value: FilterSheetValue,
-) {
-  const area = value.area?.[0];
-  const category = value.category?.[0];
-  const areaTree = tree.find((item) =>
-    area ? item.key === area : item.categories.some((child) => child.key === category),
-  );
-  return { areaTree, categoryTree: areaTree?.categories.find((item) => item.key === category) };
-}
+const SECTIONS = [
+  { id: 'habitsBuild', kind: 'positive' },
+  { id: 'habitsQuit', kind: 'negative' },
+] as const;
 
 /**
- * The API takes one value per filter, so the last one chosen replaces the one before. A category
- * belongs to one area and a subcategory to one category: changing the first leaves the other out.
- */
-function oneOfEach(next: FilterSheetValue, previous: FilterSheetValue): FilterSheetValue {
-  const value: Record<string, readonly string[]> = Object.fromEntries(
-    Object.entries(next).map(([id, values]) => [id, values.slice(-1)]),
-  );
-  const changed = (id: string) => value[id]?.[0] !== previous[id]?.[0];
-  if (changed('area')) value.category = [];
-  if (changed('category')) value.subcategory = [];
-  return value;
-}
-
-/**
- * `/habits` (flow 07, navigation.md): the habits in tabs Active and Archived, as a list, by area or
- * by label, with a title search and filters. The tab, the view and the filters live in the address.
+ * `/habits` (flow 07): every habit of the person in the tabs Active and Archived, with a title
+ * search beside them. The active ones are in sections organized as the ones of Today, the ones to
+ * review first and then the ones to build and to quit; the archived ones are a history. A habit, its
+ * goal or its objective opens in its summary over the page.
  */
 export function HabitsPage() {
-  const { t, i18n } = useTranslation(['categories', 'habitForm']);
-  const locale = i18n.language;
+  return (
+    <TodaySections>
+      <Habits />
+    </TodaySections>
+  );
+}
+
+function Habits() {
+  const { t } = useTranslation(['categories', 'habitList', 'habitDetail']);
   const openForm = useOpenForm();
+  const registry = useContext(SectionRegistryContext);
   const [params, setParams] = useSearchParams();
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [search, setSearch] = useState(params.get('q') ?? '');
-  const deferredSearch = useDeferredValue(search.trim());
+  const [search, setSearch] = useState(() => params.get('q') ?? '');
+  const query = plain(useDeferredValue(search).trim());
+  const [opened, setOpened] = useState<OpenedSummary>();
+  const [reactivating, setReactivating] = useState<Habit>();
+  const [failure, setFailure] = useState<string>();
+  // Clearing starts the lists again, so the filters chosen in their modals go too.
+  const [round, setRound] = useState(0);
+  const me = useMe();
   const tree = useLifeTree();
   const labels = useLabels();
-
   const tab = params.get('tab') === 'archived' ? 'archived' : 'active';
-  const view: View = VIEWS.find((item) => item === params.get('view')) ?? 'list';
-  const chosen: FilterSheetValue = Object.fromEntries(
-    FILTER_IDS.map((id) => [id, params.get(id) ? [params.get(id) ?? ''] : []]),
+  const inventory = useHabitInventory(tab);
+  const shownAddress = useRef<string>(undefined);
+
+  const { entries } = inventory;
+  const ownLabels = labels.data ?? [];
+  const ownSubcategories = [...branchesOf(tree.data ?? []).values()].filter(
+    ({ subcategory }) => subcategory.is_custom,
   );
-  const first = (id: (typeof FILTER_IDS)[number]) => chosen[id]?.[0];
-  const kind = first('kind');
-  const linkType = first('link_type');
-  const area = first('area');
-  const category = first('category');
-  const subcategory = first('subcategory');
-  const label = first('label');
-  const filters: HabitFilters = {
-    status: tab,
-    ...(kind === 'positive' || kind === 'negative' ? { kind } : {}),
-    ...(linkType === 'free' || linkType === 'calendar' ? { link_type: linkType } : {}),
-    ...(area ? { area: area as NonNullable<HabitFilters['area']> } : {}),
-    ...(category ? { category } : {}),
-    ...(subcategory ? { subcategory } : {}),
-    ...(label ? { label } : {}),
-    ...(deferredSearch ? { search: deferredSearch } : {}),
-  };
-  const list = useHabitList(filters);
-  const filtered = FILTER_IDS.some((id) => first(id)) || deferredSearch !== '';
+  const today = todayIn(me.data?.timezone ?? deviceTimeZone());
+  const ready = !inventory.isPending && !inventory.error;
 
-  const { areaTree, categoryTree } = branchIn(tree.data ?? [], chosen);
-  const subcategoryTree = categoryTree?.subcategories.find((item) => item.id === subcategory);
-  const listTitle =
-    [areaTree, categoryTree, subcategoryTree]
-      .flatMap((item) => (item ? [nameIn(item, locale)] : []))
-      .join(' · ') || t('habits.listTitle');
+  // The address names the section its filters are for (`kind`); without it they are for both.
+  const kind = params.get('kind');
+  const askedSection = SECTIONS.find((section) => section.kind === kind)?.id;
+  const asked = filtersFromAddress(params);
+  const toLabels = params.get('view') === 'label';
+  const address = JSON.stringify([kind, toLabels, asked]);
+  const target = askedSection ?? (toLabels ? 'habitsOwn' : undefined);
+  const canLand = ready && (target !== 'habitsOwn' || !labels.isPending);
 
-  const branches = useMemo(() => branchesOf(tree.data ?? []), [tree.data]);
+  // A link to a section, or to the labels, lands on it once the habits are on screen.
+  useEffect(() => {
+    if (!canLand || shownAddress.current === address) return;
+    shownAddress.current = address;
+    if (target && registry && tab === 'active') goToSection(registry, target, 'instant');
+  }, [canLand, address, target, registry, tab]);
 
   const change = (patch: Record<string, string | null>) =>
     setParams(
@@ -128,97 +119,40 @@ export function HabitsPage() {
       },
       { replace: true },
     );
-
-  const filtersOf = (draft: FilterSheetValue): FilterSheetFilter[] => {
-    const branch = branchIn(tree.data ?? [], draft);
-    const filter = (
-      id: string,
-      name: 'area' | 'category' | 'kind' | 'label' | 'linkType' | 'subcategory',
-      options: FilterSheetFilter['options'],
-    ) => ({ id, label: t(`habits.filters.${name}`), allLabel: t('habits.filters.all'), options });
-    return [
-      filter('kind', 'kind', [
-        { value: 'positive', label: t('habits.kind.positive') },
-        { value: 'negative', label: t('habits.kind.negative') },
-      ]),
-      filter('link_type', 'linkType', [
-        { value: 'free', label: t('habits.filters.free') },
-        { value: 'calendar', label: t('habits.filters.calendar') },
-      ]),
-      filter(
-        'area',
-        'area',
-        (tree.data ?? []).map((item) => ({
-          value: item.key,
-          label: nameIn(item, locale),
-          color: areaColor[item.key] ?? 'slate',
-        })),
-      ),
-      filter(
-        'category',
-        'category',
-        (branch.areaTree?.categories ?? []).map((item) => ({
-          value: item.key,
-          label: nameIn(item, locale),
-        })),
-      ),
-      filter(
-        'subcategory',
-        'subcategory',
-        (branch.categoryTree?.subcategories ?? []).map((item) => ({
-          value: item.id,
-          label: nameIn(item, locale),
-        })),
-      ),
-      filter(
-        'label',
-        'label',
-        (labels.data ?? []).map((item) => ({ value: item.id, label: item.name })),
-      ),
-    ];
-  };
-  const active = activeFilters(filtersOf(chosen), chosen);
-  const apply = (value: FilterSheetValue) => {
-    const next = oneOfEach(value, chosen);
-    change(Object.fromEntries(FILTER_IDS.map((id) => [id, next[id]?.[0] ?? null])));
+  const clear = () => {
+    setSearch('');
+    setRound(round + 1);
+    setParams(tab === 'archived' ? { tab } : {}, { replace: true });
   };
 
-  const row = (habit: Habit, divider: boolean) => (
-    <HabitLinkRow
-      key={habit.id}
-      habit={habit}
-      branch={branches.get(habit.subcategory)}
-      divider={divider}
-    />
-  );
-
-  const section = (group: HabitGroup) => (
-    <ListSection
-      key={group.key}
-      title={group.title ?? (view === 'label' ? t('habits.noLabel') : t('habits.noArea'))}
-    >
-      {group.habits.map((habit, index) => row(habit, index < group.habits.length - 1))}
-    </ListSection>
-  );
-
-  const habits = list.data?.habits ?? [];
-  const groups: HabitGroup[] =
-    view === 'area'
-      ? byArea(habits, tree.data ?? [], (item) => nameIn(item, locale))
-      : view === 'label'
-        ? byLabel(habits, labels.data ?? [])
-        : [{ key: 'all', title: listTitle, habits }];
+  const found = (list: readonly HabitEntry[]) =>
+    query ? list.filter(({ habit }) => plain(habit.title).includes(query)) : list;
+  const matches = found(entries);
+  const review = matches.filter((entry) => reviewReasons(entry).length > 0);
 
   const create = (
     <Button type="button" icon={Plus} onClick={() => openForm('/habits/new')}>
       {t('habits.new')}
     </Button>
   );
+  const noMatches = (
+    <EmptyState
+      illustration="empty-today"
+      title={t('habits.empty.filtered.title')}
+      action={
+        <Button type="button" variant="ghost" onClick={clear}>
+          {t('habits.empty.clear')}
+        </Button>
+      }
+    >
+      {t('habits.empty.filtered.body')}
+    </EmptyState>
+  );
   // The empty list offers the same button, so the title line leaves it out.
-  const offered = list.isSuccess && habits.length === 0 && !filtered;
-  const emptyKey = filtered ? 'filtered' : tab;
+  const offered = ready && entries.length === 0;
+
   let body: ReactNode;
-  if (list.isPending)
+  if (inventory.isPending)
     body = (
       <SkeletonRegion label={t('habits.loading')}>
         <Stack gap={3}>
@@ -228,7 +162,7 @@ export function HabitsPage() {
         </Stack>
       </SkeletonRegion>
     );
-  else if (list.isError && habits.length === 0)
+  else if (inventory.error)
     body = (
       <Banner
         tone="error"
@@ -240,7 +174,7 @@ export function HabitsPage() {
             variant="secondary"
             size="sm"
             icon={RefreshCw}
-            onClick={() => void list.refetch()}
+            onClick={inventory.refetch}
           >
             {t('habits.retry')}
           </Button>
@@ -249,122 +183,171 @@ export function HabitsPage() {
         {t('habits.failed')}
       </Banner>
     );
-  else if (habits.length === 0)
+  else if (entries.length === 0)
     body = (
       <EmptyState
-        illustration={tab === 'archived' && !filtered ? 'empty-archive' : 'empty-today'}
-        title={t(`habits.empty.${emptyKey}.title`)}
-        action={
-          filtered ? (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => {
-                setSearch('');
-                change({
-                  q: null,
-                  kind: null,
-                  link_type: null,
-                  area: null,
-                  category: null,
-                  label: null,
-                });
-              }}
-            >
-              {t('habits.empty.clear')}
-            </Button>
-          ) : (
-            create
-          )
-        }
+        illustration={tab === 'archived' ? 'empty-archive' : 'empty-today'}
+        title={t(`habits.empty.${tab}.title`)}
+        action={create}
       >
-        {t(`habits.empty.${emptyKey}.body`)}
+        {t(`habits.empty.${tab}.body`)}
       </EmptyState>
+    );
+  else if (tab === 'archived')
+    body = (
+      <HabitArchive
+        // Another address starts with its own filter.
+        key={`${kind} ${round}`}
+        matches={matches}
+        query={query}
+        initialKind={kind}
+        empty={noMatches}
+        onOpen={({ id, title }) => setOpened({ kind: 'habit', id, title })}
+      />
     );
   else
     body = (
-      <Stack gap={6}>
-        {groups.map(section)}
-        <LoadMore
-          hasMore={list.hasNextPage}
-          loading={list.isFetchingNextPage}
-          loadingReason={t('habits.loadingMore')}
-          label={t('habits.loadMore')}
-          status={t('habits.shown', { shown: habits.length, total: list.data?.total ?? 0 })}
-          {...(list.isFetchNextPageError ? { error: t('habits.loadMoreFailed') } : {})}
-          onLoadMore={() => void list.fetchNextPage()}
-        />
-      </Stack>
+      <>
+        {review.length > 0 ? (
+          <TodaySection
+            id="habitsReview"
+            title={t('habitList:sections.review')}
+            progress={t('habitList:sections.count', { count: review.length })}
+            groups={[
+              {
+                key: 'all',
+                items: review.map((entry) => (
+                  <HabitItem key={entry.habit.id} entry={entry} view="list" onOpen={setOpened} />
+                )),
+              },
+            ]}
+          />
+        ) : null}
+        {SECTIONS.map((section) => {
+          const inside = entries.filter(({ habit }) => habit.kind === section.kind);
+          return (
+            <HabitSection
+              // Another address starts with its own filters.
+              key={`${section.id} ${address} ${round}`}
+              id={section.id}
+              entries={inside}
+              matches={found(inside)}
+              labels={labels.data ?? []}
+              asked={!askedSection || askedSection === section.id ? asked : {}}
+              day={today}
+              searching={query !== ''}
+              onOpen={setOpened}
+            />
+          );
+        })}
+        {matches.length === 0 ? noMatches : null}
+      </>
     );
 
   const content = (
-    <Stack gap={4}>
-      <Stack direction="horizontal" gap={3} wrap align="center">
-        <SearchField
-          label={t('habits.search.label')}
-          placeholder={t('habits.search.placeholder')}
-          clearLabel={t('habits.search.clear')}
-          value={search}
-          onValueChange={(value) => {
-            setSearch(value);
-            change({ q: value.trim() || null });
-          }}
-        />
-        <FilterButton count={active.length} onClick={() => setFiltersOpen(true)} />
-      </Stack>
-      <FilterChips active={active} value={chosen} onChange={apply} />
-      <SegmentedControl
-        aria-label={t('habits.views.name')}
-        value={view}
-        onValueChange={(value) => change({ view: value === 'list' ? null : value })}
-        options={[
-          { value: 'list', label: t('habits.views.list') },
-          { value: 'area', label: t('habits.views.area') },
-          { value: 'label', label: t('habits.views.label') },
-        ]}
-      />
+    <Stack gap={6}>
+      <TabsActions>
+        {/* Half of a wide row, and the whole one where there is no room for two columns. */}
+        <Stack columns={2}>
+          <SearchField
+            labelHidden
+            label={t('habits.search.label')}
+            placeholder={t('habits.search.placeholder')}
+            clearLabel={t('habits.search.clear')}
+            value={search}
+            onValueChange={(value) => {
+              setSearch(value);
+              change({ q: value.trim() || null });
+            }}
+          />
+        </Stack>
+      </TabsActions>
       {body}
-      {view === 'area' ? <OwnSubcategories tree={tree.data ?? []} /> : null}
-      {view === 'label' ? <LabelList labels={labels.data ?? []} /> : null}
+      {tab === 'active' && ownLabels.length + ownSubcategories.length > 0 ? (
+        <TodaySection
+          id="habitsOwn"
+          title={t('habitList:sections.own')}
+          groups={[
+            {
+              key: 'all',
+              items: [
+                ...(ownLabels.length > 0
+                  ? [
+                      <li key="labels">
+                        <LabelList labels={ownLabels} />
+                      </li>,
+                    ]
+                  : []),
+                ...(ownSubcategories.length > 0
+                  ? [
+                      <li key="subcategories">
+                        <OwnSubcategories own={ownSubcategories} />
+                      </li>,
+                    ]
+                  : []),
+              ],
+            },
+          ]}
+        />
+      ) : null}
     </Stack>
   );
 
+  const close = () => setOpened(undefined);
   return (
     <MainPage
       title={t('habits.title')}
       description={t('habits.description')}
+      sectionMenu={<TodaySectionMenu />}
       actions={offered ? undefined : create}
     >
-      <Tabs
-        aria-label={t('habits.tabs.label')}
-        invalidLabel={t('habits.tabs.invalid')}
-        value={tab}
-        onValueChange={(value) => change({ tab: value === 'archived' ? 'archived' : null })}
-        items={[
-          {
-            value: 'active',
-            label: t('habits.tabs.active'),
-            panel: tab === 'active' ? content : null,
-          },
-          {
-            value: 'archived',
-            label: t('habits.tabs.archived'),
-            panel: tab === 'archived' ? content : null,
-          },
-        ]}
-      />
-      <FilterWindow
-        open={filtersOpen}
-        title={t('habits.filters.title')}
-        filters={filtersOf}
-        value={chosen}
-        adjust={oneOfEach}
-        onClose={() => setFiltersOpen(false)}
-        onApply={(value) => {
-          apply(value);
-          setFiltersOpen(false);
-        }}
-      />
+      <Stack gap={5}>
+        {failure ? (
+          <Banner
+            tone="error"
+            title={t('habitDetail:page.actionFailed')}
+            dismissLabel={t('habits.dismiss')}
+            onDismiss={() => setFailure(undefined)}
+            action={null}
+          >
+            {failure}
+          </Banner>
+        ) : null}
+        <Tabs
+          aria-label={t('habits.tabs.label')}
+          invalidLabel={t('habits.tabs.invalid')}
+          value={tab}
+          onValueChange={(value) => change({ tab: value === 'archived' ? 'archived' : null })}
+          items={(['active', 'archived'] as const).map((value) => ({
+            value,
+            label: t(`habits.tabs.${value}`),
+            panel: tab === value ? content : null,
+          }))}
+        />
+      </Stack>
+      {opened?.kind === 'habit' ? (
+        <HabitSummaryDialog
+          habitId={opened.id}
+          title={opened.title}
+          editable
+          onReactivate={(habit) => {
+            setFailure(undefined);
+            setReactivating(habit);
+          }}
+          onClose={close}
+        />
+      ) : null}
+      {reactivating ? (
+        <ReactivateHabitDialog
+          habit={reactivating}
+          onError={setFailure}
+          onClose={() => setReactivating(undefined)}
+        />
+      ) : null}
+      {opened?.kind === 'goal' ? <GoalSummaryDialog goalId={opened.id} onClose={close} /> : null}
+      {opened?.kind === 'objective' ? (
+        <ObjectiveSummaryDialog objectiveId={opened.id} title={opened.title} onClose={close} />
+      ) : null}
     </MainPage>
   );
 }

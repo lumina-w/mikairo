@@ -147,7 +147,19 @@ export const routes: RouteObject[] = [
                         ...page(
                           () => import('@/features/habits/habit-detail/habit-detail-page'),
                           'HabitDetailPage',
-                          ['habitDetail', 'habitForm', 'categories', 'onboarding'],
+                          // Also the texts of the summaries of a goal and of an objective.
+                          [
+                            'habitDetail',
+                            'categories',
+                            'goals',
+                            'habitForm',
+                            'habitList',
+                            'onboarding',
+                            'routines',
+                            'tasks',
+                            'today',
+                            'vision',
+                          ],
                         ),
                       },
                       {
@@ -166,6 +178,7 @@ export const routes: RouteObject[] = [
                           'report',
                           'goals',
                           'sessions',
+                          'habitDetail',
                         ]),
                       },
                       // Habits absorbs Categories and Archive (navigation.md).

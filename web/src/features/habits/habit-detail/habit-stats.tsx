@@ -2,6 +2,7 @@ import { KpiCard, TrendLine, type TrendLineGuide } from '@mikairo/ui';
 import { CalendarCheck, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { amountText } from '@/features/habits/habit-detail/habit-amount';
+import { STREAK_UNIT } from '@/features/habits/habit-detail/habit-streak';
 import type { HabitStats } from '@/features/habits/use-habit-detail';
 import { type Habit, useHabit } from '@/features/habits/use-habits';
 import { formatLocalDate } from '@/shared/lib/dates';
@@ -9,18 +10,6 @@ import { formatLocalDate } from '@/shared/lib/dates';
 const shortDate = { day: 'numeric', month: 'short' } as const;
 
 type Frequency = Habit['frequency'];
-
-/**
- * What the streak of each frequency is counted in: a biweekly period adds two weeks (R9). `Intl`
- * has no quarter.
- */
-const STREAK_UNIT: Record<Frequency, 'day' | 'week' | 'month' | null> = {
-  daily: 'day',
-  weekly: 'week',
-  biweekly: 'week',
-  monthly: 'month',
-  quarterly: null,
-};
 
 /** The share of the periods of the range that were met, in the period of the habit. */
 export function CompletionKpi({

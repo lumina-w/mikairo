@@ -25,20 +25,8 @@ export interface FormPage {
   parts: readonly StepPart[];
 }
 
-/** The problems each question stops on. */
-export const STEP_PROBLEMS: Record<FormStep, readonly DraftProblem[]> = {
-  place: [],
-  name: ['title', 'titleDigits', 'description'],
-  link: ['series', 'goal'],
-  fixed: [],
-  frequency: ['days', 'nthDay', 'monthDays', 'endDate', 'endCount'],
-  measure: ['minimum', 'target'],
-  horizon: [],
-  reminders: [],
-};
-
-/** The part of a question that holds the field of each problem. */
-export const PROBLEM_PARTS: Partial<Record<DraftProblem, StepPart>> = {
+/** The part that holds the field of each problem, whatever question its page belongs to. */
+export const PROBLEM_PARTS: Record<DraftProblem, StepPart> = {
   title: 'name',
   titleDigits: 'name',
   description: 'name',
@@ -102,20 +90,28 @@ export function habitPages(
   // The days of a month add a row, so its end goes on another page.
   const calendar = draft.linkType === 'calendar';
   const endBeside = calendar || draft.frequency !== 'monthly';
-  // A second unit takes the room of the horizon.
-  const horizonBeside = wide && !editing && hasMore && !choosesExtra;
+  // An edit asks no start, so its horizon is one row and closes the measure, second unit or not.
+  // In a new habit a second unit takes its room.
+  const horizonBeside =
+    wide && (editing ? hasAmounts || hasMore : hasMore && !choosesExtra) && 'horizon';
   // The month of days to pick from takes a page of its own on the wide card too.
   const month = !calendar && draft.frequency === 'monthly' && draft.monthlyMode === 'month_days';
   // The days of a calendar habit are the ones of its series, never chosen (R14).
   const days = !calendar && draft.frequency !== 'quarterly' && !month && 'days';
   const times = draft.reminders.length;
+  // An edit asks no kind, so on the wide card its goal goes beside the description.
+  const goalBeside = wide && editing && goal;
   // The goal sits where the free habit has its own, and the series take a page.
-  const link: Group[] = editing ? [[series], [goal]] : [['kind', goal], [series]];
+  const link: Group[] = editing ? [[series], [!goalBeside && goal]] : [['kind', goal], [series]];
   // The choice of unit and the serving are two rows, which leave no room for the amounts.
-  const measure: Group[] = choosesUnit && choosesServing ? [[unit], [amounts]] : [[unit, amounts]];
+  const measure: Group[] = editing
+    ? [[amounts, !hasMore && horizonBeside]]
+    : choosesUnit && choosesServing
+      ? [[unit], [amounts]]
+      : [[unit, amounts]];
   return [
     ...(editing ? [] : [place]),
-    ...pages('name', 'name', [['name', 'label']]),
+    ...pages('name', 'name', [['name', goalBeside, 'label']]),
     // A habit keeps its kind of link, but a calendar one can move to another series or goal (R26).
     ...(freeOnly ? [] : pages('name', 'link', link)),
     ...(editing ? [{ tab: 'name', step: 'fixed', parts: [] } as const] : []),
@@ -124,7 +120,7 @@ export function habitPages(
       [month && 'days'],
       [!endBeside && 'end'],
     ]),
-    ...pages('measure', 'measure', [...measure, [hasMore && 'more', horizonBeside && 'horizon']]),
+    ...pages('measure', 'measure', [...measure, [hasMore && 'more', hasMore && horizonBeside]]),
     ...(horizonBeside ? [] : [{ tab: 'measure', step: 'horizon', parts: [] } as const]),
     ...pages('reminders', 'reminders', [
       ['reminders', times > 0 && times <= TIMES_BESIDE && 'times'],
@@ -136,11 +132,7 @@ export function habitPages(
 
 /** Whether the field of a problem is on a page. */
 export function holdsProblem(page: FormPage, problem: DraftProblem): boolean {
-  const part = PROBLEM_PARTS[problem];
-  return (
-    STEP_PROBLEMS[page.step].includes(problem) &&
-    (page.parts.length === 0 || (part !== undefined && page.parts.includes(part)))
-  );
+  return page.parts.includes(PROBLEM_PARTS[problem]);
 }
 
 /** Where a form is: its question and, when one was opened, the part of it. */
@@ -149,12 +141,14 @@ export interface PagePlace {
   part?: StepPart | undefined;
 }
 
-/** The page that shows a place, or the first one of its question when that part is gone. */
+/**
+ * The page that shows a place, or the first one of its question when that part is gone. A part can
+ * be on the page of another question: the horizon with the measure, the goal with the name.
+ */
 export function pageIndexOf(pages: readonly FormPage[], place: PagePlace): number {
-  const exact = pages.findIndex(
-    ({ step, parts }) =>
-      (step === place.step && (place.part === undefined || parts.includes(place.part))) ||
-      (place.step === 'horizon' && parts.includes('horizon')),
+  const part = place.part ?? (place.step === 'horizon' ? 'horizon' : undefined);
+  const exact = pages.findIndex(({ step, parts }) =>
+    part === undefined ? step === place.step : parts.includes(part),
   );
   return Math.max(0, exact >= 0 ? exact : pages.findIndex(({ step }) => step === place.step));
 }

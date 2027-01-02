@@ -239,6 +239,27 @@ describe('the edit body of flow 07', () => {
     });
   });
 
+  it('never sends a horizon that a goal or a checkpoint sets', () => {
+    const sent = (saved: Habit, patch: Partial<HabitDraft>) =>
+      toHabitUpdate({ ...draftFromHabit(saved, water, []), ...patch }, saved);
+    const calendar: Habit = { ...habit, link_type: 'calendar', horizon_days: 30 };
+    // Chosen before the goal was.
+    const joined = sent({ ...calendar, goal: null }, { horizon: 90, goal: 'g1' });
+    expect(joined).toMatchObject({ goal: 'g1' });
+    expect(joined).not.toHaveProperty('horizon_days');
+    const moved = sent({ ...calendar, goal: 'g1' }, { goal: 'g2' });
+    expect(moved).toMatchObject({ goal: 'g2' });
+    expect(moved).not.toHaveProperty('horizon_days');
+    // The API starts a 30-day horizon when a habit leaves its goal.
+    const left = sent({ ...calendar, goal: 'g1' }, { goal: null });
+    expect(left).toMatchObject({ goal: null });
+    expect(left).not.toHaveProperty('horizon_days');
+    expect(sent({ ...calendar, checkpoint: 'c1' }, { horizon: 90 })).not.toHaveProperty(
+      'horizon_days',
+    );
+    expect(sent({ ...habit, goal: null }, { horizon: 90 })).toMatchObject({ horizon_days: 90 });
+  });
+
   it('reads a USD amount back from cents', () => {
     const money: Habit = { ...habit, unit: 'money', currency: 'usd', minimum: 1250, target: 2000 };
     const values = draftFromHabit(money, water, []);

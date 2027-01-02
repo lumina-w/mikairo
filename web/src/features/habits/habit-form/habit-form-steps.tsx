@@ -324,6 +324,81 @@ export function LabelField({ labels, label }: LabelFieldProps) {
   );
 }
 
+/** The open goals to choose from, in a list, as many goals as cards would not fit. */
+function GoalField({
+  draft,
+  update,
+  goals,
+  label,
+  error,
+  none,
+  required = false,
+  errorAlone = false,
+}: Pick<StepProps, 'draft' | 'update'> & {
+  goals: readonly Goal[];
+  label: string;
+  error: string | undefined;
+  /** The option of no goal, when it can have none. */
+  none?: string;
+  required?: boolean;
+  /** An error takes the line of the hint, where there is no room for both. */
+  errorAlone?: boolean;
+}) {
+  const { t, i18n } = useTranslation('habitForm');
+  return (
+    <SelectField
+      label={label}
+      {...(errorAlone && error ? {} : { hint: t('create.link.goalHint') })}
+      placeholder={t('create.link.goal')}
+      labels={{ empty: t('create.measure.unitEmpty') }}
+      required={required}
+      error={error}
+      value={draft.goal ?? ''}
+      onValueChange={(value) => update({ goal: value || null })}
+      options={[
+        ...(none === undefined ? [] : [{ value: '', label: none }]),
+        ...goals.map((goal) => ({
+          value: goal.id,
+          label: goal.title,
+          description: t('create.link.goalPeriod', {
+            start: formatDate(goal.period_start, i18n.language),
+            end: formatDate(goal.period_end, i18n.language),
+          }),
+        })),
+      ]}
+    />
+  );
+}
+
+/** The refusal of the server to a calendar series or a goal. */
+export interface LinkError {
+  field: 'series' | 'goal';
+  message: string;
+}
+
+/** The goal of a calendar habit, which never goes without one (R26). */
+export function CalendarGoalField({
+  show,
+  linkError,
+  ...field
+}: Pick<StepProps, 'draft' | 'update' | 'show'> & {
+  goals: readonly Goal[];
+  /** Why the server refused the series or the goal. */
+  linkError: LinkError | undefined;
+  errorAlone?: boolean;
+}) {
+  const { t } = useTranslation('habitForm');
+  const refusal = linkError?.field === 'goal' ? linkError.message : undefined;
+  return (
+    <GoalField
+      {...field}
+      label={t('create.link.goal')}
+      error={show('goal') ? t('create.link.goalRequired') : refusal}
+      required
+    />
+  );
+}
+
 export function NameStep({
   draft,
   update,
@@ -331,17 +406,40 @@ export function NameStep({
   only,
   titleError,
   onTitleChange,
+  goalField,
   labelField,
 }: StepProps & {
   titleError: string | undefined;
   onTitleChange: () => void;
+  /** The goal of a calendar habit, on the page that puts it beside the description. */
+  goalField?: ReactNode;
   /** The label of the habit, when the place step has no room for it. */
   labelField?: ReactNode;
 }) {
   const { t } = useTranslation('habitForm');
   const quit = draft.subcategory.polarity === 'quit';
+  const withGoal = only?.includes('goal') ?? false;
+  // With the label on the page, the description starts at one line, so two rows of labels fit.
+  const withLabel = only?.includes('label') ?? false;
+  const description = (
+    <FormField
+      type="multiline"
+      rows={withLabel ? 1 : 3}
+      label={t('create.description')}
+      helper={t(withGoal ? 'create.descriptionHelperShort' : 'create.descriptionHelper')}
+      placeholder={t(
+        withGoal ? 'create.descriptionPlaceholderShort' : 'create.descriptionPlaceholder',
+      )}
+      maxLength={280}
+      counterLabel={(count, max) => t('onboarding:firstHabit.counter', { count, max })}
+      errorMessages={{}}
+      error={show('description') ? t('create.errors.description') : undefined}
+      value={draft.description}
+      onChange={(event) => update({ description: event.target.value })}
+    />
+  );
   const fields = (
-    <StepDialogFields>
+    <>
       <FormField
         label={t('onboarding:firstHabit.name')}
         helper={t('onboarding:firstHabit.nameHelper')}
@@ -368,19 +466,14 @@ export function NameStep({
           onTitleChange();
         }}
       />
-      <FormField
-        type="multiline"
-        rows={3}
-        label={t('create.description')}
-        helper={t('create.descriptionHelper')}
-        placeholder={t('create.descriptionPlaceholder')}
-        maxLength={280}
-        counterLabel={(count, max) => t('onboarding:firstHabit.counter', { count, max })}
-        errorMessages={{}}
-        error={show('description') ? t('create.errors.description') : undefined}
-        value={draft.description}
-        onChange={(event) => update({ description: event.target.value })}
-      />
+      {withGoal ? null : description}
+    </>
+  );
+  // The labels wrap, so they keep the whole width and the goal shares the row of the description.
+  const goalRow = (
+    <StepDialogFields>
+      {description}
+      {goalField}
     </StepDialogFields>
   );
   return (
@@ -388,16 +481,11 @@ export function NameStep({
       only={only}
       parts={[
         { part: 'name', content: fields },
+        { part: 'goal', content: withGoal && goalRow },
         { part: 'label', content: labelField ?? false },
       ]}
     />
   );
-}
-
-/** The refusal of the server to a calendar series or a goal. */
-export interface LinkError {
-  field: 'series' | 'goal';
-  message: string;
 }
 
 export function LinkStep({
@@ -450,30 +538,6 @@ export function LinkStep({
     const days = recurrence.weekdays.map((day) => weekdayName(day, i18n.language)).join(', ');
     return { recurrence: t('create.link.recurrence.on', { every, days }) };
   };
-  const goalOptions = goals.map((goal) => ({
-    value: goal.id,
-    label: goal.title,
-    description: t('create.link.goalPeriod', {
-      start: formatDate(goal.period_start, i18n.language),
-      end: formatDate(goal.period_end, i18n.language),
-    }),
-  }));
-  // A list to choose from, as many goals as cards would not fit.
-  const goalField = (props: { label: string; error: string | undefined; none?: string }) => (
-    <SelectField
-      label={props.label}
-      hint={t('create.link.goalHint')}
-      placeholder={t('create.link.goal')}
-      labels={{ empty: t('create.measure.unitEmpty') }}
-      error={props.error}
-      value={draft.goal ?? ''}
-      onValueChange={(value) => update({ goal: value || null })}
-      options={[
-        ...(props.none === undefined ? [] : [{ value: '', label: props.none }]),
-        ...goalOptions,
-      ]}
-    />
-  );
   const kind = (
     <>
       {checkpoint ? (
@@ -513,13 +577,18 @@ export function LinkStep({
           },
         ]}
       />
-      {!calendar && goals.length > 0 && !checkpoint
-        ? goalField({
-            label: t('create.link.goalOptional'),
-            error: refusal('goal'),
-            none: t('create.link.goalNone'),
-          })
-        : null}
+      {!calendar && goals.length > 0 && !checkpoint ? (
+        <StepDialogFields>
+          <GoalField
+            draft={draft}
+            update={update}
+            goals={goals}
+            label={t('create.link.goalOptional')}
+            error={refusal('goal')}
+            none={t('create.link.goalNone')}
+          />
+        </StepDialogFields>
+      ) : null}
     </>
   );
   // The blocks of two habits never share time (R14): what clashes is not offered, only counted.
@@ -582,12 +651,17 @@ export function LinkStep({
     />
   );
   const calendarGoal =
-    calendar && !inCheckpoint
-      ? goalField({
-          label: t('create.link.goal'),
-          error: show('goal') ? t('create.link.goalRequired') : refusal('goal'),
-        })
-      : null;
+    calendar && !inCheckpoint ? (
+      <StepDialogFields>
+        <CalendarGoalField
+          draft={draft}
+          update={update}
+          show={show}
+          goals={goals}
+          linkError={linkError}
+        />
+      </StepDialogFields>
+    ) : null;
   return (
     <StepParts
       only={only}
@@ -733,6 +807,7 @@ export function FrequencyStep({
       <RadioCardGroup
         legend={t('create.frequency.monthlyMode')}
         size="sm"
+        columns={2}
         value={draft.monthlyMode}
         onValueChange={setMode}
         options={modes}
@@ -1163,12 +1238,15 @@ export function HorizonStep({
   update,
   goal,
   checkpoint = false,
+  linked = false,
   fixed = false,
 }: StepProps & {
   /** What gives the habit its period: its goal, or the checkpoint it plans. */
   goal: Pick<Goal, 'period_end' | 'period_start'> | undefined;
   /** Whether that period is of a checkpoint. */
   checkpoint?: boolean;
+  /** Whether a goal or a checkpoint sets the period: it says so, without dates while unknown. */
+  linked?: boolean;
   fixed?: boolean;
 }) {
   const { t, i18n } = useTranslation('habitForm');
@@ -1179,6 +1257,12 @@ export function HorizonStep({
           start: formatDate(goal.period_start, i18n.language),
           end: formatDate(goal.period_end, i18n.language),
         })}
+      </Text>
+    );
+  if (linked)
+    return (
+      <Text as="p">
+        {t(checkpoint ? 'create.horizon.checkpointUndated' : 'create.horizon.goalUndated')}
       </Text>
     );
   return (

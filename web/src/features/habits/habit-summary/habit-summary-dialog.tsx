@@ -1,4 +1,4 @@
-import { Pencil } from 'lucide-react';
+import { ArchiveRestore, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '@/features/account/use-me';
 import { useLifeTree } from '@/features/categories/use-life-tree';
@@ -7,34 +7,47 @@ import {
   HabitHistoryPanel,
   HabitProgressPanel,
   HabitRulesPanel,
-  isHistoryEmpty,
 } from '@/features/habits/habit-summary/habit-panels';
-import { DetailDialog, type DetailTab } from '@/features/today/detail/detail-dialog';
+import { useKnownHabit } from '@/features/habits/habit-summary/use-known-habit';
+import type { Habit } from '@/features/habits/use-habits';
+import {
+  type DetailAction,
+  DetailDialog,
+  type DetailTab,
+} from '@/features/today/detail/detail-dialog';
 import { HabitPlanPanel } from '@/features/today/detail/habit-plan-panel';
-import { useHabitWeek } from '@/features/today/detail/use-habit-week';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
 import { deviceTimeZone, todayIn } from '@/shared/lib/dates';
 
 const listOf = (branch: Record<string, string>) => `/habits?${new URLSearchParams(branch)}`;
 
+/** The Habits page acts on the habit; the other pages only read it. */
+type HabitSummaryAction =
+  | { editable?: false; onReactivate?: never }
+  | {
+      /** Offers the action of the Habits page: Edit, or Reactivate for an archived habit. */
+      editable: true;
+      /** Runs once the summary is closed, for the page to confirm it (`ReactivateHabitDialog`). */
+      onReactivate: (habit: Habit) => void;
+    };
+
 /**
  * The summary of a habit over any page that is not about a day (flow 07): how it goes, its last
- * days, its rules and the plan of a calendar habit. Opened by id; render it only while it is open.
+ * periods, its rules and the plan of a calendar habit. Opened by id; render it only while it is open.
  */
 export function HabitSummaryDialog({
   habitId,
   title,
   editable = false,
+  onReactivate,
   onClose,
 }: {
   habitId: string;
   /** The title the page already shows, for the time the habit takes to load. */
   title?: string;
-  /** Offers Edit, the action of the Habits page; the other pages only read it. */
-  editable?: boolean;
   onClose: () => void;
-}) {
+} & HabitSummaryAction) {
   const { t, i18n } = useTranslation(['habitList', 'habitDetail', 'today', 'common']);
   const locale = i18n.language;
   const me = useMe();
@@ -42,27 +55,39 @@ export function HabitSummaryDialog({
   const openForm = useOpenForm();
   const tree = useLifeTree();
   const today = todayIn(me.data?.timezone ?? deviceTimeZone());
-  const week = useHabitWeek(habitId, today, true);
-  const habit = week.habit.data;
+  const known = useKnownHabit(habitId);
+  const habit = known.data;
   const branch = habit && branchesOf(tree.data ?? []).get(habit.subcategory);
+
+  const disabledReason = online ? undefined : t('habitDetail:page.offlineReason');
+  let action: DetailAction | undefined;
+  if (editable && habit)
+    action =
+      habit.status === 'archived'
+        ? {
+            label: t('habitDetail:unarchive'),
+            icon: ArchiveRestore,
+            onSelect: () => onReactivate?.(habit),
+            disabledReason,
+          }
+        : {
+            label: t('common:actions.edit'),
+            icon: Pencil,
+            onSelect: () => openForm(`/habits/${habitId}/edit`),
+            disabledReason,
+          };
 
   const rules: DetailTab = {
     value: 'rules',
     label: t('today:detail.tabs.rules'),
-    panel: <HabitRulesPanel week={week} />,
+    panel: <HabitRulesPanel habit={known} />,
   };
   const tabs: DetailTab[] = habit
     ? [
         {
           value: 'progress',
           label: t('today:detail.tabs.progress'),
-          panel: (
-            <HabitProgressPanel
-              habit={habit}
-              minimum={habit.frequency === 'daily' ? habit.minimum : undefined}
-              week={week}
-            />
-          ),
+          panel: <HabitProgressPanel habit={habit} today={today} />,
         },
         // The work of a calendar habit is its plan (flow 15).
         ...(habit.link_type === 'calendar'
@@ -77,8 +102,7 @@ export function HabitSummaryDialog({
         {
           value: 'history',
           label: t('today:detail.tabs.history'),
-          empty: isHistoryEmpty(week),
-          panel: <HabitHistoryPanel habit={habit} week={week} />,
+          panel: <HabitHistoryPanel habit={habit} today={today} />,
         },
         rules,
       ]
@@ -109,16 +133,7 @@ export function HabitSummaryDialog({
           : []),
       ]}
       detailTo={`/habits/${habitId}`}
-      action={
-        editable && habit?.status === 'active'
-          ? {
-              label: t('common:actions.edit'),
-              icon: Pencil,
-              onSelect: () => openForm(`/habits/${habitId}/edit`),
-              disabledReason: online ? undefined : t('habitDetail:page.offlineReason'),
-            }
-          : undefined
-      }
+      action={action}
       onClose={onClose}
       tabs={tabs}
     />

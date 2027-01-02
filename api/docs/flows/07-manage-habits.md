@@ -3,9 +3,9 @@
 Status: approved by the owner on 18-12-2026. The API
 was built with flows 06, 08 and 10 in the habit core block; the web screens
 are built on `@mikairo/ui` by 24-12-2026 (`web/src/features/habits/`). The new
-structure of the list ([The list page](#the-list-page)) was approved on
-30-12-2026: its base is written and not tested, the page is not built
-(`ROADMAP.md`, section 2).
+structure of the list ([The list page](#the-list-page)) and of the detail
+([The habit page](#the-habit-page)) was approved on 30-12-2026 and 01-01-2027: it
+is written and was never run (`ROADMAP.md`, section 2).
 
 The user lists, edits, archives, unarchives and deletes habits, and manages
 their reminders. Rules: R6, R7, R8, R14, R21 to R26 of
@@ -23,10 +23,12 @@ sections 2 to 6 and the model in `api/docs/data-model/erd.md`.
 - [Web](#web)
   - [Routes](#routes)
   - [The list page](#the-list-page)
+  - [The habit page](#the-habit-page)
   - [States](#states)
   - [Components from `@mikairo/ui`](#components-from-mikairoui)
 - [Owner decisions (approved on 18-12-2026)](#owner-decisions-approved-on-18-12-2026)
 - [Owner decisions (approved on 30-12-2026)](#owner-decisions-approved-on-30-12-2026)
+- [Owner decisions (approved on 01-01-2027)](#owner-decisions-approved-on-01-01-2027)
 <!-- tocstop -->
 
 ## Journey
@@ -54,8 +56,8 @@ sections 2 to 6 and the model in `api/docs/data-model/erd.md`.
    horizon starts that day when the last one has closed.
 6. **Delete.** Soft delete (R7): the habit disappears from every view; its
    history stays for the export until the account is purged.
-7. **Own names.** The view by area lists the user's "Otro" subcategories
-   (R22) and the view by label the labels (R23), each label opening its page
+7. **Own names.** The end of the Active tab lists the user's labels (R23) and
+   "Otro" subcategories (R22), each label opening its page
    (`/labels/:id`). Both are renamed and deleted there: a subcategory with
    active habits is refused (`subcategory_in_use`), and deleting a label
    leaves its habits as they are.
@@ -70,7 +72,8 @@ All paths are under `/api/v1/`, session authentication, scope `user`.
 |---|---|---|
 | 1 | `GET /habits?status=&kind=&category=&area=&subcategory=&label=&link_type=&search=` | Paginated; ordered by `sort_order`, then creation |
 | 2 | `GET /habits/{id}`, `PATCH /habits/{id}` | `If-Unmodified-Since` for `stale_update`; the answer carries `scheduled_config` while a change waits |
-| 2 | `GET /habits/{id}/history`, `GET /habits/{id}/stats` | Closed results of every horizon; stats of a week, month or quarter, with the extra unit total per period for the Summary trend |
+| 2 | `GET /habits/{id}/history`, `GET /habits/{id}/stats` | Closed results of every horizon, page-numbered (the page reads them all and keeps the habit's own horizon, `is_primary`); stats of a week, month or quarter, with the running period and the extra unit total per period, for the Progress tab |
+| 2 | `GET /logs?habit=&from=&to=` | The logs of one period, when its row of the History opens |
 | 2 | `GET`, `POST /habits/{id}/reminders`, `PATCH`, `DELETE /reminders/{id}` | Up to 10 per habit |
 | 4 | `POST /habits/{id}/archive` | Idempotent |
 | 5 | `POST /habits/{id}/unarchive` | Idempotent |
@@ -101,17 +104,18 @@ the filters and the scoping.
 
 ### Routes
 
-`/habits` (list inside the life-area screens), `/habits/:id` (detail with
-history and stats) and `/habits/:id/edit` (the dialog of flow 06 over
+`/habits` (the list), `/habits/:id` (Summary, Progress, History and, for a
+calendar habit, Plan; the tab is in `?tab=`) and `/habits/:id/edit` (the dialog of flow 06 over
 the habit, with every tab open, the fixed fields read-only and Save on every
 page).
 
 ### The list page
 
-Approved on 30-12-2026, the page is not built yet. `/habits` holds every habit of the
-user; Today shows only those with a place on the day. Logging stays in Today.
+`/habits` holds every habit of the user; Today shows only those with a place on
+the day. Logging stays in Today.
 
-The tabs Active and Archived and the title search stay. The Active tab has these
+It has the tabs Active and Archived, with the title search on their line (under
+them on a phone). The Active tab has these
 sections, listed with their areas and counts in the section menu beside "New
 habit", the one of Today:
 
@@ -140,9 +144,41 @@ Today:
 | Frequency | Frequency | |
 | Label | None | |
 
+The Archived tab is a history (`web/docs/frontend-architecture.md`, "History"): a
+row per habit with the day it was archived, the newest first, ten a page, with one
+filter, Build or Quit. A row opens the summary dialog with Unarchive in the place
+of Edit, and it asks for confirmation.
+
 An account holds at most 100 habits, so the page loads them in one request and
 filters on the device. The addresses other pages link to (`kind`, `area`,
-`category`, `subcategory`, `view`, `tab`) keep opening the list filtered.
+`category`, `subcategory`, `label`, `link_type`, `view`, `tab`) keep working:
+`kind` moves to its section and filters only that one, `view=label` moves to the
+labels, and the Archived tab takes only `kind`.
+
+### The habit page
+
+Approved on 01-01-2027. It has the format of the goal page, the Calendar and the
+Reports.
+
+- **Summary:** the state, kind and frequency; the current streak, the best one and
+  the compliance of the horizon (while it runs, worked out from its results so far,
+  since the API gives it on closing); the horizon with its offer to archive; what
+  the habit feeds (goal, objective, label), each opened from its row; and its rules.
+- **Progress:** a period with arrows, and its length behind the filter button. Daily
+  habits start on the month (week and quarter too); weekly and biweekly ones on the
+  quarter (month too). Monthly and quarterly ones show their last 12 periods, with
+  no arrows, filter or comparison.
+  - **Figures:** compliance with its change in points against the range before, total
+    with its average, and periods at the target (the ideal of a habit to quit). A
+    range that still runs is compared with the same days of the one before.
+  - **Charts:** what was logged, and for a daily habit a map of days and its best
+    days of the week (from 14 closed days, never for a week). A yes or no habit has
+    the map in place of the chart.
+- **History:** one list with a row per period from the first day, the running one
+  first, filtered by result, ten a page. A row opens the logs of its period.
+- **Summary dialog:** the same chart over the last 14 days (8 periods for other
+  frequencies, 28 days of map for a yes or no) and the last 6 rows of the same list,
+  only to read.
 
 ### States
 
@@ -176,3 +212,18 @@ approves.
 - `HabitCard` and `HabitLogRow` of `@mikairo/ui` grow for this page, with
   optional parts only, so Today does not change: no status of the day, a line
   with the rule, a line with the goal or objective it feeds, and notices.
+
+## Owner decisions (approved on 01-01-2027)
+
+- The list has no views by list, area or label: they are filters and groupings of
+  each section. Archived habits are a history.
+- The habit page follows the goal page, Calendar and Reports, and Progress starts on
+  the month.
+- The period is a filter, not three tabs, and the result is a filter, not a dropdown
+  on the page.
+- Results and logs are one history; the logs of a period open from its row.
+- The dialog to create and edit has one size. Editing on a wide screen joins the
+  horizon to the measure page and puts the goal of a calendar habit beside the
+  description, with the labels below; the 7, 30 and 90 days stay in three columns.
+- In an edit, the horizon shows the dates of the chosen goal, and a habit of a
+  checkpoint shows the period of its checkpoint.

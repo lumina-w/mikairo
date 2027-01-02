@@ -2,37 +2,16 @@
   "habits": {
     "title": "Habits",
     "new": "New habit",
-    "listTitle": "Your habits",
-    "noLabel": "No label",
-    "noArea": "Outside the tree",
     "tabs": {
       "label": "Habit status",
       "invalid": "Check this tab",
       "active": "Active",
       "archived": "Archived"
     },
-    "views": {
-      "name": "How to see your habits",
-      "list": "List",
-      "area": "By area",
-      "label": "By label"
-    },
     "search": {
       "label": "Search habits",
       "placeholder": "Search by name",
       "clear": "Clear the search"
-    },
-    "filters": {
-      "title": "Filter habits",
-      "all": "All",
-      "kind": "Kind",
-      "linkType": "Link",
-      "free": "Free",
-      "calendar": "Calendar",
-      "area": "Area",
-      "category": "Category",
-      "subcategory": "Subcategory",
-      "label": "Label"
     },
     "kind": {
       "positive": "Build",
@@ -41,10 +20,6 @@
     "archived": "Archived",
     "streak": "Current streak",
     "loading": "Loading your habits",
-    "loadingMore": "Loading more habits",
-    "loadMore": "Show more habits",
-    "shown": "{{shown}} of {{total}} habits",
-    "loadMoreFailed": "We could not load more habits. Try again.",
     "failedTitle": "We could not load your habits",
     "failed": "Check your connection and try again.",
     "retry": "Try again",

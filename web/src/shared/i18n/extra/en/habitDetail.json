@@ -38,8 +38,6 @@
     },
     "archivedTitle": "This habit is archived",
     "archivedBody": "It takes no logs and is not evaluated. Unarchive it from the menu to track it again.",
-    "goal": "Part of the goal {{goal}}",
-    "goalBody": "Its horizon follows the goal's period.",
     "tabs": "Habit sections",
     "tabsInvalid": "Check this section",
     "summary": "Summary",
@@ -64,10 +62,12 @@
         "approved": "Approved",
         "failed": "Not approved",
         "dropped": "Closed"
-      }
+      },
+      "rate": "Horizon compliance",
+      "soFar": "So far; it passes at {{threshold}}%",
+      "needed": "It passes at {{threshold}}%"
     },
     "periods": {
-      "name": "Stats period",
       "navigator": "Period shown",
       "week": "Week",
       "month": "Month",
@@ -83,7 +83,10 @@
         "week": "Next week",
         "month": "Next month",
         "quarter": "Next quarter"
-      }
+      },
+      "noPast": "The habit started in this period.",
+      "noLater": "The habit was archived in this period.",
+      "latest": "Go to the last one"
     },
     "met": "{{met}} of {{due}} met",
     "metIn": {
@@ -100,7 +103,6 @@
     },
     "bestQuarters_one": "quarter",
     "bestQuarters_other": "quarters in a row",
-    "total": "Period total",
     "trend": "Period trend",
     "trendPeriod": "Date",
     "trendValue": "Logged",
@@ -129,6 +131,34 @@
       "target": "Ideal",
       "approved": "Approved",
       "approved_target": "Approved at the ideal"
+    },
+    "progress": "Progress",
+    "status": {
+      "active": "Active",
+      "archived": "Archived"
+    },
+    "times_zero": "Not done",
+    "times_one": "Done",
+    "times_other": "Done {{count}} times",
+    "relapses_zero": "No relapses",
+    "relapses_one": "{{count}} relapse",
+    "relapses_other": "{{count}} relapses",
+    "quarterName": "Q{{quarter}} {{year}}",
+    "running": "In progress",
+    "stateMet": "Met",
+    "change": {
+      "more": "{{amount}} more than the time before",
+      "less": "{{amount}} less than the time before",
+      "same": "Same as the time before"
+    },
+    "feeds": {
+      "title": "What it feeds",
+      "goal": "Goal",
+      "subgoal": "Sub-goal of {{goal}}",
+      "objective": "Objective of your vision",
+      "label": "Label",
+      "none": "It feeds no goal",
+      "noneHint": "You can link it to a goal or give it a label when you edit it."
     }
   },
   "plan": {
@@ -191,12 +221,83 @@
   },
   "history": {
     "all": "All",
-    "noOptions": "No options.",
     "byResult": "Result",
-    "bySource": "Source",
     "byStatus": "Status",
     "resultPages": "Pages of the results",
     "logPages": "Pages of the logs",
-    "sessionPages": "Pages of the sessions"
+    "sessionPages": "Pages of the sessions",
+    "logs": "Logs of the period",
+    "noLogs": "You logged nothing in this period.",
+    "pages": "Pages of the history",
+    "count_one": "{{count}} period",
+    "count_other": "{{count}} periods"
+  },
+  "progress": {
+    "period": "Period",
+    "empty": "There is no data in this period.",
+    "noPeriods": "No data yet.",
+    "atTarget": "At the target",
+    "atIdeal": "At the ideal",
+    "total": {
+      "amount": "Total ({{unit}})",
+      "times": "Times done",
+      "relapses": "Relapses"
+    },
+    "average": {
+      "daily": "Average of {{amount}} per day",
+      "weekly": "Average of {{amount}} per week",
+      "biweekly": "Average of {{amount}} per two weeks",
+      "monthly": "Average of {{amount}} per month",
+      "quarterly": "Average of {{amount}} per quarter"
+    },
+    "of": {
+      "daily_one": "of {{count}} day",
+      "daily_other": "of {{count}} days",
+      "weekly_one": "of {{count}} week",
+      "weekly_other": "of {{count}} weeks",
+      "biweekly_one": "of {{count}} two-week period",
+      "biweekly_other": "of {{count}} two-week periods",
+      "monthly_one": "of {{count}} month",
+      "monthly_other": "of {{count}} months",
+      "quarterly_one": "of {{count}} quarter",
+      "quarterly_other": "of {{count}} quarters"
+    },
+    "change": {
+      "up_one": "{{count}} point more than {{period}}",
+      "up_other": "{{count}} points more than {{period}}",
+      "down_one": "{{count}} point less than {{period}}",
+      "down_other": "{{count}} points less than {{period}}",
+      "same": "same as {{period}}",
+      "before": {
+        "week": "the week before",
+        "month": "the month before",
+        "quarter": "the quarter before"
+      },
+      "sameDays": {
+        "week": "in the same days of the week before",
+        "month": "in the same days of the month before",
+        "quarter": "in the same days of the quarter before"
+      }
+    },
+    "chart": {
+      "title": "What you logged",
+      "build": "Each point is a day, next to your minimum and your target.",
+      "quit": "Each point is a day, next to your maximum and your ideal.",
+      "weekly": "Each point is a week.",
+      "biweekly": "Each point is a two-week period.",
+      "monthly": "Each point is a month; the last 12 show.",
+      "quarterly": "Each point is a quarter; the last 12 show.",
+      "running": "In progress: it can still change"
+    },
+    "map": {
+      "title": "Day by day",
+      "description": "Each square is a day. With a dashed border: it was not due, is still open or a shield covers it.",
+      "notDue": "Not due"
+    },
+    "weekdays": {
+      "title": "Your best days of the week",
+      "description": "Of the times each day was due, how many you met.",
+      "day": "Day"
+    }
   }
 }
