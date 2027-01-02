@@ -654,11 +654,10 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
     columns. Two fixes: the horizon shows the dates of the chosen goal, and a habit
     of a checkpoint shows its period, or a sentence without dates when they cannot
     be read.
-  - **Dialogs, left:** the owner decides the name page of a calendar habit in
-    edit: with 3 labels or more it does not fit (374 px calculated for 354 px) and
-    is split. Proposed: the goal beside the description and the labels below, at
-    full width. The other pages fit by calculation; measure them on screen, above
-    all the amounts of a habit to quit with the horizon (350 px).
+  - **Dialogs, left:** nothing to write. In the edit of a calendar habit the goal
+    goes beside the description and the labels below (approved on 01-01-2027). By
+    calculation every page fits up to 8 labels; look on screen at that page and at
+    the amounts of a habit to quit with the horizon (350 of 354 px).
   - **Detail (`detail/`), written and reviewed by reading:** tabs Summary,
     Progress, History and Plan (calendar habits). Summary has the state, three
     figures, the horizon, what it feeds and the rules. Progress has the period
