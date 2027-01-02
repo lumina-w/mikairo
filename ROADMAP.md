@@ -534,9 +534,6 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
     `goals-page.test.tsx`, `goal-draft.test.ts`, `test_seed_demo.py` and, of
     `e2e/`, `goals` and `goal-dialog.no-scroll`. Look at the button and its chip
     at 360 px, and at the form of an older goal without a category.
-  - **Add "Goals of this month" to the tab Week**, closed until it is opened
-    (approved by the owner, 01-01-2027). It waits for an id of its own, after
-    `goalsWeek`, in `section-state.ts` and `section-registry.ts` of Today.
   - **Test the goal form with the notes in the Reason step** (owner, 31-12-2026),
     written and not run: types, lint, `goals-page.test.tsx` and, of `e2e/`,
     `goal-dialog.no-scroll`. Look at that step at 360x640, with both messages:
@@ -568,44 +565,27 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
     look at it first.
   - Deleting an objective with active goals: the API names them, the screen shows
     the general text of `errors.objective_in_use` (`vision.json`).
-- [ ] `web`, `api`: **requests of the owner on Goals still open** (01-01-2027,
-  paused near 17:40 COT). None of it was tested or seen in a browser:
-  - **Order of Week and Month** (approved): to close, the goals of the tab, the
-    related ones. Month already has it; Week lacks its third section, see
-    "Goals of this month" above. The session of Today has to add the id or allow it.
-  - **Metrics of the goal dialog** (approved): one metric at a time, with a
-    sentence, its chart as the main piece and one line with its origin; the list
-    of values stays on the page of the goal. The API is in `d2093b08`. The web part
-    needs the generated types and examples of `GET /goal-metrics/{id}/history`,
-    which Vision commits with its own contract lines; until then the types of
-    `web` fail on that path.
-  - **Objective of the quarter on each goal** (approved, not started). A monthly
-    or weekly goal for an objective of the year belongs to that objective's
-    checkpoint with span `quarter` that holds its period, never to a stage of a
-    month; without one, only the objective of the year shows. Left: a field of the
-    API with it (`openapi.yaml`, `endpoints.md`, `api/goals`), "Para: X (trimestre
-    1)" in `goal-card.tsx`, the full path with links under "A dónde lleva" in
-    `goal-summary-dialog.tsx` and `goal-overview.tsx`, and the form
-    (`goal-form-dialog.tsx`), which also offers the main objectives of the quarter
-    that come from no objective of the year. Wait for three commits of Vision: the
-    rule of Achieved, the objective images and the monthly stages. Vision lists
-    the goals of the month and the week in the dialog of each objective of the
-    quarter.
-  - **One size for the create and edit dialogs** (approved in the session of
-    Today, not started here): `goal-form-dialog.tsx` and `goal-form-steps.tsx` at
-    640 by 560 px, fixed from 768 px up, short fields in pairs, required first. It
-    waits for the change of `StepDialog` by Today. A step to split or join is
-    proposed to the owner first.
-  - **The filter button in every history** (approved): Goals first
-    (`goal-history.tsx`, `shared/filters/history-filter.tsx`), then Shop, Sessions,
-    Stopwatch, the savings movements and the histories of habits and labels copy
-    it, each in its session, once Goals sends them the hash. Notifications has a
-    small menu instead (`c804505d`): run `notifications-dialog.test.tsx` and
-    `e2e/notifications.spec.ts`, and look at it at 360 px, where the menu is a
-    sheet.
-  - **Savings total of a goal linked straight to an objective**: it is not
-    refreshed when a saving is recorded (`_goals_of`, `api/plans/services/savings.py`).
-    Vision fixes it with a test.
+- [ ] `web`, `api`: **test the requests of the owner on Goals** (01-01-2027). All
+  of them are written and pushed; none was tested or seen in a browser. Only
+  format and lint ran, and on `api/goals` also the types. Run the types, unit,
+  contract and `e2e/` tests of `web` and `api`, then look at:
+  - **Order of Week and Month** (`f2670031`): to close, the goals of the tab, the
+    related ones. Week has "Goals of this month", closed at first.
+  - **Metrics of the goal dialog** (`d2093b08`, `e9c675f4`): one metric at a time
+    with its chart, computed ones too.
+  - **Quarter of each goal** (`ac7efdc5`): "Para: X (trimestre 1)" on cards and
+    lines, the whole path under "A dónde lleva", and the main objectives of the
+    quarter in the form of a new month. A week reaches one only through its
+    month, and editing cannot change to one: `PATCH` has no `parent`. Left, in
+    the session of Vision: the goals of the month and the week in each objective
+    of the quarter, from `quarter.goal` and `quarter.checkpoint`.
+  - **Goal form at 640 by 560 px** (`e8960adf`): the fixed height needs `ui/dist`
+    built again. Waiting for the owner: joining Period with "A dónde lleva" when
+    the period is already decided, and Category with Goal when adding a part.
+  - **Filter button in every history** (`fba55410`). Notifications has a small
+    menu instead (`c804505d`): run `notifications-dialog.test.tsx` and
+    `e2e/notifications.spec.ts`, and look at it at 360 px, where it is a sheet.
+  - The local demo goals have no category until the demo data is updated.
 - [ ] `web`: Habits and the other pages open the summary dialog of a goal instead
   of its page, once it is tested.
 - [ ] `ui`, `web`: **test the first delivery of the year at a glance in Vision**
