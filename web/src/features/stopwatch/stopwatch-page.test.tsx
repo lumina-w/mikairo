@@ -671,6 +671,17 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
     });
   });
 
+  it('lists its sections with their figures in the menu of the title', async () => {
+    const { user } = renderStopwatch();
+    const [trigger] = await screen.findAllByRole('button', { name: 'Ir a una sección' });
+    await user.click(trigger!);
+    const menu = await screen.findByRole('dialog', { name: 'Ir a una sección' });
+    expect(within(menu).getByText('Hábitos para medir')).toBeInTheDocument();
+    expect(
+      within(menu).getByRole('button', { name: /^Tiempos de hoy.*0 min/ }),
+    ).toBeInTheDocument();
+  });
+
   it('says so when there is no habit to time', async () => {
     await db.habits.clear();
     await db.habits.put(water);

@@ -34,6 +34,7 @@ import { useTimerDialog } from '@/features/today/timer-dialog';
 import { TodayHabitCard } from '@/features/today/today-habit-card';
 import { type HabitsView, TodayHabits } from '@/features/today/today-habits';
 import { TodayLogSheet } from '@/features/today/today-log-sheet';
+import { TodaySectionMenu, TodaySections } from '@/features/today/today-section-menu';
 import { TodayTimer } from '@/features/today/today-timer';
 import {
   type TodayHabit,
@@ -57,6 +58,14 @@ const TABS = ['stopwatch', 'past'] as const;
  * notice, and no other can start.
  */
 export function StopwatchPage() {
+  return (
+    <TodaySections>
+      <Stopwatch />
+    </TodaySections>
+  );
+}
+
+function Stopwatch() {
   const { t, i18n } = useTranslation(['stopwatch', 'today', 'onboarding']);
   const locale = i18n.language;
   const openForm = useOpenForm();
@@ -247,6 +256,7 @@ export function StopwatchPage() {
     <MainPage
       title={t('page.title')}
       description={t('page.description')}
+      sectionMenu={tab === 'past' ? null : <TodaySectionMenu />}
       actions={
         nothingToTime ? null : (
           <Button

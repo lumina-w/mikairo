@@ -4,6 +4,7 @@ import { amountText } from '@/features/habits/habit-detail/habit-amount';
 import type { Branch } from '@/features/habits/habit-list/habit-groups';
 import { type TimedLog, totalMinutes } from '@/features/stopwatch/timed-logs';
 import { useTimeList } from '@/features/stopwatch/use-time-list';
+import { sectionElementId, useShownSection } from '@/features/today/section-registry';
 import { formatInstant } from '@/shared/lib/dates';
 
 /**
@@ -40,11 +41,16 @@ export function TodayTimes({
     openOf: ({ habit }) => (habit.repeatable ? () => onOpen(habit) : undefined),
     pagesLabel: t('times.pages'),
   });
+  const section = {
+    title: t('times.title'),
+    progress: amountText(totalMinutes(times), 'minutes', null, t, locale),
+  };
+  useShownSection({ id: 'times', label: section.title, progress: section.progress });
   return (
     <Stack gap={3}>
       <CollapsibleSection
-        title={t('times.title')}
-        progress={amountText(totalMinutes(times), 'minutes', null, t, locale)}
+        {...section}
+        id={sectionElementId('times')}
         action={filter}
         gap={1}
         groups={[{ key: 'times', items: rows }]}
