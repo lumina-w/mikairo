@@ -38,11 +38,11 @@ import {
   toObjectiveUpdate,
 } from '@/features/vision/objective-draft';
 import { isOpen } from '@/features/vision/objective-status';
+import { type FormPart, partsWithPeriods } from '@/features/vision/objective-form-parts';
 import {
   AchievableStep,
   MeasurableStep,
   RelevantStep,
-  type FormPart,
   SpecificStep,
   TimeboundStep,
 } from '@/features/vision/objective-form-steps';
@@ -202,14 +202,28 @@ function ObjectiveForm({
           ]
       : item === 'timebound' && !objective
         ? // A phone shows less at once, and the long answers of an achievement even less.
-          draft.type === 'achievement' && !wide
-          ? [['deadline'], ['halves'], ['firstQuarters'], ['lastQuarters']]
-          : wide
-            ? [
-                ['deadline', 'halves'],
-                ['firstQuarters', 'lastQuarters'],
-              ]
-            : [['deadline'], ['halves'], ['firstQuarters', 'lastQuarters']]
+          partsWithPeriods(
+            wide
+              ? [
+                  ['deadline', 'halves'],
+                  ['firstQuarters', 'lastQuarters'],
+                  ['months1', 'months2'],
+                  ['months3', 'months4'],
+                ]
+              : [
+                  ['deadline'],
+                  ['halves'],
+                  ...(draft.type === 'achievement'
+                    ? ([['firstQuarters'], ['lastQuarters']] as const)
+                    : ([['firstQuarters', 'lastQuarters']] as const)),
+                  ['months1'],
+                  ['months2'],
+                  ['months3'],
+                  ['months4'],
+                ],
+            draft,
+            rules,
+          )
         : // Without checkpoints the date would be alone, so the priority goes with it.
           [['deadline', 'priority']];
   const parts = partsOf(step);
@@ -305,7 +319,6 @@ function ObjectiveForm({
   return (
     <StepDialog
       open
-      compact
       title={t(objective ? 'form.editTitle' : 'form.newTitle')}
       closeLabel={t('dismiss')}
       onClose={onClose}

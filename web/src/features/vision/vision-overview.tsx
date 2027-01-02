@@ -3,8 +3,10 @@ import { BookOpenCheck, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
+import { AreaProgress } from '@/features/vision/area-progress';
 import { ComingUp } from '@/features/vision/coming-up';
 import { PENDING, type VisionFilters } from '@/features/vision/filter-matches';
+import { MissingPeriods } from '@/features/vision/missing-periods';
 import { ObjectiveLink, type OpenedObjective } from '@/features/vision/objective-link';
 import { reviewAddress } from '@/features/vision/review-address';
 import { ReviewLink } from '@/features/vision/review-link';
@@ -177,30 +179,39 @@ function Decisions({ overview: { attention }, onFilter, onOpen }: OverviewProps)
 }
 
 /**
- * The year at a glance (flow 28), over the views: what needs a decision and what comes next. What
- * filters the board is on the board, and how each area goes is in the Year view.
+ * The year at a glance (flow 28), over the views: the periods that still have no objective, what
+ * needs a decision, what comes next and how each area goes. What filters the board is on the board.
  */
 export function YearOverview({
   overview,
-  objectives,
+  vision: { objectives, year },
   today,
+  editable,
+  online,
   onFilter,
   onOpen,
   onPlan,
 }: OverviewProps & {
-  objectives: Vision['objectives'];
+  vision: Vision;
   today: LocalDate;
+  /** Whether the year still takes objectives. */
+  editable: boolean;
+  online: boolean;
   /** Shows a quarter in its view. */
   onPlan: (quarter: number) => void;
 }) {
   const events = upcomingEvents(objectives, today);
   const decide = overview.attention.length > 0;
   const next = events.length > 0;
-  if (!decide && !next) return null;
+  const missing = editable ? overview.missing : [];
+  const measured = overview.areas.some((area) => area.progress_pct !== null);
+  if (!decide && !next && missing.length === 0 && !measured) return null;
   return (
     <Stack gap={5}>
+      <MissingPeriods missing={missing} objectives={objectives} year={year} online={online} />
       {decide ? <Decisions overview={overview} onFilter={onFilter} onOpen={onOpen} /> : null}
       {next ? <ComingUp events={events} today={today} onOpen={onOpen} onPlan={onPlan} /> : null}
+      <AreaProgress areas={overview.areas} />
     </Stack>
   );
 }

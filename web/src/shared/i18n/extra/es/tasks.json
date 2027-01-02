@@ -13,8 +13,8 @@
   "offline": "Conéctate para editar las tareas",
   "offlineBody": "Sin conexión puedes marcar tareas. Para añadirlas o cambiarlas, conéctate.",
   "closed": "Esta lista está cerrada: su periodo terminó o su objetivo no está activo.",
+  "notOpen": "Este periodo aún no abre su planeación. Podrás añadir y marcar tareas desde el {{day}}.",
   "allDone": "Terminaste todas las tareas de esta lista.",
-  "loose": "Tareas sin sección",
   "moveUp": "Subir",
   "moveDown": "Bajar",
   "moveInstructions": "Usa las flechas arriba y abajo para moverla.",
@@ -29,17 +29,38 @@
       "2": "Tareas del segundo trimestre",
       "3": "Tareas del tercer trimestre",
       "4": "Tareas del cuarto trimestre"
+    },
+    "month": {
+      "1": "Tareas de enero",
+      "2": "Tareas de febrero",
+      "3": "Tareas de marzo",
+      "4": "Tareas de abril",
+      "5": "Tareas de mayo",
+      "6": "Tareas de junio",
+      "7": "Tareas de julio",
+      "8": "Tareas de agosto",
+      "9": "Tareas de septiembre",
+      "10": "Tareas de octubre",
+      "11": "Tareas de noviembre",
+      "12": "Tareas de diciembre"
     }
   },
   "card": {
     "period": "{{period}}: del {{start}} al {{end}}",
     "progress": "Tareas hechas",
-    "done": "{{done}} de {{total}} hechas"
+    "done": "{{done}} de {{total}} hechas",
+    "doneWord_one": "hecha",
+    "doneWord_other": "hechas",
+    "late_one": "{{count}} atrasada",
+    "late_other": "{{count}} atrasadas",
+    "today_one": "{{count}} para hoy",
+    "today_other": "{{count}} para hoy"
   },
   "empty": {
     "title": "Aún no hay tareas",
     "body": "Anota lo que harás una sola vez para llegar: reservar, comprar, llamar. Con fecha, aparecerá en Hoy.",
-    "closed": "Esta lista terminó sin tareas."
+    "closed": "Esta lista terminó sin tareas.",
+    "notOpen": "Podrás planearlas cuando abra este periodo."
   },
   "add": "Añadir tarea",
   "form": {
@@ -69,7 +90,8 @@
     "dueToday": "Para hoy",
     "dueOn": "Para el {{day}}",
     "doneOn": "Hecha el {{day}}",
-    "closed": "La lista está cerrada"
+    "closed": "La lista está cerrada",
+    "notOpen": "La lista aún no abre"
   },
   "stage": {
     "add": "Añadir sección",
@@ -84,15 +106,11 @@
     "renameHelp": "Enter lo guarda, Esc lo cancela",
     "delete": "Borrar la sección",
     "deleted": "Sección borrada. Sus tareas quedaron sin sección.",
-    "tasks": "Tareas de {{stage}}",
     "empty": "Esta sección no tiene tareas pendientes.",
-    "pending_one": "{{n}} pendiente",
-    "pending_other": "{{n}} pendientes"
+    "addTask": "Añadir tarea en {{stage}}"
   },
   "done": {
-    "title": "Hechas",
-    "count_one": "{{n}} hecha",
-    "count_other": "{{n}} hechas"
+    "title": "Hechas"
   },
   "move": {
     "open": "Mover tareas pendientes",
@@ -113,7 +131,8 @@
     "task_limit_reached": "Llegaste al máximo de {{limit}} en esta lista.",
     "tasks_closed": "Esta lista ya está cerrada.",
     "tasks_need_parent_goal": "Las tareas de una submeta van en su meta.",
-    "checkpoint_not_plannable": "Este ya es un objetivo principal del trimestre: sus tareas están allí."
+    "checkpoint_not_plannable": "Este ya es un objetivo principal del trimestre: sus tareas están allí.",
+    "checkpoint_not_open": "Este periodo aún no abre su planeación."
   },
   "undated": "Sin fecha",
   "detail": {
@@ -136,6 +155,13 @@
     "done": "Hecha",
     "areaOwner": "Área y objetivo o meta",
     "owner": "Objetivo o meta",
-    "empty": "No se encontraron tareas con estos filtros."
+    "empty": "No se encontraron tareas con estos filtros.",
+    "today": "Para hoy",
+    "upcoming": "Próximas",
+    "mine": "Mi orden"
+  },
+  "held": {
+    "filter": "Quita los filtros para cambiar el orden",
+    "sort": "Ordena por «Mi orden» para mover las tareas"
   }
 }

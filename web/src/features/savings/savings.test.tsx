@@ -91,7 +91,7 @@ describe('savings plans (flow 24)', () => {
       }),
     );
     await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
-    expect(await screen.findByRole('link', { name: 'Guitarra' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /^Guitarra/ })).toBeInTheDocument();
     expect(savingsPlans.get(guitar.id)).toHaveLength(1);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     // The values are no longer typed.

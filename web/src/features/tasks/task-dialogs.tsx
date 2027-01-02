@@ -5,6 +5,7 @@ import {
   FormField,
   SelectField,
   Stack,
+  StepDialogFields,
   Text,
   toast,
 } from '@mikairo/ui';
@@ -43,6 +44,7 @@ export function TaskDialog({
   owner,
   list,
   task,
+  stage: section,
   today,
   explain,
   onClose,
@@ -51,6 +53,8 @@ export function TaskDialog({
   list: TaskList;
   /** The task to change; without one it adds one. */
   task: Task | undefined;
+  /** The section a new task starts in. */
+  stage?: string | undefined;
   today: LocalDate;
   explain: (error: unknown) => string;
   onClose: () => void;
@@ -59,7 +63,7 @@ export function TaskDialog({
   const { addTask, updateTask } = useTaskActions(owner);
   const [title, setTitle] = useState(task?.title ?? '');
   const [description, setDescription] = useState(task?.description ?? '');
-  const [stage, setStage] = useState(task?.stage ?? LOOSE);
+  const [stage, setStage] = useState(task?.stage ?? section ?? LOOSE);
   const [due, setDue] = useState(task?.due_date ?? '');
   const dayField = useRef<HTMLInputElement>(null);
   const inside = !due || (due >= list.first_day && due <= list.last_day);
@@ -93,6 +97,7 @@ export function TaskDialog({
   return (
     <Dialog
       open
+      size="lg"
       title={t(task ? 'form.edit' : 'form.new')}
       closeLabel={t('dismiss')}
       onClose={onClose}
@@ -130,41 +135,43 @@ export function TaskDialog({
           value={description}
           onChange={(event) => setDescription(event.target.value)}
         />
-        <FormField
-          ref={dayField}
-          type="date"
-          calendar={{
-            labels: t('habitForm:create.calendar', { returnObjects: true }) as never,
-            locale: i18n.language,
-            today,
-          }}
-          label={t('form.date')}
-          helper={t('form.dateHelp')}
-          placeholder={t('form.datePlaceholder')}
-          min={list.first_day}
-          max={list.last_day}
-          outOfRangeReason={t('form.dateOutside')}
-          errorMessages={{
-            badInput: t('form.dateOutside'),
-            rangeUnderflow: t('form.dateOutside'),
-            rangeOverflow: t('form.dateOutside'),
-          }}
-          value={due}
-          onChange={(event) => setDue(event.target.value)}
-        />
-        {list.stages.length > 0 ? (
-          <SelectField
-            label={t('form.stage')}
-            placeholder={t('form.stage')}
-            labels={{ empty: t('form.stageNone') }}
-            value={stage}
-            onValueChange={setStage}
-            options={[
-              { value: LOOSE, label: t('form.stageNone') },
-              ...list.stages.map((row) => ({ value: row.id, label: row.title })),
-            ]}
+        <StepDialogFields>
+          <FormField
+            ref={dayField}
+            type="date"
+            calendar={{
+              labels: t('habitForm:create.calendar', { returnObjects: true }) as never,
+              locale: i18n.language,
+              today,
+            }}
+            label={t('form.date')}
+            helper={t('form.dateHelp')}
+            placeholder={t('form.datePlaceholder')}
+            min={list.first_day}
+            max={list.last_day}
+            outOfRangeReason={t('form.dateOutside')}
+            errorMessages={{
+              badInput: t('form.dateOutside'),
+              rangeUnderflow: t('form.dateOutside'),
+              rangeOverflow: t('form.dateOutside'),
+            }}
+            value={due}
+            onChange={(event) => setDue(event.target.value)}
           />
-        ) : null}
+          {list.stages.length > 0 ? (
+            <SelectField
+              label={t('form.stage')}
+              placeholder={t('form.stage')}
+              labels={{ empty: t('form.stageNone') }}
+              value={stage}
+              onValueChange={setStage}
+              options={[
+                { value: LOOSE, label: t('form.stageNone') },
+                ...list.stages.map((row) => ({ value: row.id, label: row.title })),
+              ]}
+            />
+          ) : null}
+        </StepDialogFields>
       </Stack>
     </Dialog>
   );
@@ -256,6 +263,7 @@ export function MoveTasksDialog({
   return (
     <Dialog
       open
+      size="lg"
       title={t('move.title')}
       description={t('move.help')}
       closeLabel={t('dismiss')}
@@ -282,15 +290,17 @@ export function MoveTasksDialog({
     >
       <Stack gap={4}>
         <Failure message={move.error ? explain(move.error) : undefined} />
-        <SelectField
-          label={t('move.target')}
-          placeholder={t('move.target')}
-          labels={{ empty: t('move.noTarget') }}
-          required
-          value={target}
-          onValueChange={setTarget}
-          options={targets.map(({ id, name }) => ({ value: id, label: name }))}
-        />
+        <StepDialogFields>
+          <SelectField
+            label={t('move.target')}
+            placeholder={t('move.target')}
+            labels={{ empty: t('move.noTarget') }}
+            required
+            value={target}
+            onValueChange={setTarget}
+            options={targets.map(({ id, name }) => ({ value: id, label: name }))}
+          />
+        </StepDialogFields>
         <Stack gap={2}>
           <CheckboxGroup
             legend={t('move.which')}

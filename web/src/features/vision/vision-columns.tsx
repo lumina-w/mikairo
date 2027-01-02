@@ -155,6 +155,7 @@ export function VisionColumns({
       ) : null}
       <AchieveDialog
         open={achieving !== undefined}
+        verification={objectives.find(({ id }) => id === achieving?.id)?.verification}
         loading={false}
         onCancel={() => setAchieving(undefined)}
         onConfirm={() => {

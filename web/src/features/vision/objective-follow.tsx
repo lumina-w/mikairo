@@ -1,27 +1,39 @@
-import { Button, ListRow, Menu, Stack, Text } from '@mikairo/ui';
+import { ListRow, type ListRowProgress, Stack, Text } from '@mikairo/ui';
 import { Flag, History, ListChecks, type LucideIcon, Repeat, Wallet } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { formatMoney } from '@/features/savings/savings-text';
-import { useCheckpointPlan } from '@/features/vision/checkpoint-plan';
-import { type PlanItem, PlanItemLink } from '@/features/vision/objective-link';
+import { SavingDetailDialog } from '@/features/savings/saving-detail-dialog';
+import { progressOf, useSavingsText } from '@/features/savings/savings-text';
 import {
+  type SavingsClock,
+  type SavingsPlanList,
+  useSavings,
+} from '@/features/savings/use-savings';
+import { CheckpointTasksDialog } from '@/features/vision/checkpoint-tasks-dialog';
+import { type PlanItem, PlanItemLink, SummaryLink } from '@/features/vision/objective-link';
+import {
+  type Checkpoint,
   type Objective,
   type ObjectiveProgress,
   useObjectiveProgress,
 } from '@/features/vision/use-vision';
 import { useVisionText } from '@/features/vision/vision-format';
-import { tasksPage } from '@/features/vision/tasks-page-path';
 import { usePlanItem } from '@/features/vision/use-plan-item';
-import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
+import { formatLocalDate } from '@/shared/lib/dates';
+
+type Plan = SavingsPlanList['plans'][number];
 
 interface FollowLine {
   id: string;
   icon: LucideIcon;
   title: string;
   description: string;
-  /** Where it is changed, or the goal or habit whose summary opens. */
+  /** How far it is; what has nothing to compare with yet has no bar. */
+  progress?: ListRowProgress;
+  /** Its page; the goal or habit whose summary opens, or the tasks or plan whose detail does. */
   to: string | PlanItem;
+  opens?: { tasks: Checkpoint } | { plan: Plan };
 }
 
 type LastRecord = NonNullable<ObjectiveProgress['last']>;
@@ -35,27 +47,40 @@ const RECORDED_IN = {
 } as const satisfies Record<LastRecord['kind'], string>;
 
 /**
- * How an objective advances in each module: its habits, goals, tasks and savings and the last thing
- * recorded, each with the way to where it is changed (flow 27, step 5). "Plan" gives habits, or a
- * goal, to the next open quarter without looking for it among the checkpoints.
+ * How an objective advances in each module: each habit, goal, list of tasks and savings plan with
+ * its bar and its percentage, and the last thing recorded (flow 27, step 5). Each opens its detail
+ * over the page. What can be planned is in the menu of its own period.
  */
 export function ObjectiveFollow({
   objective,
-  today,
+  clock,
+  timeZone,
   online,
 }: {
   objective: Objective;
-  today: LocalDate;
+  clock: SavingsClock;
+  timeZone: string;
   online: boolean;
 }) {
   const { t, i18n } = useTranslation('vision');
   const { amount, checkpointName, percent } = useVisionText();
-  const { planOf, dialog } = useCheckpointPlan(objective, today, online);
+  const currency = objective.currency ?? 'cop';
+  const savingsText = useSavingsText(currency);
   const { openItem, summary } = usePlanItem();
+  const [opened, setOpened] = useState<FollowLine['opens']>();
   const { data } = useObjectiveProgress(objective.id, online);
+  const saves = objective.savings_plans > 0;
+  const savings = useSavings(objective.id, clock, online, saves);
   if (!data) return null;
-  const { habits, goals, tasks, savings, last } = data;
-  const money = (value: number) => formatMoney(value, objective.currency ?? 'cop', i18n.language);
+  const { habits, goals, last } = data;
+  // The tasks of a period that became the goal of its quarter are in the bar of that goal.
+  const lists = objective.checkpoints.filter((row) => row.tasks_count > 0 && !row.goal);
+  const bar = (value: number): ListRowProgress => ({
+    value,
+    max: 100,
+    valueText: percent(value),
+    tone: value >= 100 ? 'success' : 'action',
+  });
   const lines: FollowLine[] = [
     ...habits.map((habit) => ({
       id: habit.id,
@@ -72,45 +97,35 @@ export function ObjectiveFollow({
             ]
               .filter(Boolean)
               .join(' · '),
+      ...(habit.due > 0 ? { progress: bar(Math.round((habit.met / habit.due) * 100)) } : {}),
       to: { kind: 'habit' as const, id: habit.id },
     })),
     ...goals.map((goal) => ({
       id: goal.id,
       icon: Flag,
       title: goal.title,
-      description: t('plan.goal', { progress: percent(goal.progress_pct) }),
+      description: t('follow.goal'),
+      progress: bar(goal.progress_pct),
       to: { kind: 'goal' as const, id: goal.id },
     })),
-    ...(tasks.total > 0
-      ? [
-          {
-            id: 'tasks',
-            icon: ListChecks,
-            title: t('checkpoint.tasks'),
-            description: [
-              t('checkpoint.tasksDone', { done: tasks.done, total: tasks.total }),
-              tasks.late > 0 ? t('plan.late', { count: tasks.late }) : undefined,
-            ]
-              .filter(Boolean)
-              .join(' · '),
-            to: tasksPage(objective),
-          },
-        ]
-      : []),
-    ...(savings
-      ? [
-          {
-            id: 'savings',
-            icon: Wallet,
-            title: t('plan.savings'),
-            description:
-              savings.pending > 0
-                ? t('plan.savingsPending', { amount: money(savings.pending) })
-                : t(`plan.savingsState.${savings.state}`),
-            to: '/today',
-          },
-        ]
-      : []),
+    ...lists.map((row) => ({
+      id: `tasks:${row.id}`,
+      icon: ListChecks,
+      title: t('follow.tasks', { period: checkpointName(row) }),
+      description: t('checkpoint.tasksDone', { done: row.tasks_done, total: row.tasks_count }),
+      progress: bar(Math.floor((row.tasks_done / row.tasks_count) * 100)),
+      to: `/vision/objectives/${objective.id}/checkpoints/${row.id}`,
+      opens: { tasks: row },
+    })),
+    ...(saves ? (savings.data?.plans ?? []) : []).map((plan) => ({
+      id: `savings:${plan.id}`,
+      icon: Wallet,
+      title: plan.name,
+      description: [savingsText.figure(plan), savingsText.stateLabel(plan)].join(' · '),
+      progress: bar(progressOf(plan)),
+      to: `/vision/objectives/${objective.id}/savings/${plan.id}`,
+      opens: { plan },
+    })),
     ...(last
       ? [
           {
@@ -129,41 +144,54 @@ export function ObjectiveFollow({
         ]
       : []),
   ];
-  const next = objective.checkpoints.find((row) => row.state === 'open' && planOf(row).length > 0);
   return (
     <Stack as="section" gap={2} aria-labelledby="objective-follow">
-      <Stack direction="horizontal" justify="between" align="center" gap={3} wrap>
-        <Text as="h2" id="objective-follow" variant="heading3">
-          {t('follow.title')}
-        </Text>
-        {next ? (
-          <Menu
-            label={t('follow.planNamed', { period: checkpointName(next) })}
-            items={planOf(next)}
-            trigger={
-              <Button type="button" size="sm" variant="secondary" menu>
-                {t('follow.planNamed', { period: checkpointName(next) })}
-              </Button>
-            }
-          />
-        ) : null}
-      </Stack>
+      <Text as="h2" id="objective-follow" variant="heading3">
+        {t('follow.title')}
+      </Text>
       <Text tone="muted">{t(lines.length > 0 ? 'follow.about' : 'follow.nothing')}</Text>
       {lines.length > 0 ? (
         <Stack as="ul" gap={2} columns={2} aria-label={t('follow.title')}>
-          {lines.map(({ id, to, ...line }) => (
+          {lines.map(({ id, to, opens, ...line }) => (
             <ListRow key={id} as="li" {...line} control="chevron" asChild>
-              {typeof to === 'string' ? (
-                <Link to={to} />
-              ) : (
+              {typeof to !== 'string' ? (
                 <PlanItemLink item={to} onOpen={openItem} />
+              ) : opens ? (
+                <SummaryLink to={to} onOpen={() => setOpened(opens)} />
+              ) : (
+                <Link to={to} />
               )}
             </ListRow>
           ))}
         </Stack>
       ) : null}
       {summary}
-      {dialog}
+      {opened && 'tasks' in opened ? (
+        <CheckpointTasksDialog
+          objective={objective}
+          checkpoint={opened.tasks}
+          today={clock.today}
+          timeZone={timeZone}
+          onClose={() => setOpened(undefined)}
+        />
+      ) : null}
+      {opened && 'plan' in opened ? (
+        <SavingDetailDialog
+          saving={{
+            area: objective.area,
+            currency,
+            name: opened.plan.name,
+            objective: objective.id,
+            objective_title: objective.title,
+            plan: opened.plan.id,
+            saved: opened.plan.saved,
+            state: opened.plan.state,
+            total: opened.plan.total,
+          }}
+          clock={clock}
+          onClose={() => setOpened(undefined)}
+        />
+      ) : null}
     </Stack>
   );
 }

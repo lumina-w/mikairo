@@ -1,23 +1,9 @@
-import {
-  Banner,
-  CheckboxGroup,
-  Dialog,
-  FormField,
-  SelectField,
-  Stack,
-  Text,
-  toast,
-} from '@mikairo/ui';
+import { Banner, CheckboxGroup, Dialog, SelectField, Stack, Text, toast } from '@mikairo/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  checkpointInput,
-  EXPECTED_TEXT_MAX,
-  expectedInput,
-  isExpectedValid,
-} from '@/features/vision/objective-draft';
+import { checkpointInput, expectedInput, proposedOf } from '@/features/vision/objective-draft';
 import {
   type Checkpoint,
   type Objective,
@@ -25,13 +11,14 @@ import {
   useLinkHabits,
   useUpdateCheckpoint,
 } from '@/features/vision/use-vision';
+import { useExpectedField } from '@/features/vision/use-expected-field';
 import { useVisionError } from '@/features/vision/vision-error';
 import { unitScale } from '@/features/goals/goal-metric-format';
 import { useVisionText } from '@/features/vision/vision-format';
 import type { VisionPeriod } from '@/features/vision/vision-periods';
 import { db } from '@/shared/offline/db';
 
-function Failure({ error }: { error: unknown }) {
+export function Failure({ error }: { error: unknown }) {
   const { t } = useTranslation('vision');
   const explain = useVisionError();
   if (!error) return null;
@@ -42,7 +29,10 @@ function Failure({ error }: { error: unknown }) {
   );
 }
 
-/** Adds a checkpoint for a free period, or changes what one expects. */
+/**
+ * Adds a checkpoint for a free period, with the value of an even split already written, or changes
+ * what one expects.
+ */
 export function CheckpointDialog({
   objective,
   checkpoint,
@@ -57,33 +47,23 @@ export function CheckpointDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation('vision');
-  const { amount, periodName, checkpointName } = useVisionText();
+  const { periodName, checkpointName } = useVisionText();
   const add = useAddCheckpoint();
   const update = useUpdateCheckpoint();
-  const achievement = objective.type === 'achievement';
   const scale = unitScale(objective);
   const [key, setKey] = useState(free[0]?.key ?? '');
-  const [value, setValue] = useState(
-    checkpoint
-      ? achievement
-        ? (checkpoint.expected_text ?? '')
-        : checkpoint.expected_value === null
-          ? ''
-          : String(checkpoint.expected_value / scale)
-      : '',
-  );
-  const limits = {
-    start: String((objective.start_value ?? 0) / scale),
-    target: String((objective.target ?? 0) / scale),
-  };
-  const valid = achievement ? value.trim() !== '' : isExpectedValid(limits, value);
-  const range = achievement
-    ? ''
-    : t('checkpoint.range', {
-        start: amount(objective, objective.start_value ?? 0),
-        target: amount(objective, objective.target ?? 0),
-      });
-  const reason = valid ? undefined : achievement ? t('checkpoint.textRequired') : range;
+  const period = free.find((item) => item.key === key);
+  // Until the person writes, it is what it already expects or the even split of the period.
+  const [written, setWritten] = useState<string>();
+  const value =
+    written ??
+    (checkpoint
+      ? (checkpoint.expected_text ??
+        (checkpoint.expected_value === null ? '' : String(checkpoint.expected_value / scale)))
+      : period
+        ? proposedOf(objective, period.end)
+        : '');
+  const { field, reason } = useExpectedField(objective, value, setWritten);
   const pending = add.isPending || update.isPending;
   const save = () => {
     const done = {
@@ -92,7 +72,6 @@ export function CheckpointDialog({
         onClose();
       },
     };
-    const period = free.find((item) => item.key === key);
     if (checkpoint)
       update.mutate({ id: checkpoint.id, body: expectedInput(objective.type, value, scale) }, done);
     else if (period)
@@ -131,34 +110,7 @@ export function CheckpointDialog({
             options={free.map((period) => ({ value: period.key, label: periodName(period) }))}
           />
         )}
-        {achievement ? (
-          <FormField
-            type="multiline"
-            rows={2}
-            label={t('checkpoint.expectedText')}
-            placeholder={t('form.expectedTextPlaceholder')}
-            required
-            maxLength={EXPECTED_TEXT_MAX}
-            counterLabel={(count, max) => t('counter', { count, max })}
-            errorMessages={{ valueMissing: t('checkpoint.textRequired') }}
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-          />
-        ) : (
-          <FormField
-            type="number"
-            min={0}
-            step={1}
-            label={t('checkpoint.expectedValue')}
-            placeholder={t('form.expectedPlaceholder')}
-            helper={range}
-            required
-            errorMessages={{ valueMissing: range, badInput: range }}
-            error={value && !valid ? range : undefined}
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-          />
-        )}
+        {field}
       </Stack>
     </Dialog>
   );

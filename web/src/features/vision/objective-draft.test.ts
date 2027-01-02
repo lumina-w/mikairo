@@ -7,6 +7,7 @@ import {
   objectiveDraftOf,
   objectiveProblems,
   paceOf,
+  proposedOf,
   toObjectiveCreate,
   toObjectiveUpdate,
 } from '@/features/vision/objective-draft';
@@ -37,7 +38,17 @@ const trip = draftWith({ type: 'achievement' }, {});
 describe('periods of the vision', () => {
   it('leaves out the ones that are over and the ones after the deadline', () => {
     const keys = openPeriodsOf(2027, '2027-08-15', '2027-04-01').map(({ key }) => key);
-    expect(keys).toEqual(['half_year-1', 'quarter-2', 'half_year-2', 'quarter-3']);
+    expect(keys).toEqual([
+      'half_year-1',
+      'quarter-2',
+      'month-4',
+      'month-5',
+      'month-6',
+      'half_year-2',
+      'quarter-3',
+      'month-7',
+      'month-8',
+    ]);
   });
 
   it('tells a half-year from the quarter that starts the same day', () => {
@@ -49,6 +60,27 @@ describe('periods of the vision', () => {
     expect(shareOf('2027-01-01', '2027-01-10', '2027-01-05')).toBe(0.5);
     expect(shareOf('2027-01-01', '2027-01-10', '2026-12-31')).toBe(0);
     expect(shareOf('2027-01-01', '2027-01-10', '2027-02-01')).toBe(1);
+  });
+});
+
+describe('the value a new checkpoint proposes', () => {
+  const saving = {
+    ...example<{ objectives: Objective[] }>('getVision').objectives[0]!,
+    first_day: '2027-01-01',
+    started_on: null,
+    deadline: '2027-12-31',
+    start_value: 0,
+  };
+
+  it('is what an even split would have by the end of its period', () => {
+    const scale = unitScale(saving);
+    const whole = saving.target! / scale;
+    expect(proposedOf(saving, '2027-12-31')).toBe(String(whole));
+    expect(proposedOf(saving, '2027-01-31')).toBe(String(Math.round((whole * 31) / 365)));
+  });
+
+  it('is nothing for an achievement', () => {
+    expect(proposedOf({ ...saving, target: null }, '2027-06-30')).toBe('');
   });
 });
 

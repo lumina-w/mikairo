@@ -256,6 +256,9 @@ describe('the board of the vision (flow 21)', () => {
     await user.clear(within(dialog).getByRole('spinbutton', { name: /^Primer semestre/ }));
     await next();
     expect(within(dialog).getByRole('spinbutton', { name: /^Cuarto trimestre/ })).toHaveValue(1000);
+    // The months of a quarter a part.
+    for (let quarter = 1; quarter <= 4; quarter += 1) await next();
+    expect(within(dialog).getByRole('spinbutton', { name: /^Diciembre/ })).toHaveValue(1000);
     await user.click(within(dialog).getByRole('button', { name: 'Guardar objetivo' }));
     expect(await screen.findByRole('link', { name: 'Viajar a la costa' })).toBeInTheDocument();
     expect(sent).toMatchObject({
@@ -266,7 +269,8 @@ describe('the board of the vision (flow 21)', () => {
       target: 100_000,
     });
     expect(sent?.resources).toBe('Mis primas');
-    expect(sent?.checkpoints).toHaveLength(5);
+    // Two half-years less the one left empty, four quarters and twelve months.
+    expect(sent?.checkpoints).toHaveLength(17);
   });
 
   it('asks for the words of the cover of a new objective once it is chosen', async () => {
@@ -496,7 +500,6 @@ describe('an objective (flow 21)', () => {
       expect.stringContaining('/habits/'),
     );
     expect(within(list).getByText('22 de 26 cumplidos · racha de 4')).toBeInTheDocument();
-    expect(within(list).getByText('3 de 5 hechas')).toBeInTheDocument();
     expect(within(list).getByRole('link', { name: /Último registro/ })).toHaveAttribute(
       'href',
       '/today',
@@ -528,15 +531,31 @@ describe('an objective (flow 21)', () => {
     ]);
   });
 
-  it('keeps a checkpoint closed until its window and says when it opens', async () => {
-    renderAt(detail);
+  it('keeps a checkpoint closed until its window, says when it opens and lets it be edited', async () => {
+    const { user } = renderAt(detail);
     expect(await screen.findByText('Podrás planearlo desde el 29 de diciembre')).toBeVisible();
-    expect(screen.queryByRole('button', { name: /^Planear: / })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Más acciones: Primer trimestre' }));
+    const menu = within(await screen.findByRole('menu'));
+    for (const name of [
+      'Crear hábito',
+      'Vincular hábitos',
+      'Añadir tareas',
+      'Armar la rutina semanal',
+    ])
+      expect(menu.getByRole('menuitem', { name: new RegExp(`^${name}`) })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+    expect(menu.getByRole('menuitem', { name: 'Editar este periodo' })).not.toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 
   it('leads a closed checkpoint to the review of its quarter', async () => {
     at('2027-04-05');
-    renderAt(detail);
+    const { user } = renderAt(detail);
+    await user.click(await screen.findByRole('button', { name: 'Primer trimestre' }));
     expect(await screen.findByRole('link', { name: /^Revisión del trimestre/ })).toHaveAttribute(
       'href',
       '/vision/review/2027/1',
@@ -546,7 +565,7 @@ describe('an objective (flow 21)', () => {
   it('plans an open quarter with a new habit', async () => {
     at('2026-12-29');
     const { user, router } = renderAt(detail);
-    await user.click(await screen.findByRole('button', { name: 'Planear: Primer trimestre' }));
+    await user.click(await screen.findByRole('button', { name: 'Más acciones: Primer trimestre' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Crear hábito' }));
     expect(await screen.findByRole('dialog', { name: 'Crear un hábito' })).toBeInTheDocument();
     expect(router.state.location).toMatchObject({
@@ -554,6 +573,56 @@ describe('an objective (flow 21)', () => {
       state: {
         form: `/habits/new?objective=${guitar.id}&checkpoint=${guitar.checkpoints[0]!.id}`,
       },
+    });
+  });
+
+  it('opens the tasks of a period over the page, with the way to their own', async () => {
+    const quarter = guitar.checkpoints[0]!;
+    server.use(
+      http.get('/objectives/{id}', () =>
+        HttpResponse.json({
+          ...guitar,
+          checkpoints: [{ ...quarter, goal: null, tasks_count: 4, tasks_done: 1 }],
+        }),
+      ),
+    );
+    const { user } = renderAt(detail);
+    const list = within(await screen.findByRole('list', { name: 'Cómo avanza' }));
+    await user.click(list.getByRole('link', { name: /^Tareas: Primer trimestre/ }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Tareas: Primer trimestre' }));
+    expect(dialog.getByRole('tab', { name: 'Pendientes' })).toBeInTheDocument();
+    expect(dialog.getByRole('link', { name: 'Ver todas las tareas' })).toHaveAttribute(
+      'href',
+      `${detail}/checkpoints/${quarter.id}`,
+    );
+  });
+
+  it('turns an open month into a goal of the month', async () => {
+    at('2027-01-10');
+    const quarter = guitar.checkpoints[0]!;
+    const january = {
+      ...quarter,
+      id: crypto.randomUUID(),
+      span: 'month' as const,
+      period_start: '2027-01-01',
+      period_end: '2027-01-31',
+      opens_on: '2026-12-29',
+      state: 'open' as const,
+      goal: null,
+    };
+    server.use(
+      http.get('/objectives/{id}', () =>
+        HttpResponse.json({
+          ...guitar,
+          checkpoints: [{ ...quarter, state: 'open' as const }, january],
+        }),
+      ),
+    );
+    const { user, router } = renderAt(detail);
+    await user.click(await screen.findByRole('button', { name: 'Más acciones: Enero' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Crear meta del mes' }));
+    expect(router.state.location.state).toMatchObject({
+      form: expect.stringContaining(`horizon=monthly&period_start=2027-01-01`) as string,
     });
   });
 
@@ -565,7 +634,7 @@ describe('an objective (flow 21)', () => {
     );
     renderAt(detail);
     await screen.findByRole('heading', { level: 1, name: guitar.title });
-    expect(screen.queryByRole('heading', { name: 'Sobre este objetivo' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Lo que definiste' })).not.toBeInTheDocument();
   });
 
   it('gathers what can be done with an open achievement checkpoint in one menu', async () => {
@@ -604,7 +673,7 @@ describe('an objective (flow 21)', () => {
     at('2026-12-29');
     const { user } = renderAt(detail);
     server.use(http.get('/goals/locks', () => HttpResponse.json([])));
-    await user.click(await screen.findByRole('button', { name: 'Planear: Primer trimestre' }));
+    await user.click(await screen.findByRole('button', { name: 'Más acciones: Primer trimestre' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Hacerlo principal' }));
     const dialog = await screen.findByRole('dialog', {
       name: 'Nuevo objetivo principal del trimestre',
@@ -752,7 +821,8 @@ describe('an objective (flow 21)', () => {
       }),
     );
     const { user } = renderAt(detail);
-    await user.click(await screen.findByRole('button', { name: 'Describir la imagen 1' }));
+    expect(await screen.findByText('Falta el título y la descripción')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Describir la imagen 1' }));
     const dialog = await screen.findByRole('dialog', { name: 'Describir la imagen 1' });
     await user.type(within(dialog).getByRole('textbox', { name: /^Título/ }), 'Mi guitarra');
     await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
@@ -761,6 +831,9 @@ describe('an objective (flow 21)', () => {
     await user.type(description, 'La primera');
     await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByText('La primera')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByText(/^Falta (el título|la descripción)/)).not.toBeInTheDocument(),
+    );
   });
 
   it('describes a reference image', async () => {

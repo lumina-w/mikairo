@@ -9,7 +9,7 @@ import {
   yearExpected,
   yearProgress,
 } from '@/features/vision/vision-pace';
-import { periodsOf, quarterEndOf, quarterNumber } from '@/features/vision/vision-periods';
+import { holds, periodsOf, quarterEndOf, quarterNumber } from '@/features/vision/vision-periods';
 import { example } from '@/mocks/examples';
 import { mockDb } from '@/mocks/handlers/habits';
 import { http, problem } from '@/mocks/http';
@@ -136,7 +136,9 @@ function mockPlanOf(vision: Vision, quarter: number): Schemas['VisionPlan'] {
       objective,
       expected_pct: objective.expected_pct,
       checkpoints: objective.checkpoints
-        .filter((row) => row.period_start <= start && row.period_end >= end)
+        .filter((row) => row.period_start <= end && row.period_end >= start)
+        // The half-year first and the months last.
+        .sort((one, other) => Number(holds(other, one)) - Number(holds(one, other)))
         .map((checkpoint) => {
           const goal = mockDb.goals.find((row) => row.id === checkpoint.goal) ?? null;
           const owner = goal?.id ?? checkpoint.id;
@@ -191,8 +193,24 @@ function mockOverviewOf({ objectives, progress_pct, year }: Vision): Schemas['Vi
     upcoming: days.map((date) => {
       const titles = next.filter(({ deadline }) => deadline === date).map(({ title }) => title);
       const title = titles.length === 1 ? (titles[0] ?? null) : null;
-      return { date, events: [{ kind: 'deadline', count: titles.length, quarter: null, title }] };
+      return {
+        date,
+        events: [{ kind: 'deadline', count: titles.length, quarter: null, month: null, title }],
+      };
     }),
+    missing: periodsOf(year)
+      .filter(
+        ({ span, start, end }) =>
+          span !== 'half_year' &&
+          end >= today() &&
+          !objectives.some(
+            (row) =>
+              row.status !== 'dropped' &&
+              row.checkpoints.some((item) => item.span === span && item.period_start === start),
+          ),
+      )
+      .sort((one, other) => Number(one.span === 'month') - Number(other.span === 'month'))
+      .map(({ span, start, end }) => ({ span, period_start: start, period_end: end })),
     areas: LIFE_AREAS.map(({ key: area }) => {
       const rows = objectives.filter((row) => row.area === area);
       const expected = yearExpected(rows);
@@ -300,11 +318,16 @@ function mockReviewOf(vision: Vision, quarter: number): Schemas['Review'] {
     .map((entry): Schemas['ReviewItem'] => {
       const whole = vision.objectives.find((row) => row.id === entry.objective.id);
       const rows = whole?.checkpoints ?? [];
-      const closed = rows.filter((row) => row.period_end === plan.period_end);
+      const closed = rows.filter(
+        (row) => row.span !== 'month' && row.period_end === plan.period_end,
+      );
+      const inQuarter = rows.filter(
+        (row) => row.period_end >= plan.period_start && row.period_end <= plan.period_end,
+      );
       const later = rows.filter((row) => row.period_end > plan.period_end && !row.closed_at);
       const from = entry.objective.current_value ?? 0;
       const left = (whole?.target ?? 0) - from;
-      const steps = 4 - quarter;
+      const monthOf = (row: Checkpoint) => Number(row.period_end.slice(5, 7)) - quarter * 3;
       return {
         ...entry,
         image_url: whole?.images[0]?.url ?? null,
@@ -321,10 +344,9 @@ function mockReviewOf(vision: Vision, quarter: number): Schemas['Review'] {
           spread_value:
             entry.objective.unit === null
               ? null
-              : from +
-                Math.round((left * (quarterNumber(checkpoint.period_end) - quarter)) / steps),
+              : from + Math.round((left * monthOf(checkpoint)) / (12 - quarter * 3)),
         })),
-        pending_tasks: closed.flatMap((row) =>
+        pending_tasks: inQuarter.flatMap((row) =>
           (taskLists.get(row.goal ?? row.id)?.tasks ?? []).filter((task) => !task.done_at),
         ),
         decision: reviews.get(`${entry.objective.id}/${quarter}`) ?? null,
@@ -443,7 +465,7 @@ function measured(objective: Objective): Objective {
 }
 
 function checkpointOf(objective: string, input: Schemas['CheckpointInput']): Checkpoint {
-  const months = input.span === 'quarter' ? 3 : 6;
+  const months = { half_year: 6, quarter: 3, month: 1 }[input.span];
   const month = Number(input.period_start.slice(5, 7)) + months;
   const year = Number(input.period_start.slice(0, 4)) + (month > 12 ? 1 : 0);
   const after = `${year}-${String(((month - 1) % 12) + 1).padStart(2, '0')}-01`;
@@ -780,6 +802,13 @@ export const visionHandlers = [
     const checkpoint = checkpointOf(objective.id, await request.json());
     return save({ ...objective, checkpoints: [...objective.checkpoints, checkpoint] }, 201);
   }),
+  http.post('/objectives/{id}/checkpoints/bulk', async ({ params, request }) => {
+    const objective = objectiveOf(params.id);
+    if (!objective) return missing();
+    const { checkpoints } = await request.json();
+    const added = checkpoints.map((row) => checkpointOf(objective.id, row));
+    return save({ ...objective, checkpoints: [...objective.checkpoints, ...added] }, 201);
+  }),
   http.patch('/checkpoints/{id}', async ({ params, request }) => {
     const objective = every().find((item) => item.checkpoints.some(({ id }) => id === params.id));
     if (!objective) return missing();
@@ -792,7 +821,28 @@ export const visionHandlers = [
     });
   }),
   http.delete('/checkpoints/{id}', ({ params }) => {
-    const objective = every().find((item) => item.checkpoints.some(({ id }) => id === params.id));
+    const found = mockCheckpoint(params.id);
+    const objective = found?.objective;
+    const others = every().filter(
+      (item) => item.vision === objective?.vision && item.status !== 'dropped',
+    );
+    // The year keeps one in each quarter and month (R33).
+    if (
+      found &&
+      found.checkpoint.span !== 'half_year' &&
+      found.objective.status !== 'dropped' &&
+      !others.some((item) =>
+        item.checkpoints.some(
+          (row) =>
+            row.id !== found.checkpoint.id &&
+            row.span === found.checkpoint.span &&
+            row.period_start === found.checkpoint.period_start,
+        ),
+      )
+    )
+      return HttpResponse.json(problem(409, 'checkpoint_required', 'Checkpoint required'), {
+        status: 409,
+      }) as never;
     if (objective)
       save({
         ...objective,

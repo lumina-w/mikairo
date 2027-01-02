@@ -1,3 +1,4 @@
+import { settledBox } from '@mikairo/ui';
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
 import {
   type BacklogOrder,
@@ -14,118 +15,94 @@ import {
 const THRESHOLD = 4;
 /** Near the top or the bottom of the window the page scrolls under the drag. */
 const EDGE = 72;
+/** The key of the group of the tasks without a section. */
+export const LOOSE = 'loose';
 
-interface Point {
-  x: number;
-  y: number;
-}
-
-const middleOf = (box: DOMRect) => box.top + box.height / 2;
-const distance = (box: DOMRect, { x, y }: Point) =>
-  Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom));
-
-/** The place in the list of the box under the pointer, or of the nearest one. */
-function nearest(boxes: readonly DOMRect[], point: Point): number {
-  let found = 0;
-  boxes.forEach((box, index) => {
-    const best = boxes[found];
-    if (best && distance(box, point) < distance(best, point)) found = index;
-  });
-  return found;
-}
+const middleOf = (element: Element) => {
+  const { height, y } = settledBox(element);
+  return y + height / 2;
+};
 
 /**
- * Drags the tasks and the sections of a list by their handle, with a mouse, a pen or a finger (flow
- * 22, step 4). As `useDragOrder` of the backlog, but its sections may sit side by side, so it reads
- * both axes. It is saved once it is dropped; Escape leaves it as it was.
+ * Orders the tasks and the sections of a list (flow 22, step 4): `start` drags one by its handle
+ * with a mouse, a pen or a finger, and saves it once it is dropped, unless Escape leaves it as it
+ * was; `apply` takes an order from the arrow keys or the menu. Either shows at once and goes back if
+ * it could not be saved. `listOf` is the element whose `[data-group]` are the sections on screen.
  */
 export function useTaskDrag<L extends OrderedList>(
   list: L,
-  prefix: string,
+  listOf: () => HTMLElement | null,
   save: (order: BacklogOrder) => Promise<unknown>,
 ) {
   const [order, setOrder] = useState<BacklogOrder>();
   const stop = useRef<(() => void) | undefined>(undefined);
+  const saving = useRef<Promise<unknown>>(Promise.resolve());
   useEffect(() => () => stop.current?.(), []);
+  const shown = order ? withOrder(list, order) : list;
 
-  /** The ids the lists and the sections of the screen take, so the pointer finds them. */
-  const listId = (stage: string | null) => `${prefix}-list-${stage ?? 'loose'}`;
-  const stageId = (stage: string) => `${prefix}-stage-${stage}`;
+  /** Shows an order until the last save answers; then the list itself has it, or never did. */
+  const showUntilSaved = (next: BacklogOrder) => {
+    setOrder(next);
+    const last = saving.current;
+    void last.then(() => {
+      if (saving.current === last && !stop.current) setOrder(undefined);
+    });
+  };
+  const apply = (next: BacklogOrder) => {
+    // One at a time, so a slow answer never puts an older order back.
+    saving.current = saving.current.then(() => save(next)).catch(() => undefined);
+    showUntilSaved(next);
+  };
 
   const start =
     (kind: 'item' | 'stage', id: string) => (event: ReactPointerEvent<HTMLButtonElement>) => {
       if (event.button !== 0 || stop.current) return;
       const from = { x: event.clientX, y: event.clientY };
-      const before = orderOf(list);
+      const before = orderOf(shown);
       const { pointerId } = event;
       let current: BacklogOrder | undefined;
 
-      /** The sections on screen, in their order. */
+      const groupOf = (key: string) =>
+        listOf()?.querySelector(`[data-group="${CSS.escape(key)}"]`) ?? undefined;
       const sections = () =>
         (current ?? before).stages.flatMap((stage) => {
-          const box = document.getElementById(stageId(stage))?.getBoundingClientRect();
-          return box ? [{ stage, box }] : [];
+          const element = groupOf(stage);
+          return element ? [{ element, stage }] : [];
         });
-      const itemAt = (point: Point) => {
-        const shown = current ?? before;
-        const all = sections();
-        const [first] = all;
+      const itemAt = (y: number) => {
         // Above the first section is where the tasks without one are.
         const stage =
-          !first || point.y < first.box.top
-            ? null
-            : (all[
-                nearest(
-                  all.map(({ box }) => box),
-                  point,
-                )
-              ]?.stage ?? null);
-        const rows = document.getElementById(listId(stage))?.querySelectorAll(':scope > li');
-        // A folded section has no rows: the task goes last.
-        const index = rows?.length
-          ? pendingIn(list, shown, stage).filter((entry, place) => {
-              const row = rows[place];
-              return (
-                entry.id !== id &&
-                row !== undefined &&
-                middleOf(row.getBoundingClientRect()) < point.y
-              );
-            }).length
-          : Number.POSITIVE_INFINITY;
-        return placeItem(list, id, stage, index);
+          sections().findLast(({ element }) => settledBox(element).y <= y)?.stage ?? null;
+        const rows = groupOf(stage ?? LOOSE)?.querySelectorAll('[data-part="group"] > ul > li');
+        // The rows of a folded section have no height, all above the pointer: the task goes last.
+        const index = pendingIn(shown, current ?? before, stage).filter((entry, place) => {
+          const row = rows?.[place];
+          return entry.id !== id && row !== undefined && middleOf(row) < y;
+        }).length;
+        return placeItem(shown, id, stage, index);
       };
-      const stageAt = (point: Point) => {
-        const all = sections();
-        const columns = new Set(all.map(({ box }) => Math.round(box.left))).size;
-        // In one column it passes a section at its middle; side by side it takes the place of the
-        // section under the pointer.
-        return placeStage(
-          list,
+      const stageAt = (y: number) =>
+        placeStage(
+          shown,
           id,
-          columns > 1
-            ? nearest(
-                all.map(({ box }) => box),
-                point,
-              )
-            : all.filter(({ stage, box }) => stage !== id && middleOf(box) < point.y).length,
+          sections().filter(({ element, stage }) => stage !== id && middleOf(element) < y).length,
         );
-      };
 
       const move = (next: PointerEvent) => {
         if (next.pointerId !== pointerId) return;
-        const point = { x: next.clientX, y: next.clientY };
-        if (!current && Math.hypot(point.x - from.x, point.y - from.y) < THRESHOLD) return;
-        if (point.y < EDGE) window.scrollBy(0, point.y - EDGE);
-        else if (point.y > window.innerHeight - EDGE)
-          window.scrollBy(0, point.y - window.innerHeight + EDGE);
-        current = kind === 'item' ? itemAt(point) : stageAt(point);
+        const { clientX: x, clientY: y } = next;
+        if (!current && Math.hypot(x - from.x, y - from.y) < THRESHOLD) return;
+        if (y < EDGE) window.scrollBy(0, y - EDGE);
+        else if (y > window.innerHeight - EDGE) window.scrollBy(0, y - window.innerHeight + EDGE);
+        current = kind === 'item' ? itemAt(y) : stageAt(y);
         setOrder(current);
       };
       const end = (keep: boolean) => {
         stop.current?.();
-        const changed = current && JSON.stringify(current) !== JSON.stringify(before);
-        if (keep && current && changed) void save(current).finally(() => setOrder(undefined));
-        else setOrder(undefined);
+        if (!current) return;
+        const changed = JSON.stringify(current) !== JSON.stringify(before);
+        if (keep && changed) apply(current);
+        else showUntilSaved(before);
       };
       const up = (next: PointerEvent) => {
         if (next.pointerId === pointerId) end(true);
@@ -152,12 +129,5 @@ export function useTaskDrag<L extends OrderedList>(
       };
     };
 
-  const shown = order ? withOrder(list, order) : list;
-  return {
-    list: shown,
-    stages: stagesOf<L['stages'][number]>(shown),
-    listId,
-    stageId,
-    start,
-  };
+  return { list: shown, stages: stagesOf<L['stages'][number]>(shown), start, apply };
 }

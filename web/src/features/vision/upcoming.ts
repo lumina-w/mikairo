@@ -20,6 +20,8 @@ export interface UpcomingEvent {
   date: LocalDate;
   /** The quarter that closes or opens. */
   quarter?: number;
+  /** The month that closes, when it is the checkpoint of a month. */
+  month?: number;
   items: UpcomingItem[];
 }
 
@@ -40,11 +42,25 @@ export function upcomingEvents(
   today: LocalDate,
 ): UpcomingEvent[] {
   const events = new Map<string, UpcomingEvent>();
-  const add = (kind: UpcomingKind, date: LocalDate, item: UpcomingItem, quarter?: number) => {
-    const key = [date, kind, quarter].filter(Boolean).join(':');
+  const add = (
+    kind: UpcomingKind,
+    date: LocalDate,
+    item: UpcomingItem,
+    quarter?: number,
+    month?: number,
+  ) => {
+    const key = [date, kind, quarter, month].filter(Boolean).join(':');
     const event = events.get(key);
     if (event) event.items.push(item);
-    else events.set(key, { key, kind, date, items: [item], ...(quarter ? { quarter } : {}) });
+    else
+      events.set(key, {
+        key,
+        kind,
+        date,
+        items: [item],
+        ...(quarter ? { quarter } : {}),
+        ...(month ? { month } : {}),
+      });
   };
   for (const objective of objectives) {
     if (!isOpen(objective.status)) continue;
@@ -53,14 +69,17 @@ export function upcomingEvents(
       if (checkpoint.state !== 'open' && checkpoint.state !== 'locked') continue;
       const { opens_on: opens, period_end: end, span } = checkpoint;
       const quarter = quarterNumber(end);
-      if (end >= today) add('checkpoints_close', end, { objective, checkpoint }, quarter);
+      const month = span === 'month' ? Number(end.slice(5, 7)) : undefined;
+      if (end >= today) add('checkpoints_close', end, { objective, checkpoint }, quarter, month);
       if (span === 'quarter' && opens > today)
         add('quarter_opens', opens, { objective, checkpoint }, quarter);
     }
   }
   return [...events.values()].sort(
     (one, other) =>
-      one.date.localeCompare(other.date) || KINDS.indexOf(one.kind) - KINDS.indexOf(other.kind),
+      one.date.localeCompare(other.date) ||
+      KINDS.indexOf(one.kind) - KINDS.indexOf(other.kind) ||
+      (one.month ?? 0) - (other.month ?? 0),
   );
 }
 

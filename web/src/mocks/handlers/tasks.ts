@@ -27,6 +27,8 @@ interface Owner {
   first: string;
   last: string;
   open: boolean;
+  /** Its planning window has not opened yet. */
+  locked?: boolean;
 }
 
 function ownerOf(id: string): Owner | null {
@@ -52,7 +54,12 @@ function ownerOf(id: string): Owner | null {
     kind: 'checkpoint',
     first: checkpoint.period_start,
     last: checkpoint.period_end,
-    open: isOpen(objective.status) && !checkpoint.closed_at && checkpoint.period_end >= today(),
+    open:
+      isOpen(objective.status) &&
+      !checkpoint.closed_at &&
+      checkpoint.opens_on <= today() &&
+      checkpoint.period_end >= today(),
+    locked: checkpoint.opens_on > today(),
   };
 }
 
@@ -82,6 +89,7 @@ const endOf = (rows: { position: number }[]) =>
 function write(id: string, change: (owner: Owner) => Response | undefined, status = 200) {
   const owner = ownerOf(id);
   if (!owner) return missing();
+  if (owner.locked) return refuse(problem(422, 'checkpoint_not_open', 'Not open yet'));
   if (!owner.open) return refuse(problem(409, 'tasks_closed', 'The list is closed'));
   return (change(owner) as never) ?? answer(owner, status);
 }

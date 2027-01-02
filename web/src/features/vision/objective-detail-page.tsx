@@ -22,10 +22,11 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
-import { ObjectiveActions } from '@/features/vision/objective-actions';
+import { ObjectiveActions, ReopenButton } from '@/features/vision/objective-actions';
 import { ObjectiveCheckpoints } from '@/features/vision/objective-checkpoints';
 import { ObjectiveFollow } from '@/features/vision/objective-follow';
 import { ObjectiveImages } from '@/features/vision/objective-images';
+import { ObjectiveSectionMenu } from '@/features/vision/objective-section-menu';
 import { isOpen } from '@/features/vision/objective-status';
 import { ObjectiveValues } from '@/features/vision/objective-values';
 import { type Objective, useObjective, useObjectiveProgress } from '@/features/vision/use-vision';
@@ -61,8 +62,9 @@ const STATUS = {
 
 /**
  * `/vision/objectives/:id` (flows 21 and 27): an objective with its image and reason, how far it has
- * come and where that comes from, how it advances in each module, its checkpoints, its details and
- * its reference images. What changes the whole objective is in the title line. Read only offline.
+ * come and where that comes from, how it advances in each module, its checkpoints, what was defined
+ * for it and its reference images. What changes the whole objective is in the title line: the three
+ * dots, the sections and its main action, in that order. Read only offline.
  */
 export function ObjectiveDetailPage() {
   // The summaries use the others: loaded late, they would blank the page as one opens.
@@ -123,6 +125,7 @@ export function ObjectiveDetailPage() {
   // A year that ended is only read; its review and its balance have their own pages (R32).
   const ended = `${data.year}-12-31` < today;
   const active = isOpen(data.status) && !ended;
+  const clock = { today, weekRule: weekRuleOf(user) };
   const [image] = data.images;
   const figure = text.figure(data);
   const date = (value: string) =>
@@ -139,10 +142,25 @@ export function ObjectiveDetailPage() {
     ...(data.drop_note ? [{ title: t('closing.note'), description: data.drop_note }] : []),
   ];
 
+  const sections = [
+    { key: 'objective-values', label: t('values.title') },
+    { key: 'objective-follow', label: t('follow.title') },
+    { key: 'objective-checkpoints', label: t('checkpoint.title') },
+    ...(facts.length > 0 ? [{ key: 'objective-facts', label: t('detail.facts') }] : []),
+    ...(online && (active || data.images.length > 0)
+      ? [{ key: 'objective-images', label: t('images.reference') }]
+      : []),
+  ];
+
   return (
     <PageTemplate
       title={data.title}
-      sectionMenuLabel={t('common:actions.goToSection')}
+      sectionMenu={
+        <>
+          {ended ? null : <ObjectiveActions objective={data} clock={clock} online={online} />}
+          <ObjectiveSectionMenu sections={sections} />
+        </>
+      }
       documentTitle={t('common:pageTitle', { page: data.title })}
       description={t('detail.place', {
         area: areaOf(data.area).name,
@@ -151,20 +169,17 @@ export function ObjectiveDetailPage() {
       })}
       wrapActions
       actions={
-        ended ? undefined : (
-          <>
-            <ObjectiveActions objective={data} today={today} online={online} />
-            {active ? (
-              <Button
-                type="button"
-                icon={Pencil}
-                {...blockedBy(online ? undefined : t('offlineReason'))}
-                onClick={() => openForm(`/vision/objectives/${data.id}/edit`)}
-              >
-                {t('edit')}
-              </Button>
-            ) : null}
-          </>
+        ended ? undefined : active ? (
+          <Button
+            type="button"
+            icon={Pencil}
+            {...blockedBy(online ? undefined : t('offlineReason'))}
+            onClick={() => openForm(`/vision/objectives/${data.id}/edit`)}
+          >
+            {t('edit')}
+          </Button>
+        ) : (
+          <ReopenButton objective={data} online={online} />
         )
       }
       breadcrumb={
@@ -220,14 +235,9 @@ export function ObjectiveDetailPage() {
             {t('detail.completeBody')}
           </Banner>
         ) : null}
-        <ObjectiveValues
-          objective={data}
-          today={today}
-          weekRule={weekRuleOf(user)}
-          online={online}
-        />
-        <ObjectiveFollow objective={data} today={today} online={online} />
-        <ObjectiveCheckpoints objective={data} today={today} online={online} />
+        <ObjectiveValues objective={data} today={today} weekRule={clock.weekRule} online={online} />
+        <ObjectiveFollow objective={data} clock={clock} timeZone={user.timezone} online={online} />
+        <ObjectiveCheckpoints objective={data} clock={clock} online={online} />
         {facts.length > 0 ? (
           <Stack as="section" gap={2} aria-labelledby="objective-facts">
             <Text as="h2" id="objective-facts" variant="heading3">

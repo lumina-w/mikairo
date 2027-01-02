@@ -31,6 +31,7 @@ import {
   periodsFor,
   PRIORITIES,
 } from '@/features/vision/objective-draft';
+import { CHECKPOINT_ROWS, type FormPart, rowOf } from '@/features/vision/objective-form-parts';
 import { unitScale } from '@/features/goals/goal-metric-format';
 import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
 
@@ -64,19 +65,6 @@ function FieldRow({ children, keepColumns }: { children: ReactNode; keepColumns?
     </StepDialogFields>
   );
 }
-
-/** The parts of the first step (title and area, type, model, image and its words) and of the last one. */
-export type FormPart =
-  | 'what'
-  | 'type'
-  | 'model'
-  | 'image'
-  | 'words'
-  | 'deadline'
-  | 'priority'
-  | 'halves'
-  | 'firstQuarters'
-  | 'lastQuarters';
 
 /** What exactly the person wants: its title, area and type, the model of something bought, its image. */
 export function SpecificStep({
@@ -343,10 +331,7 @@ export function RelevantStep({ draft, change, editing }: StepProps & { editing: 
   );
 }
 
-/** The rows of the periods, each one a part or a piece of one. */
-const CHECKPOINT_ROWS = ['halves', 'firstQuarters', 'lastQuarters'] as const;
-
-/** By when, and what each half-year and quarter should have reached, already split. */
+/** By when, and what each half-year, quarter and month should have reached, already split. */
 export function TimeboundStep({
   draft,
   change,
@@ -438,7 +423,7 @@ function DeadlineCard({
   );
 }
 
-/** Optional: what each half-year and quarter should have reached. */
+/** Optional: what each half-year, quarter and month should have reached. */
 function CheckpointFields({
   draft,
   change,
@@ -451,15 +436,11 @@ function CheckpointFields({
   const measure = measureOf(draft);
   const expected = expectedOf(draft, rules);
   const stored = draftUnit(draft);
-  // The half-years in the first row and the quarters under them, two by two.
+  // The half-years in the first row, the quarters under them and then the months of each quarter.
   const rows = CHECKPOINT_ROWS.filter((row) => only.includes(row))
     .map((row) => ({
       row,
-      periods: periodsFor(draft, rules).filter(({ number, span }) =>
-        span === 'quarter'
-          ? row === (number <= 2 ? 'firstQuarters' : 'lastQuarters')
-          : row === 'halves',
-      ),
+      periods: periodsFor(draft, rules).filter((period) => rowOf(period) === row),
     }))
     .filter(({ periods }) => periods.length > 0);
   // Without a date no period is open yet.

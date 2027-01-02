@@ -6,34 +6,46 @@ import {
   Text,
   YearGrid,
   type YearGridCell,
+  type YearGridShare,
 } from '@mikairo/ui';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { byOrder } from '@/features/vision/board-order';
 import { matchesYear, type VisionFilters } from '@/features/vision/filter-matches';
 import { ObjectiveLink, type OpenedObjective } from '@/features/vision/objective-link';
-import type { Checkpoint, Objective, Vision, VisionOverview } from '@/features/vision/use-vision';
-import { ViewHelp } from '@/features/vision/view-help';
+import type { Objective, Vision, VisionOverview } from '@/features/vision/use-vision';
+import { useYearText } from '@/features/vision/use-year-text';
 import { VisionFilterBar } from '@/features/vision/vision-filters';
 import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
 import { quarterNumber } from '@/features/vision/vision-periods';
+import { YearCellDialog, YearShareDialog } from '@/features/vision/year-details';
+import { YearGuide } from '@/features/vision/year-guide';
+import {
+  averageShare,
+  ownIn,
+  partsOf,
+  QUARTERS,
+  type ShareTarget,
+} from '@/features/vision/year-shares';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useMediaQuery } from '@/shared/hooks/use-media-query';
 import type { LocalDate } from '@/shared/lib/dates';
+import { db } from '@/shared/offline/db';
 
 /** From this width of the window every area starts open. */
 const TABLET_QUERY = '(min-width: 48rem)';
-const QUARTERS = [1, 2, 3, 4] as const;
-/** What the help explains, in order. */
-const HELP = ['rows', 'cells', 'quarters'] as const;
+const NO_GOALS: ReadonlyMap<string, number> = new Map();
 
-/** The checkpoints that end in a quarter: its own and the half-year one. */
-const endingIn = ({ checkpoints }: Objective, quarter: number) =>
-  checkpoints.filter((row) => quarterNumber(row.period_end) === quarter);
+/** What is open over the table: a cell or a share. */
+type Detail =
+  { kind: 'cell'; objective: Objective; quarter: number } | { kind: 'share'; target: ShareTarget };
 
 /**
- * The year of a vision quarter by quarter (flow 28, step 6): the checkpoint of each objective in
- * each one, to see how the year is spread, how each area goes and which ones have nothing yet.
+ * The year of a vision quarter by quarter (flow 28, step 6), in the table of Calendar: what each
+ * objective expects in each one, how much of it is done by quarter, by area and in the year, and
+ * which areas have nothing yet. A cell and a share open their detail.
  */
 export function VisionYearView({
   vision,
@@ -55,9 +67,16 @@ export function VisionYearView({
   /** Shows the summary of an objective. */
   onOpen: (objective: OpenedObjective) => void;
 }) {
-  const { t } = useTranslation('vision');
+  const { t, i18n } = useTranslation(['vision', 'today']);
   const { areas } = useVisionAreas();
-  const { amount, checkpointName, pace, percent, periodName } = useVisionText();
+  const { checkpointName, pace, percent, periodName } = useVisionText();
+  const text = useYearText(today);
+  const [detail, setDetail] = useState<Detail | null>(null);
+  const goals =
+    useLiveQuery(
+      async () => new Map((await db.goals.toArray()).map((goal) => [goal.id, goal.progress_pct])),
+      [],
+    ) ?? NO_GOALS;
   const openForm = useOpenForm();
   const wide = useMediaQuery(TABLET_QUERY);
   const { year } = vision;
@@ -65,44 +84,43 @@ export function VisionYearView({
     .filter((objective) => matchesYear(objective, filters))
     .sort(byOrder);
 
-  /** What a checkpoint expects, or how it ended against it. */
-  const valueOf = (objective: Objective, checkpoint: Checkpoint) => {
-    const { closed_at, expected_text, expected_value, final_value } = checkpoint;
-    if (expected_value === null) return expected_text || undefined;
-    const target = amount(objective, expected_value);
-    return closed_at && final_value !== null
-      ? t('card.figure', { value: amount(objective, final_value), target })
-      : target;
+  const cellOf = (objective: Objective, quarter: number): YearGridCell | null => {
+    const checkpoint = ownIn(objective, quarter);
+    if (!checkpoint) return null;
+    const value = text.value(objective, checkpoint);
+    const state = t(`yearGrid.state.${checkpoint.state}`);
+    return {
+      state: checkpoint.state,
+      ...(value ? { value } : {}),
+      label: t('yearGrid.cell', {
+        title: objective.title,
+        period: checkpointName(checkpoint),
+        state: value ? `${value}, ${state}` : state,
+      }),
+      detail: {
+        hint: text.hint(objective, checkpoint),
+        onClick: () => setDetail({ kind: 'cell', objective, quarter }),
+      },
+    };
   };
-  /** The quarter's own goes first, then the one of the half-year. */
-  const cellsOf = (objective: Objective, quarter: number): YearGridCell[] =>
-    endingIn(objective, quarter)
-      .sort((one, other) => Number(one.span !== 'quarter') - Number(other.span !== 'quarter'))
-      .map((checkpoint) => {
-        const value = valueOf(objective, checkpoint);
-        const state = t(`yearGrid.state.${checkpoint.state}`);
-        return {
-          state: checkpoint.state,
-          halfYear: checkpoint.span === 'half_year',
-          ...(value ? { value } : {}),
-          label: t('yearGrid.cell', {
-            title: objective.title,
-            period: checkpointName(checkpoint),
-            state: value ? `${value}, ${state}` : state,
-          }),
-        };
-      });
-  // The progress is of the whole area, so it does not show beside a part of it.
+  // A blank share keeps why, only read.
+  const shareOf = (target: ShareTarget): YearGridShare => {
+    const share = averageShare(target, year, today, goals);
+    return typeof share === 'number' ? share : t(`yearGrid.share.blank.${share}`);
+  };
+  const sharesOf = (objectives: readonly Objective[]) =>
+    QUARTERS.map((quarter) => shareOf({ objectives, quarter }));
+  const shareTitle = ({ area, quarter }: ShareTarget) =>
+    t('yearGrid.share.title', {
+      what: area ?? t('yearGrid.share.all'),
+      period: quarter
+        ? periodName({ span: 'quarter', number: quarter })
+        : t('yearGrid.share.year', { year }),
+    });
+  // The pace is of the whole area, so it does not show beside a part of it.
   const partial = Boolean(filters.type?.length || filters.year?.length);
-  const paceOf = (key: string) => {
-    const area = standing.find((item) => item.area === key);
-    if (partial || !area || area.progress_pct === null || area.expected_pct === null) return [];
-    const progress = percent(area.progress_pct);
-    return [
-      t('card.pace', { progress, expected: percent(area.expected_pct) }),
-      ...(area.pace === 'behind' ? [t('overview.behind')] : []),
-    ];
-  };
+  const standingOf = (key: string | undefined) =>
+    partial || !key ? undefined : standing.find((item) => item.area === key);
   const empty = areas.filter(
     ({ key }) =>
       !vision.objectives.some(({ area, status }) => area === key && status !== 'dropped') &&
@@ -114,13 +132,19 @@ export function VisionYearView({
       key,
       label: name,
       color,
-      summary: [t('board.count', { count: objectives.length }), ...paceOf(key)].join(' · '),
+      summary: [
+        t('board.count', { count: objectives.length }),
+        ...(standingOf(key)?.pace === 'behind' ? [t('overview.behind')] : []),
+      ].join(' · '),
+      shares: sharesOf(objectives),
+      total: shareOf({ objectives }),
       rows: objectives.map((objective) => ({
         id: objective.id,
         title: objective.title,
         link: <ObjectiveLink objective={objective} onOpen={onOpen} />,
         note: pace(objective),
-        cells: QUARTERS.map((quarter) => cellsOf(objective, quarter)),
+        cells: QUARTERS.map((quarter) => cellOf(objective, quarter)),
+        total: objective.progress_pct,
       })),
     };
   });
@@ -135,34 +159,58 @@ export function VisionYearView({
         filters={filters}
         onFilters={onFilters}
       />
-      <ViewHelp
-        title={t('yearGrid.help.title')}
-        items={HELP.map((part) => ({
-          title: t(`yearGrid.help.${part}`),
-          text: t(`yearGrid.help.${part}Text`),
-        }))}
-      />
       {shown.length === 0 ? <Text tone="muted">{t('board.noneMatches')}</Text> : null}
       {first ? (
         <YearGrid
           // How many areas start open depends on the room there is.
           key={wide ? 'wide' : 'narrow'}
+          title={t('yearGrid.title', { year })}
+          description={t('yearGrid.description')}
           caption={t('yearGrid.caption', { year })}
+          info={{ label: t('yearGrid.guide.title'), content: <YearGuide />, width: '2xl' }}
+          legend
+          locale={i18n.language}
+          collapseAllLabel={t('today:sections.collapseAll')}
+          expandAllLabel={t('today:sections.expandAll')}
           areas={rows}
           defaultOpenKeys={wide ? rows.map(({ key }) => key) : [first.key]}
           quarters={QUARTERS.map((quarter) => ({
             label: periodName({ span: 'quarter', number: quarter }),
             shortLabel: t('yearGrid.short', { quarter }),
-            count: t('yearGrid.count', {
-              count: shown.reduce((sum, item) => sum + endingIn(item, quarter).length, 0),
+            count: t('board.count', {
+              count: shown.filter((item) => ownIn(item, quarter)).length,
             }),
+            share: shareOf({ objectives: shown, quarter }),
             current: today.startsWith(String(year)) && quarterNumber(today) === quarter,
             link: <Link to={`/vision?year=${year}&view=plan&quarter=${quarter}`} />,
           }))}
+          total={shareOf({ objectives: shown })}
+          shareInfo={({ area: key, quarter: index }) => {
+            const target: ShareTarget = {
+              objectives: key ? shown.filter(({ area }) => area === key) : shown,
+              area: areas.find((area) => area.key === key)?.name,
+              quarter: index === undefined ? undefined : QUARTERS[index],
+            };
+            if (typeof shareOf(target) !== 'number') return undefined;
+            const area = target.quarter ? undefined : standingOf(key);
+            const average = t('yearGrid.share.hint', { count: partsOf(target, goals).length });
+            return {
+              label: shareTitle(target),
+              hint:
+                area && area.progress_pct !== null && area.expected_pct !== null
+                  ? `${average}. ${t('card.pace', {
+                      progress: percent(area.progress_pct),
+                      expected: percent(area.expected_pct),
+                    })}`
+                  : average,
+              onClick: () => setDetail({ kind: 'share', target }),
+            };
+          }}
           labels={{
             empty: t('yearGrid.empty'),
-            halfYear: t('yearGrid.halfYear'),
             objective: t('yearGrid.objective'),
+            share: t('yearGrid.share.row'),
+            total: t('yearGrid.total'),
             states: {
               locked: t('yearGrid.state.locked'),
               missed: t('yearGrid.state.missed'),
@@ -187,6 +235,24 @@ export function VisionYearView({
             />
           ))}
         </ListSection>
+      ) : null}
+      {detail?.kind === 'cell' ? (
+        <YearCellDialog
+          objective={detail.objective}
+          quarter={detail.quarter}
+          today={today}
+          goals={goals}
+          onClose={() => setDetail(null)}
+        />
+      ) : detail ? (
+        <YearShareDialog
+          target={detail.target}
+          title={shareTitle(detail.target)}
+          today={today}
+          goals={goals}
+          onOpen={onOpen}
+          onClose={() => setDetail(null)}
+        />
       ) : null}
     </Stack>
   );

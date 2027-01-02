@@ -34,6 +34,12 @@ export async function localObjectives(today: LocalDate): Promise<Schemas['Object
     savings_plans: plans.filter((plan) => plan.objective === objective.id).length,
     checkpoints: checkpoints
       .filter((checkpoint) => checkpoint.objective === objective.id)
+      // Each period before the ones inside it, as the API orders them.
+      .sort(
+        (one, other) =>
+          one.period_start.localeCompare(other.period_start) ||
+          other.period_end.localeCompare(one.period_end),
+      )
       .map(({ result, ...checkpoint }) => ({
         ...checkpoint,
         state: result === 'pending' ? (today >= checkpoint.opens_on ? 'open' : 'locked') : result,

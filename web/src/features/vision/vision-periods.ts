@@ -3,7 +3,7 @@ import type { LocalDate } from '@/shared/lib/dates';
 
 export type CheckpointSpan = components['schemas']['CheckpointSpan'];
 
-/** A half-year or a quarter of the vision's year. */
+/** A half-year, a quarter or a month of the vision's year. */
 export interface VisionPeriod {
   /** Unique within the year, such as `quarter-3`. */
   key: string;
@@ -28,15 +28,29 @@ const period = (
   end: `${year}-${end}`,
 });
 
-/** The periods of a year in the order they show: each half-year before its quarters. */
+/** The three months of a quarter. */
+function monthsOf(year: number, quarter: number): VisionPeriod[] {
+  return [2, 1, 0].map((before) => {
+    const number = quarter * 3 - before;
+    const month = String(number).padStart(2, '0');
+    const last = new Date(Date.UTC(year, number, 0)).getUTCDate();
+    return period(year, 'month', number, `${month}-01`, `${month}-${last}`);
+  });
+}
+
+/** The periods of a year in the order they show: each one before the ones inside it. */
 export function periodsOf(year: number): VisionPeriod[] {
   return [
     period(year, 'half_year', 1, '01-01', '06-30'),
     period(year, 'quarter', 1, '01-01', '03-31'),
+    ...monthsOf(year, 1),
     period(year, 'quarter', 2, '04-01', '06-30'),
+    ...monthsOf(year, 2),
     period(year, 'half_year', 2, '07-01', '12-31'),
     period(year, 'quarter', 3, '07-01', '09-30'),
+    ...monthsOf(year, 3),
     period(year, 'quarter', 4, '10-01', '12-31'),
+    ...monthsOf(year, 4),
   ];
 }
 
@@ -73,6 +87,12 @@ export function nextCheckpoint<T extends { done: boolean; period_end: LocalDate 
     .filter(({ done, period_end }) => !done && period_end >= today)
     .sort((one, other) => one.period_end.localeCompare(other.period_end))[0];
 }
+
+/** Whether a period holds all the days of another. */
+export const holds = (
+  one: { period_start: LocalDate; period_end: LocalDate },
+  other: { period_start: LocalDate; period_end: LocalDate },
+): boolean => one.period_start <= other.period_start && one.period_end >= other.period_end;
 
 /** The number of the quarter of a day, from 1. */
 export const quarterNumber = (day: LocalDate): number => Math.ceil(Number(day.slice(5, 7)) / 3);

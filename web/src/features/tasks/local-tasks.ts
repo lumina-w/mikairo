@@ -18,7 +18,10 @@ export async function periodOf({ kind, id }: TaskOwner, today: LocalDate) {
     first: checkpoint.period_start,
     last: [checkpoint.period_end, objective.deadline].sort()[0] ?? checkpoint.period_end,
     open:
-      checkpoint.result === 'pending' && checkpoint.period_end >= today && isOpen(objective.status),
+      checkpoint.result === 'pending' &&
+      checkpoint.opens_on <= today &&
+      checkpoint.period_end >= today &&
+      isOpen(objective.status),
   };
 }
 

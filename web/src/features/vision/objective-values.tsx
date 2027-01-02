@@ -1,23 +1,34 @@
 import {
   Button,
   ListRow,
-  MetricRow,
   Pagination,
-  ProgressBar,
+  ProgressRing,
   ReadingRow,
   Stack,
+  StatusPill,
   Text,
   toast,
 } from '@mikairo/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { CalendarCheck, ListChecks, Plus, Repeat, TrendingUp } from 'lucide-react';
+import {
+  CalendarCheck,
+  CircleCheck,
+  ListChecks,
+  Plus,
+  Repeat,
+  TrendingUp,
+  Trophy,
+  Wallet,
+} from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { metricFormat, useUnitLabel, unitScale } from '@/features/goals/goal-metric-format';
-import { ObjectiveSavings } from '@/features/savings/objective-savings';
+import { SavingsInvitation } from '@/features/savings/savings-invitation';
 import { useSavings } from '@/features/savings/use-savings';
 import { PlanItemLink } from '@/features/vision/objective-link';
 import { isOpen } from '@/features/vision/objective-status';
+import { ObjectiveTrend, SavedTrend } from '@/features/vision/objective-trend';
 import {
   type Objective,
   useDeleteObjectiveReading,
@@ -35,10 +46,58 @@ import { db } from '@/shared/offline/db';
 /** Ten a page, as every history of a page. */
 const PAGE_SIZE = 10;
 
+/** The ring of the progress with its percentage, beside what it says in words. */
+function Progress({
+  objective,
+  progress,
+  progressText,
+  children,
+}: {
+  objective: Objective;
+  progress: number;
+  progressText: string;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation('vision');
+  const { percent } = useVisionText();
+  return (
+    <Stack direction="horizontal" gap={5} align="center" wrap>
+      <ProgressRing
+        label={t('detail.progressLabel')}
+        valueText={progressText}
+        value={progress / 100}
+        tone={
+          progress >= 100
+            ? 'success'
+            : objective.status === 'dropped' || objective.status === 'planned'
+              ? 'subtle'
+              : 'action'
+        }
+      >
+        <Text variant="heading2">{percent(progress)}</Text>
+      </ProgressRing>
+      <Stack gap={3}>{children}</Stack>
+    </Stack>
+  );
+}
+
+/** A figure under its name. */
+function Figure({ label, value, big = false }: { label: string; value: string; big?: boolean }) {
+  return (
+    <Stack gap={1}>
+      <Text variant="label" tone="muted">
+        {label}
+      </Text>
+      <Text variant={big ? 'heading1' : 'title'}>{value}</Text>
+    </Stack>
+  );
+}
+
 /**
- * How far an objective has come (flow 21). A measured one shows its value between the start and the
- * target and, beside it, where that value comes from: its savings, its habit or the values recorded by hand, one per day, unless a habit or its savings plans count them. They are recorded
- * in Today (flow 27, decision 9); here a mistaken one can be taken out, online.
+ * How far an objective has come (flow 21). A measured one shows its value with a ring and its target
+ * beside it, where that value comes from (its savings, its habit or the values recorded by hand, one
+ * per day) and how it moved. The values are recorded in Today (flow 27, decision 9); here a mistaken
+ * one can be taken out, online.
  */
 export function ObjectiveValues({
   objective,
@@ -53,6 +112,7 @@ export function ObjectiveValues({
 }) {
   const { t, i18n } = useTranslation(['vision', 'goals']);
   const { amount, percent } = useVisionText();
+  const { t: tSavings } = useTranslation('savings');
   const explain = useVisionError();
   const { openItem, summary } = usePlanItem();
   const unitOf = useUnitLabel();
@@ -93,6 +153,7 @@ export function ObjectiveValues({
     progress < 100;
   const projection = follow?.projection;
   const reaches = (mark: number) => (up ? value >= mark : value <= mark);
+  const reached = reaches(target) ? 'target' : reaches(minimum) ? 'minimum' : undefined;
   // A year that ended is only read (R32).
   const running = isOpen(objective.status) && `${objective.year}-12-31` >= today;
   const editable = online && running;
@@ -109,37 +170,42 @@ export function ObjectiveValues({
       </Text>
       <Stack gap={6} columns={2}>
         <Stack gap={3}>
-          <MetricRow
-            size="lg"
-            title={t('values.current')}
-            locale={locale}
-            unit={unitOf(measure)}
-            numberFormat={numberFormat}
-            start={start / scale}
-            minimum={minimum / scale}
-            target={target / scale}
-            value={value / scale}
+          <Progress
+            objective={objective}
             progress={progress}
             progressText={t('values.progress', {
               value: amount(objective, value),
               progress: percent(progress),
               target: amount(objective, target),
             })}
-            labels={{
-              start: t('goals:form.start'),
-              minimum: t('goals:form.minimum'),
-              target: t('goals:form.target'),
-            }}
-            {...(reaches(target)
-              ? { reached: 'target' as const, reachedLabel: t('goals:detail.metric.reachedTarget') }
-              : reaches(minimum)
-                ? {
-                    reached: 'minimum' as const,
-                    reachedLabel: t('goals:detail.metric.reachedMinimum'),
-                  }
-                : { reached: 'none' as const })}
-            closed={!isOpen(objective.status)}
-          />
+          >
+            <Stack direction="horizontal" gap={5} align="end" wrap>
+              <Figure big label={t('values.current')} value={amount(objective, value)} />
+              <Figure label={t('goals:form.target')} value={amount(objective, target)} />
+            </Stack>
+            <Text variant="bodySm" tone="muted">
+              {[
+                `${t('goals:form.start')}: ${amount(objective, start)}`,
+                // Something bought has no minimum of its own: it is its price.
+                minimum === target
+                  ? undefined
+                  : `${t('goals:form.minimum')}: ${amount(objective, minimum)}`,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
+            {reached ? (
+              <Stack direction="horizontal">
+                <StatusPill icon={reached === 'target' ? Trophy : CircleCheck} tone="success">
+                  {t(
+                    reached === 'target'
+                      ? 'goals:detail.metric.reachedTarget'
+                      : 'goals:detail.metric.reachedMinimum',
+                  )}
+                </StatusPill>
+              </Stack>
+            ) : null}
+          </Progress>
           {projects ? (
             <ListRow
               icon={TrendingUp}
@@ -160,7 +226,7 @@ export function ObjectiveValues({
           ) : null}
         </Stack>
         <Stack gap={3}>
-          {saved ? null : <Text variant="label">{t('values.source')}</Text>}
+          <Text variant="label">{t('values.source')}</Text>
           {fromReadings && !inToday && !recorded ? (
             <Text tone="muted">
               {running
@@ -237,17 +303,25 @@ export function ObjectiveValues({
               <Pagination {...pagination} />
             </>
           ) : null}
-          {saves ? (
-            <ObjectiveSavings
-              objective={objective}
-              list={savings.data}
-              failed={Boolean(savings.error)}
-              clock={clock}
-              online={online}
+          {saved ? (
+            <ListRow
+              icon={Wallet}
+              title={tSavings('title')}
+              description={t('values.fromSavings', { count: objective.savings_plans })}
             />
+          ) : null}
+          {objective.type === 'material' && running && today <= objective.deadline ? (
+            <SavingsInvitation objective={objective} today={today} online={online} />
           ) : null}
         </Stack>
       </Stack>
+      {saved ? (
+        savings.data ? (
+          <SavedTrend objective={objective} plans={savings.data.plans} online={online} />
+        ) : null
+      ) : fromReadings && readings.data ? (
+        <ObjectiveTrend objective={objective} points={[...readings.data].reverse()} />
+      ) : null}
       {summary}
     </Stack>
   );
@@ -286,16 +360,13 @@ function AchievementProgress({
       </Text>
       {total > 0 ? (
         <Stack gap={6} columns={2}>
-          <Stack gap={3}>
+          <Progress
+            objective={objective}
+            progress={objective.progress_pct}
+            progressText={percent(objective.progress_pct)}
+          >
             <Text variant="heading1">{t('values.tasks', { done, total })}</Text>
-            <ProgressBar
-              label={t('detail.progressLabel')}
-              value={objective.progress_pct}
-              max={100}
-              valueText={percent(objective.progress_pct)}
-              disabled={!isOpen(objective.status)}
-            />
-          </Stack>
+          </Progress>
           <Stack gap={3}>
             <Text variant="label">{t('values.source')}</Text>
             <ListRow

@@ -273,6 +273,17 @@ export const useAddCheckpoint = () =>
     unwrap(api.POST('/objectives/{id}/checkpoints', { params: { path: { id } }, body })),
   );
 
+/** Adds several checkpoints of an objective in one request: all of them or none. */
+export const useAddCheckpoints = () =>
+  useObjectiveWrite(({ id, checkpoints }: { id: string; checkpoints: CheckpointInput[] }) =>
+    unwrap(
+      api.POST('/objectives/{id}/checkpoints/bulk', {
+        params: { path: { id } },
+        body: { checkpoints },
+      }),
+    ),
+  );
+
 export const useUpdateCheckpoint = () =>
   useObjectiveWrite(({ id, body }: { id: string; body: CheckpointUpdate }) =>
     unwrap(api.PATCH('/checkpoints/{id}', { params: { path: { id } }, body })),

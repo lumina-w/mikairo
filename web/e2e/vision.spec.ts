@@ -98,25 +98,49 @@ test.describe('plan the year (flow 21)', () => {
   });
 
   test('plans an open quarter with its goal', async ({ page }) => {
-    // An objective of a quarter is created at least 48 hours before it starts (R34).
-    await page.clock.setFixedTime(new Date('2026-12-28T15:00:00Z'));
     await page.goto(GUITAR);
     await expect(
       page.getByRole('heading', { level: 1, name: 'Comprar una guitarra' }),
     ).toBeVisible();
     await expectAccessible(page);
-    const plan = page.getByRole('button', { name: /^Planear: / });
+    const plan = page.getByRole('button', { name: 'Más acciones: Primer trimestre' });
     await plan.click();
     await page.getByRole('menuitem', { name: 'Vincular hábitos' }).click();
     await expect(page.getByRole('dialog', { name: 'Vincular hábitos' })).toBeVisible();
     await expectAccessible(page);
     await page.keyboard.press('Escape');
+    // An objective of a quarter is created at least 48 hours before it starts (R34).
+    await page.clock.setFixedTime(new Date('2026-12-28T15:00:00Z'));
+    await page.reload();
     await plan.click();
     await page.getByRole('menuitem', { name: 'Hacerlo principal' }).click();
     await expect(
       page.getByText(/Viene de tu objetivo del trimestre: Comprar una guitarra/),
     ).toBeVisible();
     await expectAccessible(page);
+  });
+
+  test('gives a period without an objective the value of an even split', async ({ page }) => {
+    await page.goto('/vision?year=2027');
+    await page.getByRole('button', { name: 'Completar periodos' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Completar periodos' });
+    const left = dialog.getByText(/^Quedan? \d+ periodos? sin objetivo/);
+    const before = await left.textContent();
+    await expect(dialog.getByRole('button', { name: 'Guardar' })).toBeEnabled();
+    await expectAccessible(page);
+    await dialog.getByRole('button', { name: 'Guardar' }).click();
+    await expect(left).not.toHaveText(before ?? '');
+  });
+
+  test('completes at once every missing period an objective reaches', async ({ page }) => {
+    await page.goto('/vision?year=2027');
+    await page.getByRole('button', { name: 'Completar todos' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Completar todos' });
+    await expect(dialog.getByRole('spinbutton').first()).not.toHaveValue('');
+    await expectAccessible(page);
+    await dialog.getByRole('button', { name: /^Guardar \d+ periodos?$/ }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText(/^\d+ periodos? completados?\.$/)).toBeVisible();
   });
 
   test('sees the year by quarters and opens one (flow 28)', async ({ page }) => {

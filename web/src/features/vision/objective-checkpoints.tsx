@@ -1,5 +1,6 @@
 import {
   Button,
+  Card,
   CheckpointTimeline,
   type CheckpointTimelineItem,
   ConfirmDialog,
@@ -28,6 +29,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
+import { FillCheckpoints } from '@/features/savings/fill-checkpoints';
+import { type SavingsClock, useSavings } from '@/features/savings/use-savings';
 import { CheckpointDialog } from '@/features/vision/checkpoint-dialogs';
 import { useCheckpointPlan } from '@/features/vision/checkpoint-plan';
 import { PlanItemLink } from '@/features/vision/objective-link';
@@ -42,27 +45,29 @@ import {
 } from '@/features/vision/use-vision';
 import { useVisionError } from '@/features/vision/vision-error';
 import { useVisionText } from '@/features/vision/vision-format';
-import { openPeriodsOf, quarterNumber } from '@/features/vision/vision-periods';
+import { holds, openPeriodsOf, quarterNumber } from '@/features/vision/vision-periods';
 import { usePlanItem } from '@/features/vision/use-plan-item';
 import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
 /**
- * The checkpoints of an objective (flow 21, steps 5 to 9): what each period expects, when it opens
- * or how it ended, its goal and habits, and one menu with everything that can be done with it. The
- * halves of the year sit side by side. An ended year is only read.
+ * The checkpoints of an objective (flow 21, steps 5 to 9): each half-year with its quarters inside
+ * and each quarter with its months, what each one expects, when it opens or how it ended, its goal
+ * and habits, and one menu with everything that can be done with it. Only the current quarter
+ * starts open. An ended year is only read.
  */
 export function ObjectiveCheckpoints({
   objective,
-  today,
+  clock,
   online,
 }: {
   objective: Objective;
-  today: LocalDate;
+  clock: SavingsClock;
   online: boolean;
 }) {
   const { t, i18n } = useTranslation('vision');
-  const { amount, checkpointName, periodName } = useVisionText();
+  const { today } = clock;
+  const { amount, checkpointName } = useVisionText();
   const explain = useVisionError();
   const update = useUpdateCheckpoint();
   const remove = useDeleteCheckpoint();
@@ -80,6 +85,7 @@ export function ObjectiveCheckpoints({
     () => db.objective_reviews.where('objective').equals(objective.id).toArray(),
     [objective.id],
   );
+  const savings = useSavings(objective.id, clock, online, objective.savings_plans > 0);
   const active = isOpen(objective.status) && `${objective.year}-12-31` >= today;
   const offline = blockedBy(online ? undefined : t('offlineReason'));
   const day = (date: LocalDate) =>
@@ -92,8 +98,6 @@ export function ObjectiveCheckpoints({
   );
 
   const noteOf = (checkpoint: Checkpoint) => {
-    if (checkpoint.state === 'locked')
-      return t('checkpoint.opensOn', { date: day(checkpoint.opens_on) });
     if (checkpoint.closed_at && checkpoint.final_value !== null)
       return t('checkpoint.endedWith', { value: amount(objective, checkpoint.final_value) });
     if (checkpoint.state === 'open')
@@ -147,18 +151,33 @@ export function ObjectiveCheckpoints({
     );
   };
 
+  /** The shortest period that holds another one: a month goes in its half-year without its quarter. */
+  const parentOf = (checkpoint: Checkpoint) =>
+    objective.checkpoints
+      .filter((other) => other.span !== checkpoint.span && holds(other, checkpoint))
+      .sort((one, other) => Number(holds(one, other)) - Number(holds(other, one)))[0];
+  const insideOf = (parent: Checkpoint | undefined) =>
+    objective.checkpoints
+      .filter((row) => parentOf(row)?.id === parent?.id)
+      .sort((one, other) => one.period_start.localeCompare(other.period_start));
+
   const itemOf = (checkpoint: Checkpoint): CheckpointTimelineItem => {
     const note = noteOf(checkpoint);
+    const inside = insideOf(checkpoint);
     const { goal, habits, tasks_count: total } = checkpoint;
     // Once it is the goal of the quarter its tasks are in the plan of that goal.
-    const listed = !goal && (total > 0 || (active && checkpoint.period_end >= today));
+    const listed =
+      !goal &&
+      (total > 0 || (active && checkpoint.state === 'open' && checkpoint.period_end >= today));
     const repeated =
       !goal &&
-      checkpoint.span === 'quarter' &&
+      checkpoint.span !== 'half_year' &&
       (checkpoint.routine_lists > 0 ||
         (active && checkpoint.state === 'open' && checkpoint.period_end >= today));
-    const closed = checkpoint.state === 'reached' || checkpoint.state === 'missed';
-    // The review of the quarter that ends with the checkpoint (flow 25).
+    // A month closes on its own: only its quarter is reviewed (flow 25).
+    const closed =
+      checkpoint.span !== 'month' &&
+      (checkpoint.state === 'reached' || checkpoint.state === 'missed');
     const quarter = quarterNumber(checkpoint.period_end);
     const decision = reviews?.find((row) => quarterNumber(row.period_start) === quarter)?.decision;
     return {
@@ -170,14 +189,11 @@ export function ObjectiveCheckpoints({
           : amount(objective, checkpoint.expected_value),
       state: checkpoint.state,
       stateLabel: t(`checkpoint.state.${checkpoint.state}`),
-      nested:
-        checkpoint.span === 'quarter' &&
-        objective.checkpoints.some(
-          (half) =>
-            half.span === 'half_year' &&
-            half.period_start <= checkpoint.period_start &&
-            half.period_end >= checkpoint.period_end,
-        ),
+      level: checkpoint.span,
+      ...(checkpoint.state === 'locked'
+        ? { lockedReason: t('checkpoint.opensOn', { date: day(checkpoint.opens_on) }) }
+        : {}),
+      ...(inside.length > 0 ? { items: inside.map(itemOf) } : {}),
       ...(note ? { note } : {}),
       children:
         goal || listed || repeated || closed || habits.length > 0 ? (
@@ -262,48 +278,47 @@ export function ObjectiveCheckpoints({
       menu: menuOf(checkpoint),
     };
   };
-  // Each half of the year in its own column, by the month its period starts.
-  const halves = ([1, 2] as const)
-    .map((number) => ({
-      number,
-      items: objective.checkpoints
-        .filter((row) => (Number(row.period_start.slice(5, 7)) <= 6 ? 1 : 2) === number)
-        .map(itemOf),
-    }))
-    .filter((half) => half.items.length > 0);
+  const current = objective.checkpoints
+    .filter((row) => row.span === 'quarter' && row.period_start <= today && row.period_end >= today)
+    .map(({ id }) => id);
 
   return (
     <Stack as="section" gap={4} aria-labelledby="objective-checkpoints">
-      <Stack direction="horizontal" justify="between" align="center" gap={3} wrap>
-        <Text as="h2" id="objective-checkpoints" variant="heading3">
-          {t('checkpoint.title')}
-        </Text>
-        {active && free.length > 0 ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            icon={Plus}
-            {...offline}
-            onClick={() => setEditing({ checkpoint: undefined })}
-          >
-            {t('checkpoint.add')}
-          </Button>
-        ) : null}
-      </Stack>
-      {halves.length === 0 ? (
-        <Text tone="muted">{t('checkpoint.empty')}</Text>
-      ) : (
-        <Stack gap={6} columns={halves.length === 2 ? 2 : 1}>
-          {halves.map((half) => (
+      <Card tone="highlight">
+        <Stack gap={4}>
+          <Stack direction="horizontal" justify="between" align="center" gap={3} wrap>
+            <Text as="h2" id="objective-checkpoints" variant="heading3">
+              {t('checkpoint.title')}
+            </Text>
+            {active ? (
+              <Stack direction="horizontal" gap={2} wrap>
+                <FillCheckpoints objective={objective} list={savings.data} online={online} />
+                {free.length > 0 ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    icon={Plus}
+                    {...offline}
+                    onClick={() => setEditing({ checkpoint: undefined })}
+                  >
+                    {t('checkpoint.add')}
+                  </Button>
+                ) : null}
+              </Stack>
+            ) : null}
+          </Stack>
+          {objective.checkpoints.length === 0 ? (
+            <Text tone="muted">{t('checkpoint.empty')}</Text>
+          ) : (
             <CheckpointTimeline
-              key={half.number}
-              label={`${t('checkpoint.title')}: ${periodName({ span: 'half_year', number: half.number })}`}
-              items={half.items}
+              label={t('checkpoint.title')}
+              items={insideOf(undefined).map(itemOf)}
+              defaultOpenIds={current}
             />
-          ))}
+          )}
         </Stack>
-      )}
+      </Card>
       {summary}
       {editing ? (
         <CheckpointDialog

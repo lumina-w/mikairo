@@ -182,8 +182,10 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
   const failed = useGoal(rescheduledFrom ?? undefined);
   const online = useOnline();
   const checkpointId = params.get('checkpoint');
+  // The month of an objective whose goal starts from it: unlike a quarter, it does not become it.
+  const monthId = params.get('month');
   const objective = useObjective(
-    checkpointId ? (params.get('objective') ?? undefined) : undefined,
+    checkpointId || monthId ? (params.get('objective') ?? undefined) : undefined,
     todayIn(me.data?.timezone ?? 'UTC'),
     online,
   );
@@ -206,7 +208,7 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
     (editId && !editing.data) ||
     ((subgoalOf || parentId) && !above.data) ||
     (rescheduledFrom && (!failed.data || goals.isLoading)) ||
-    (checkpointId && !objective.data);
+    ((checkpointId || monthId) && !objective.data);
   if (waiting || !user) return null;
 
   const today = todayIn(user.timezone);
@@ -221,6 +223,7 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
     (subgoalOf ? parent?.horizon : undefined) ??
     (isHorizon(asked) ? asked : 'monthly');
   const checkpoint = objective.data?.checkpoints.find((item) => item.id === checkpointId);
+  const month = objective.data?.checkpoints.find((item) => item.id === monthId);
   const periods = creatablePeriods(horizon, today, weekRule);
   const askedStart = params.get('period_start');
   const requested =
@@ -243,7 +246,10 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
       ? replacing.draft
       : objective.data && checkpoint
         ? checkpointGoalDraft(objective.data, checkpoint)
-        : emptyDraft(periodEndOf(horizon, periodStart, weekRule), parent?.area ?? '');
+        : objective.data && month
+          ? // Its habits stay in the month.
+            { ...checkpointGoalDraft(objective.data, month), habits: [] }
+          : emptyDraft(periodEndOf(horizon, periodStart, weekRule), parent?.area ?? '');
   return (
     <GoalForm
       {...dialog}

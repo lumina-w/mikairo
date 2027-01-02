@@ -1,5 +1,5 @@
 import { ListRow, Stack, Text } from '@mikairo/ui';
-import { CalendarDays, Check, CircleCheck, Undo2 } from 'lucide-react';
+import { CalendarDays, Check, CircleCheck, Pencil, Undo2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTaskText } from '@/features/tasks/task-text';
 import type { TodayTask } from '@/features/tasks/task-ticks';
@@ -11,20 +11,28 @@ import { useOnline } from '@/shared/hooks/use-online';
 import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
 
 /**
- * The detail of a task of Today (flow 22): its description, its day, whether it is done, and the goal or the
- * checkpoint it belongs to, whose list has the rest of its actions.
+ * The detail of a task (flow 22): its description, its day, whether it is done and what it belongs
+ * to. From Today its link goes to the list, which has the rest of its actions; from that list, to the
+ * objective or the goal, and it can also be edited.
  */
 export function TaskDetailDialog({
   task,
   today,
   timeZone,
+  inList = false,
   onTick,
+  onEdit,
   onClose,
 }: {
   task: TodayTask;
   today: LocalDate;
   timeZone: string;
-  onTick: (done: boolean) => void;
+  /** Opened from the list of its checkpoint or its goal. */
+  inList?: boolean;
+  /** Left out, the list takes no ticks. */
+  onTick?: (done: boolean) => void;
+  /** Left out, the task cannot change. */
+  onEdit?: () => void;
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation(['tasks', 'goals', 'vision']);
@@ -58,13 +66,22 @@ export function TaskDetailDialog({
               ...(checkpoint ? [{ label: checkpointName(checkpoint), to: list }] : []),
             ]
       }
-      detailTo={list}
+      detailTo={
+        !inList
+          ? list
+          : task.goal
+            ? `/goals/${task.goal}`
+            : `/vision/objectives/${task.objective ?? ''}`
+      }
       detailLabel={t(task.goal ? 'detail.goal' : 'detail.checkpoint')}
       action={
-        done
-          ? { label: t('detail.undo'), icon: Undo2, onSelect: () => onTick(false) }
-          : { label: t('detail.markDone'), icon: Check, onSelect: () => onTick(true) }
+        onTick && {
+          label: t(done ? 'detail.undo' : 'detail.markDone'),
+          icon: done ? Undo2 : Check,
+          onSelect: () => onTick(!done),
+        }
       }
+      secondary={onEdit && { label: t('row.edit'), icon: Pencil, onSelect: onEdit }}
       onClose={onClose}
       tabs={[
         {

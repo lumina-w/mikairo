@@ -140,8 +140,10 @@ function VisionYear({
         {overview.data ? (
           <YearOverview
             overview={overview.data}
-            objectives={vision.data.objectives}
+            vision={vision.data}
             today={today}
+            editable={plannable}
+            online={online}
             onFilter={showOnBoard}
             onOpen={setOpened}
             onPlan={(next) => {

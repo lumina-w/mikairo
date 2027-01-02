@@ -1,7 +1,7 @@
 import { localSavings } from '@/features/savings/local-savings';
 import { localObjectives } from '@/features/vision/local-vision';
 import { countTasks, savingsIn, type VisionPlan } from '@/features/vision/plan-summary';
-import { periodsOf } from '@/features/vision/vision-periods';
+import { holds, periodsOf } from '@/features/vision/vision-periods';
 import type { LocalDate, WeekRule } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
@@ -29,7 +29,9 @@ export async function localPlan(
       objective,
       expected_pct: objective.expected_pct,
       checkpoints: objective.checkpoints
-        .filter((row) => row.period_start <= period.start && row.period_end >= period.end)
+        .filter((row) => row.period_start <= period.end && row.period_end >= period.start)
+        // The half-year first and the months last.
+        .sort((one, other) => Number(holds(other, one)) - Number(holds(one, other)))
         .map((checkpoint) => {
           const goal = goals.find((row) => row.id === checkpoint.goal) ?? null;
           return {

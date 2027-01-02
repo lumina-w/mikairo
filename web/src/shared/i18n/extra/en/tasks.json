@@ -13,8 +13,8 @@
   "offline": "Connect to edit the tasks",
   "offlineBody": "Offline you can tick tasks. Connect to add or change them.",
   "closed": "This list is closed: its period is over or its objective is not active.",
+  "notOpen": "This period cannot be planned yet. You can add and tick tasks from {{day}}.",
   "allDone": "You finished every task of this list.",
-  "loose": "Tasks without a section",
   "moveUp": "Move up",
   "moveDown": "Move down",
   "moveInstructions": "Use the up and down arrow keys to move it.",
@@ -29,17 +29,38 @@
       "2": "Tasks for the second quarter",
       "3": "Tasks for the third quarter",
       "4": "Tasks for the fourth quarter"
+    },
+    "month": {
+      "1": "Tasks of January",
+      "2": "Tasks of February",
+      "3": "Tasks of March",
+      "4": "Tasks of April",
+      "5": "Tasks of May",
+      "6": "Tasks of June",
+      "7": "Tasks of July",
+      "8": "Tasks of August",
+      "9": "Tasks of September",
+      "10": "Tasks of October",
+      "11": "Tasks of November",
+      "12": "Tasks of December"
     }
   },
   "card": {
     "period": "{{period}}: {{start}} to {{end}}",
     "progress": "Tasks done",
-    "done": "{{done}} of {{total}} done"
+    "done": "{{done}} of {{total}} done",
+    "doneWord_one": "done",
+    "doneWord_other": "done",
+    "late_one": "{{count}} late",
+    "late_other": "{{count}} late",
+    "today_one": "{{count}} for today",
+    "today_other": "{{count}} for today"
   },
   "empty": {
     "title": "No tasks yet",
     "body": "Write down what you will do once to get there: book, buy, call. With a day, it shows in Today.",
-    "closed": "This list ended without tasks."
+    "closed": "This list ended without tasks.",
+    "notOpen": "You can plan them when this period opens."
   },
   "add": "Add task",
   "form": {
@@ -69,7 +90,8 @@
     "dueToday": "Due today",
     "dueOn": "Due on {{day}}",
     "doneOn": "Done on {{day}}",
-    "closed": "The list is closed"
+    "closed": "The list is closed",
+    "notOpen": "The list is not open yet"
   },
   "stage": {
     "add": "Add section",
@@ -84,15 +106,11 @@
     "renameHelp": "Enter saves it, Esc cancels",
     "delete": "Delete the section",
     "deleted": "Section deleted. Its tasks have no section now.",
-    "tasks": "Tasks of {{stage}}",
     "empty": "This section has no pending tasks.",
-    "pending_one": "{{n}} pending",
-    "pending_other": "{{n}} pending"
+    "addTask": "Add task to {{stage}}"
   },
   "done": {
-    "title": "Done",
-    "count_one": "{{n}} done",
-    "count_other": "{{n}} done"
+    "title": "Done"
   },
   "move": {
     "open": "Move pending tasks",
@@ -113,7 +131,8 @@
     "task_limit_reached": "You reached the limit of {{limit}} in this list.",
     "tasks_closed": "This list is closed.",
     "tasks_need_parent_goal": "The tasks of a sub-goal go in its goal.",
-    "checkpoint_not_plannable": "This is already a main objective of the quarter: its tasks are there."
+    "checkpoint_not_plannable": "This is already a main objective of the quarter: its tasks are there.",
+    "checkpoint_not_open": "This period does not open its planning yet."
   },
   "undated": "No date",
   "detail": {
@@ -136,6 +155,13 @@
     "done": "Done",
     "areaOwner": "Area and objective or goal",
     "owner": "Objective or goal",
-    "empty": "No tasks were found with these filters."
+    "empty": "No tasks were found with these filters.",
+    "today": "For today",
+    "upcoming": "Upcoming",
+    "mine": "My order"
+  },
+  "held": {
+    "filter": "Remove the filters to change the order",
+    "sort": "Sort by \"My order\" to move the tasks"
   }
 }

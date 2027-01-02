@@ -1,43 +1,67 @@
 import { Button, ConfirmDialog, IconButton, Menu, type MenuItem, toast } from '@mikairo/ui';
-import { CircleSlash, Ellipsis, PiggyBank, RotateCcw, Trash2, Trophy } from 'lucide-react';
+import { CircleSlash, Ellipsis, PiggyBank, Plus, RotateCcw, Trash2, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import { PlanDialog } from '@/features/savings/plan-dialog';
+import { MAX_PLANS } from '@/features/savings/plan-draft';
+import { type SavingsClock, useSavings } from '@/features/savings/use-savings';
 import { AchieveDialog, DropDialog } from '@/features/vision/closing-dialogs';
 import { isOpen } from '@/features/vision/objective-status';
-import {
-  type Objective,
-  type ObjectiveMove,
-  useDeleteObjective,
-  useMoveObjective,
-} from '@/features/vision/use-vision';
+import { type Objective, useDeleteObjective, useMoveObjective } from '@/features/vision/use-vision';
 import { useVisionError } from '@/features/vision/vision-error';
 import { useVisionText } from '@/features/vision/vision-format';
 import type { LocalDate } from '@/shared/lib/dates';
 
-/** Whether its menu offers a savings plan: money to gather, not something to buy, with no plan yet. */
+/**
+ * Whether its menu offers a savings plan: money to gather, while there is time. The first plan of
+ * something to buy is offered in what it has so far.
+ */
 const takesSavings = (objective: Objective, today: LocalDate) =>
-  objective.type !== 'material' &&
+  (objective.type !== 'material' || objective.savings_plans > 0) &&
   objective.unit === 'money' &&
   objective.direction !== 'down' &&
   !objective.habit &&
-  objective.savings_plans === 0 &&
   isOpen(objective.status) &&
   today <= objective.deadline;
 
+/** Brings back an objective that was achieved or dropped: the main action of its page then. */
+export function ReopenButton({ objective, online }: { objective: Objective; online: boolean }) {
+  const { t } = useTranslation('vision');
+  const explain = useVisionError();
+  const move = useMoveObjective();
+  return (
+    <Button
+      type="button"
+      icon={RotateCcw}
+      {...blockedBy(!online ? t('offlineReason') : move.isPending ? t('saving') : undefined)}
+      onClick={() =>
+        move.mutate(
+          { id: objective.id, move: 'reopen' },
+          {
+            onSuccess: () => toast(t('closing.done.reopen'), { tone: 'success' }),
+            onError: (error) => toast(explain(error)),
+          },
+        )
+      }
+    >
+      {t('closing.reopen')}
+    </Button>
+  );
+}
+
 /**
- * What can be done with a whole objective, in the title line of its page: achieving, dropping,
- * bringing back or deleting it (flow 21, step 10), and saving for it when it is not a purchase.
+ * The three dots of an objective, first in the title line of its page: saving for it, achieving,
+ * dropping or deleting it (flow 21, step 10).
  */
 export function ObjectiveActions({
   objective,
-  today,
+  clock,
   online,
 }: {
   objective: Objective;
-  today: LocalDate;
+  clock: SavingsClock;
   online: boolean;
 }) {
   const { t } = useTranslation(['vision', 'savings']);
@@ -48,7 +72,7 @@ export function ObjectiveActions({
   const remove = useDeleteObjective();
   const [asking, setAsking] = useState<'achieve' | 'delete' | 'drop' | 'save'>();
   const offline = blockedBy(online ? undefined : t('offlineReason'));
-  const go = (to: ObjectiveMove) =>
+  const go = (to: 'achieve') =>
     move.mutate(
       { id: objective.id, move: to },
       {
@@ -58,14 +82,17 @@ export function ObjectiveActions({
       },
     );
   const open = isOpen(objective.status);
+  const saves = objective.savings_plans > 0;
+  const savings = useSavings(objective.id, clock, online, saves);
+  const full = objective.savings_plans >= MAX_PLANS ? t('savings:limit') : undefined;
   const items: MenuItem[] = [
-    ...(takesSavings(objective, today)
+    ...(takesSavings(objective, clock.today)
       ? [
           {
             value: 'save',
-            label: t('savings:create'),
-            icon: PiggyBank,
-            ...offline,
+            label: t(saves ? 'savings:another' : 'savings:create'),
+            icon: saves ? Plus : PiggyBank,
+            ...blockedBy(online ? full : t('offlineReason')),
             onSelect: () => setAsking('save'),
           },
         ]
@@ -112,26 +139,17 @@ export function ObjectiveActions({
           />
         }
       />
-      {open ? null : (
-        <Button
-          type="button"
-          icon={RotateCcw}
-          {...blockedBy(!online ? t('offlineReason') : move.isPending ? t('saving') : undefined)}
-          onClick={() => go('reopen')}
-        >
-          {t('closing.reopen')}
-        </Button>
-      )}
       {asking === 'save' ? (
         <PlanDialog
           objective={objective}
-          list={undefined}
-          today={today}
+          list={savings.data}
+          today={clock.today}
           onClose={() => setAsking(undefined)}
         />
       ) : null}
       <AchieveDialog
         open={asking === 'achieve'}
+        verification={objective.verification}
         loading={move.isPending}
         onCancel={() => setAsking(undefined)}
         onConfirm={() => go('achieve')}

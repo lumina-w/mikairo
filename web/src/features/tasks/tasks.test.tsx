@@ -21,6 +21,15 @@ const list = example<TaskList>('getCheckpointTasks');
 const OBJECTIVE = '7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6';
 const [first] = list.tasks;
 const title = first!.title;
+const stageRow: Schemas['TaskStage'] = {
+  id: 'stage',
+  checkpoint: list.checkpoint,
+  goal: null,
+  title: 'Sección',
+  position: 0,
+  created_at: first!.created_at,
+  updated_at: first!.updated_at,
+};
 
 function renderPage() {
   return renderUi(
@@ -86,7 +95,10 @@ describe('the tasks of a checkpoint (flow 22)', () => {
     await user.type(within(dialog).getByRole('textbox', { name: /^Tarea/ }), 'Llamar a la tienda');
     await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByRole('checkbox', { name: 'Llamar a la tienda' })).not.toBeChecked();
-    expect(screen.getByText('1 de 3 hechas')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Tareas hechas' })).toHaveAttribute(
+      'aria-valuetext',
+      '1 de 3 hechas',
+    );
   });
 
   it('adds a section from the menu', async () => {
@@ -99,8 +111,146 @@ describe('the tasks of a checkpoint (flow 22)', () => {
       'true',
     );
     await user.type(within(dialog).getByRole('textbox'), 'Comprar{Enter}');
-    expect(await screen.findByRole('heading', { level: 2, name: /^Comprar 0/ })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 3, name: 'Comprar' })).toBeVisible();
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('adds a task from its section, which it is already in', async () => {
+    const added = vi.fn();
+    const stage = { ...stageRow, id: 's1', title: 'Comprar' };
+    server.use(
+      http.get('/checkpoints/{id}/tasks', () => HttpResponse.json({ ...list, stages: [stage] })),
+      http.post('/checkpoints/{id}/tasks', async ({ request }) => {
+        added(await request.json());
+        return HttpResponse.json(list, { status: 201 });
+      }),
+    );
+    const { user } = renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Añadir tarea en Comprar' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nueva tarea' });
+    await user.type(within(dialog).getByRole('textbox', { name: /^Tarea/ }), 'Llamar');
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+    await waitFor(() =>
+      expect(added).toHaveBeenCalledWith(expect.objectContaining({ stage: 's1' })),
+    );
+  });
+
+  it('opens and closes a section, with how many of its tasks are done', async () => {
+    const stage = { ...stageRow, id: 's1', title: 'Comprar' };
+    const tasks = list.tasks.map((task) => ({ ...task, stage: 's1' }));
+    server.use(
+      http.get('/checkpoints/{id}/tasks', () =>
+        HttpResponse.json({ ...list, stages: [stage], tasks }),
+      ),
+    );
+    const { user } = renderPage();
+    const section = await screen.findByRole('button', { name: 'Comprar' });
+    expect(section).toHaveAccessibleDescription('1 de 2');
+    expect(section).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Hechas' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    await user.click(screen.getByRole('button', { name: 'Colapsar todo' }));
+    expect(section).toHaveAttribute('aria-expanded', 'false');
+    await user.click(screen.getByRole('button', { name: 'Expandir todo' }));
+    expect(section).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('moves a task at once and saves the order', async () => {
+    const saved = vi.fn();
+    const pair = ['Uno', 'Dos'].map((name, position) => ({
+      ...first!,
+      id: name,
+      title: name,
+      position,
+    }));
+    server.use(
+      http.get('/checkpoints/{id}/tasks', () => HttpResponse.json({ ...list, tasks: pair })),
+      http.put('/checkpoints/{id}/tasks/order', async ({ request }) => {
+        saved(await request.json());
+        return HttpResponse.json({
+          ...list,
+          tasks: pair.map((task) => ({ ...task, position: 1 - task.position })),
+        });
+      }),
+    );
+    const { user } = renderPage();
+    await screen.findByRole('checkbox', { name: 'Uno' });
+    const order = () =>
+      screen
+        .getAllByRole('checkbox')
+        .map((box) => (box === screen.getByRole('checkbox', { name: 'Uno' }) ? 'Uno' : 'Dos'));
+    expect(order()).toEqual(['Uno', 'Dos']);
+    await user.click(screen.getByRole('button', { name: 'Acciones de Uno' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Bajar' }));
+    expect(order()).toEqual(['Dos', 'Uno']);
+    await waitFor(() => expect(saved).toHaveBeenCalledOnce());
+    expect(saved).toHaveBeenCalledWith({
+      stages: list.stages.map(({ id }) => id),
+      tasks: [
+        { id: 'Dos', stage: null },
+        { id: 'Uno', stage: null },
+      ],
+    });
+  });
+
+  it('filters by day, opens the results and says why nothing can move', async () => {
+    const { user } = renderPage();
+    await screen.findByRole('checkbox', { name: title });
+    await user.click(screen.getByRole('button', { name: 'Filtrar y organizar: Tareas' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Filtrar y organizar tareas' });
+    await user.click(within(sheet).getByRole('combobox', { name: /^Estado/ }));
+    await user.click(await screen.findByRole('option', { name: 'Pendiente' }));
+    await user.click(within(sheet).getByRole('button', { name: /^Aplicar/ }));
+    expect(
+      await screen.findByRole('button', { name: 'Quitar el filtro Estado: Pendiente' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Hechas' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Mover ${title}` })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await user.click(screen.getByRole('button', { name: 'Quitar el filtro Estado: Pendiente' }));
+    expect(await screen.findByRole('button', { name: 'Hechas' })).toBeInTheDocument();
+  });
+
+  it('opens the detail of a task, which edits it and leads to the objective', async () => {
+    const { user } = renderPage();
+    await user.click(await screen.findByRole('button', { name: title }));
+    const dialog = await screen.findByRole('dialog', { name: title });
+    expect(within(dialog).getByRole('link', { name: 'Ver el objetivo' })).toHaveAttribute(
+      'href',
+      `/vision/objectives/${OBJECTIVE}`,
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Editar' }));
+    expect(await screen.findByRole('dialog', { name: 'Editar tarea' })).toBeInTheDocument();
+  });
+
+  it('says when a period that is not open yet can be planned', async () => {
+    const objective = example<Schemas['Vision']>('getVision').objectives.find(
+      (row) => row.id === OBJECTIVE,
+    )!;
+    server.use(
+      http.get('/checkpoints/{id}/tasks', () => HttpResponse.json({ ...list, editable: false })),
+      http.get('/objectives/{id}', () =>
+        HttpResponse.json({
+          ...objective,
+          checkpoints: objective.checkpoints.map((row) => ({
+            ...row,
+            state: 'locked',
+            opens_on: '2027-03-29',
+          })),
+        }),
+      ),
+    );
+    renderPage();
+    expect(await screen.findByText(/desde el 29 de marzo/)).toBeInTheDocument();
+    expect(screen.queryByText(/Esta lista está cerrada/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Mover tareas pendientes' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: title })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('ticks a task, which goes to the done group and to the outbox', async () => {
@@ -197,6 +347,7 @@ describe('the tasks of a checkpoint (flow 22)', () => {
       span: 'quarter' as const,
       period_start: '2098-04-01',
       period_end: '2098-06-30',
+      state: 'open' as const,
     };
     server.use(
       http.get('/checkpoints/{id}/tasks', () => HttpResponse.json({ ...list, editable: false })),

@@ -62,9 +62,10 @@ const overview = (changes: Partial<VisionOverview> = {}): VisionOverview => ({
   upcoming: [
     {
       date: '2027-06-30',
-      events: [{ kind: 'checkpoints_close', count: 2, quarter: 2, title: null }],
+      events: [{ kind: 'checkpoints_close', count: 2, quarter: 2, month: null, title: null }],
     },
   ],
+  missing: [],
   areas: LIFE_AREAS.map(({ key }) => ({
     area: key,
     active: key === 'health' || key === 'leisure' ? 1 : 0,
@@ -179,7 +180,8 @@ describe('the year at a glance (flow 28)', () => {
     answer(overview());
     open();
     // A notice over the page also leads to the balance.
-    const cover = async () => within(await screen.findByRole('region', { name: 'Mi visión para 2027' }));
+    const cover = async () =>
+      within(await screen.findByRole('region', { name: 'Mi visión para 2027' }));
     const before = await cover();
     expect(before.getByRole('button', { name: 'Editar portada' })).toHaveClass('bg-action');
     expect(before.queryByRole('button', { name: 'Ver balance del año' })).not.toBeInTheDocument();
@@ -267,6 +269,158 @@ describe('the year at a glance (flow 28)', () => {
     await screen.findByRole('tab', { name: 'Tablero' });
     expect(screen.queryByText('Necesita una decisión')).not.toBeInTheDocument();
     expect(screen.queryByText('Lo que viene')).not.toBeInTheDocument();
+  });
+
+  it('compares each area with what is expected by today', async () => {
+    answer(overview());
+    open();
+    const table = within(await screen.findByRole('table', { name: 'Avance por área' }));
+    // Only the areas with something measured, over the row of the headers.
+    expect(table.getAllByRole('row')).toHaveLength(3);
+  });
+
+  describe('the periods without an objective', () => {
+    const september = {
+      span: 'month',
+      period_start: '2027-09-01',
+      period_end: '2027-09-30',
+    } as const;
+    const third = {
+      span: 'quarter',
+      period_start: '2027-07-01',
+      period_end: '2027-09-30',
+    } as const;
+
+    it('says nothing when none is missing', async () => {
+      answer(overview());
+      open();
+      await screen.findByRole('tab', { name: 'Tablero' });
+      expect(screen.queryByRole('button', { name: 'Completar periodos' })).not.toBeInTheDocument();
+    });
+
+    it('names them and gives one an objective with the value of an even split', async () => {
+      const even = objective('even', 'Ahorrar para Japón', {
+        first_day: '2027-01-01',
+        started_on: null,
+        deadline: '2027-12-31',
+        start_value: 0,
+        checkpoints: [],
+      });
+      let missing: VisionOverview['missing'] = [third, september];
+      const sent = vi.fn();
+      answer(overview(), [even]);
+      server.use(
+        http.get('/visions/{year}/overview', () => HttpResponse.json(overview({ missing }))),
+        http.post('/objectives/{id}/checkpoints', async ({ request }) => {
+          sent(await request.json());
+          missing = missing.slice(1);
+          return HttpResponse.json(even, { status: 201 });
+        }),
+      );
+      const { user } = open();
+      expect(await screen.findByText('Faltan objetivos en 2 periodos')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Completar periodos' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Completar periodos' });
+      const amount = within(dialog).getByRole('spinbutton');
+      expect(Number((amount as HTMLInputElement).value)).toBeGreaterThan(0);
+      await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+      await waitFor(() =>
+        expect(sent).toHaveBeenCalledWith(
+          expect.objectContaining({ span: 'quarter', period_start: '2027-07-01' }),
+        ),
+      );
+      // It stays open on the one that is left.
+      expect(await screen.findByText('Queda 1 periodo sin objetivo.')).toBeVisible();
+    });
+
+    describe('all at once', () => {
+      const even = objective('even', 'Ahorrar para Japón', {
+        first_day: '2027-01-01',
+        started_on: null,
+        deadline: '2027-12-31',
+        start_value: 0,
+        checkpoints: [],
+      });
+      const all = async () => {
+        const { user } = open();
+        await user.click(await screen.findByRole('button', { name: 'Completar todos' }));
+        return {
+          user,
+          dialog: within(await screen.findByRole('dialog', { name: 'Completar todos' })),
+        };
+      };
+
+      it('saves every amount, changed or proposed, in one request', async () => {
+        answer(overview({ missing: [third, september] }), [even]);
+        const sent = vi.fn();
+        server.use(
+          http.post('/objectives/{id}/checkpoints/bulk', async ({ request }) => {
+            sent(await request.json());
+            return HttpResponse.json(even, { status: 201 });
+          }),
+        );
+        const { user, dialog } = await all();
+        const [quarter, month] = dialog.getAllByRole('spinbutton') as HTMLInputElement[];
+        expect(Number(month!.value)).toBeGreaterThan(0);
+        await user.clear(quarter!);
+        await user.type(quarter!, '1');
+        await user.click(dialog.getByRole('button', { name: 'Guardar 2 periodos' }));
+        await waitFor(() => expect(sent).toHaveBeenCalledOnce());
+        expect(sent.mock.calls[0]![0].checkpoints).toEqual([
+          expect.objectContaining({ span: 'quarter', period_start: '2027-07-01' }),
+          expect.objectContaining({ span: 'month', period_start: '2027-09-01' }),
+        ]);
+        await waitFor(() =>
+          expect(screen.queryByRole('dialog', { name: 'Completar todos' })).not.toBeInTheDocument(),
+        );
+      });
+
+      it('leaves out an empty one and blocks a wrong one', async () => {
+        answer(overview({ missing: [third, september] }), [even]);
+        const { user, dialog } = await all();
+        const [quarter, month] = dialog.getAllByRole('spinbutton') as HTMLInputElement[];
+        await user.clear(quarter!);
+        expect(dialog.getByRole('button', { name: 'Guardar 1 periodo' })).toBeEnabled();
+        await user.clear(month!);
+        await user.type(month!, '999999999');
+        expect(dialog.getByRole('button', { name: /^Guardar 1 periodo/ })).toBeDisabled();
+      });
+
+      it('stays open with the reason when it is refused', async () => {
+        answer(overview({ missing: [september] }), [even]);
+        server.use(
+          http.post('/objectives/{id}/checkpoints/bulk', () =>
+            HttpResponse.json(problem(409, 'checkpoint_period_taken', 'Taken'), { status: 409 }),
+          ),
+        );
+        const { user, dialog } = await all();
+        await user.click(dialog.getByRole('button', { name: 'Guardar 1 periodo' }));
+        expect(await dialog.findByRole('alert')).toBeVisible();
+        expect(dialog.getByRole('spinbutton')).toBeVisible();
+      });
+
+      it('is not offered for achievements', async () => {
+        answer(overview({ missing: [september] }), [
+          { ...even, type: 'achievement', unit: null, start_value: null, target: null },
+        ]);
+        open();
+        await screen.findByRole('button', { name: 'Completar periodos' });
+        expect(screen.queryByRole('button', { name: 'Completar todos' })).not.toBeInTheDocument();
+      });
+    });
+
+    it('offers a new objective when none reaches the period', async () => {
+      answer(overview({ missing: [september] }), [
+        objective('short', 'Correr 10 km', { deadline: '2027-06-30' }),
+      ]);
+      const { user } = open();
+      await user.click(await screen.findByRole('button', { name: 'Completar periodos' }));
+      const dialog = within(await screen.findByRole('dialog', { name: 'Completar periodos' }));
+      expect(
+        dialog.getByText('Ningún objetivo en curso llega a ese periodo. Crea uno nuevo.'),
+      ).toBeVisible();
+      expect(dialog.queryByRole('button', { name: 'Guardar' })).not.toBeInTheDocument();
+    });
   });
 
   describe('what comes next', () => {
@@ -406,7 +560,7 @@ describe('the Year view (flow 28)', () => {
     await user.click(await screen.findByRole('tab', { name: 'Año' }));
     expect(router.state.location.search).toContain('view=year');
     expect(localStorage.getItem('kairo.visionView')).toBe('year');
-    const table = await screen.findByRole('table');
+    const table = await screen.findByRole('table', { name: /Objetivos de 2027/ });
     expect(within(table).getByRole('link', { name: late.title })).toHaveAttribute(
       'href',
       '/vision/objectives/late',
@@ -415,13 +569,18 @@ describe('the Year view (flow 28)', () => {
     expect(within(row).getByText('10 % de avance, 50 % esperado')).toBeInTheDocument();
     const cells = within(row).getAllByRole('cell');
     expect(cells[0]).toHaveTextContent(/400\.000.* de .*600\.000/);
-    // Both checkpoints that end in June show, the one of the quarter first.
-    expect(cells[1]).toHaveTextContent(/Correr 21 km.*Semestre/);
+    // The one of the half-year is told in the detail of the quarter.
+    expect(cells[1]).toHaveTextContent('Correr 21 km');
+    expect(cells[1]).not.toHaveTextContent(/semestre/i);
     expect(cells[2]).toHaveAccessibleName('Sin objetivo');
-    expect(screen.getByRole('button', { name: 'Cómo leer el año' })).toBeInTheDocument();
-    // The second quarter closes its own checkpoint and the one of the half-year.
+    expect(cells[4]).toHaveTextContent(/^10\s%$/);
+    await user.click(screen.getByRole('button', { name: 'Cómo leer el año' }));
+    expect(await screen.findByRole('table', { name: 'Cómo leer el año' })).toHaveTextContent(
+      /600\.000 de 1\.000\.000 = 60\s%/,
+    );
+    await user.keyboard('{Escape}');
     const quarter = within(table).getByRole('columnheader', { name: /Segundo trimestre/ });
-    expect(within(quarter).getByText('2 objetivos')).toBeInTheDocument();
+    expect(within(quarter).getByText('1 objetivo')).toBeInTheDocument();
     expect(within(quarter).getByRole('link')).toHaveAttribute(
       'href',
       '/vision?year=2027&view=plan&quarter=2',
@@ -430,12 +589,52 @@ describe('the Year view (flow 28)', () => {
     expect(await screen.findByRole('dialog', { name: late.title })).toBeInTheDocument();
   });
 
+  it('opens the detail of a cell with its half-year and its objective', async () => {
+    const half = {
+      ...first,
+      id: 'h1',
+      span: 'half_year' as const,
+      period_end: '2027-06-30',
+      expected_value: 900_000,
+    };
+    const second = { ...first, id: 'q2', period_start: '2027-04-01', period_end: '2027-06-30' };
+    answer(overview(), [{ ...late, checkpoints: [half, second] }]);
+    const { user } = open('/vision?year=2027&view=year');
+    const table = await screen.findByRole('table');
+    await user.click(
+      within(table).getByRole('button', { name: new RegExp(`^${late.title}, Segundo trimestre`) }),
+    );
+    const dialog = within(
+      await screen.findByRole('dialog', { name: `${late.title}, Segundo trimestre` }),
+    );
+    expect(dialog.getByText('Lo que esperas')).toBeInTheDocument();
+    expect(dialog.getByText('Objetivo del semestre')).toBeInTheDocument();
+    expect(dialog.getByText(/900\.000/)).toBeInTheDocument();
+    expect(dialog.getByRole('link', { name: 'Ver el objetivo' })).toHaveAttribute(
+      'href',
+      '/vision/objectives/late',
+    );
+  });
+
+  it('says what a percentage averages and opens one of its objectives', async () => {
+    answer(overview());
+    const { user } = open('/vision?year=2027&view=year');
+    // The progress of the year: 10 and 50, without the one still to start.
+    await user.click(
+      await screen.findByRole('button', { name: /^Todos los objetivos, año 2027.*30\s%/ }),
+    );
+    const dialog = within(
+      await screen.findByRole('dialog', { name: 'Todos los objetivos, año 2027' }),
+    );
+    expect(dialog.getByText(/^No cuentan: Viajar a Japón\./)).toBeInTheDocument();
+    await user.click(dialog.getByRole('button', { name: late.title }));
+    expect(await screen.findByRole('dialog', { name: late.title })).toBeInTheDocument();
+  });
+
   it('says how each area goes and starts an objective in an empty one', async () => {
     answer(overview());
     const { user } = open('/vision?year=2027&view=year');
-    expect(
-      await screen.findByText('1 objetivo · 10 % de avance, 50 % esperado · Bajo el ritmo'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('1 objetivo · Bajo el ritmo')).toBeInTheDocument();
     const empty = within(screen.getByRole('region', { name: 'Áreas sin objetivos' }));
     expect(empty.getAllByRole('listitem')).toHaveLength(6);
     await user.click(empty.getAllByRole('button')[0]!);

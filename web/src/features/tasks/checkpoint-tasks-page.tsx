@@ -79,10 +79,7 @@ export function CheckpointTasksPage() {
   const owner = { kind: 'checkpoint' as const, id: checkpoint.id };
   const targets = objective.data.checkpoints
     .filter(
-      (item) =>
-        item.id !== checkpoint.id &&
-        (item.state === 'open' || item.state === 'locked') &&
-        item.period_end >= today,
+      (item) => item.id !== checkpoint.id && item.state === 'open' && item.period_end >= today,
     )
     .map((item) => ({ id: item.id, name: checkpointName(item) }));
   return (
@@ -120,12 +117,21 @@ export function CheckpointTasksPage() {
           objective={objective.data}
           checkpoint={checkpoint}
           tasks={list.data.tasks}
+          open={list.data.editable}
+          today={today}
         />
         <TaskBoard
           owner={owner}
           list={list.data}
-          headingLevel={2}
+          subject={{
+            area: objective.data.area,
+            objective: objective.data.id,
+            owner_title: objective.data.title,
+          }}
           targets={targets}
+          opensOn={
+            !list.data.editable && checkpoint.state === 'locked' ? checkpoint.opens_on : undefined
+          }
           today={today}
           timeZone={timeZone}
           online={online}

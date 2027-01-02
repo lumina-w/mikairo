@@ -149,6 +149,21 @@ export function expectedOf(draft: ObjectiveDraft, rules: ObjectiveRules): Record
   );
 }
 
+/**
+ * What an objective would have by the end of a period if it advanced evenly from its start to its
+ * deadline, in whole units: what a new checkpoint proposes. Nothing for an achievement.
+ */
+export function proposedOf(
+  { deadline, first_day, started_on, start_value, target, unit, currency }: Objective,
+  end: LocalDate,
+): string {
+  if (target === null) return '';
+  const scale = unitScale({ unit, currency });
+  const start = (start_value ?? 0) / scale;
+  const value = start + (target / scale - start) * shareOf(started_on ?? first_day, deadline, end);
+  return String(Math.round(value));
+}
+
 /** Whether a period's value is a whole number between the start and the target. */
 export function isExpectedValid(measure: Pick<MetricDraft, 'start' | 'target'>, value: string) {
   if (!/^\d+$/.test(value.trim())) return false;

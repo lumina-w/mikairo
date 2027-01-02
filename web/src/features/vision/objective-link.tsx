@@ -13,7 +13,7 @@ type LinkProps = Omit<ComponentProps<typeof Link>, 'onClick'>;
  * A link that opens a summary over the page. The ways to open a link apart, such as Ctrl or the
  * middle button, still lead to its page.
  */
-function SummaryLink({ onOpen, ...props }: LinkProps & { onOpen: () => void }) {
+export function SummaryLink({ onOpen, ...props }: LinkProps & { onOpen: () => void }) {
   return (
     <Link
       {...props}

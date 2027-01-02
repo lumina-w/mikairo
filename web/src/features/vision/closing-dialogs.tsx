@@ -1,18 +1,24 @@
-import { ConfirmDialog, Dialog, FormField, toast } from '@mikairo/ui';
+import { ConfirmDialog, Dialog, FormField, Stack, Text, toast } from '@mikairo/ui';
 import { CircleCheck, CircleSlash, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type Objective, useMoveObjective } from '@/features/vision/use-vision';
 import { useVisionError } from '@/features/vision/vision-error';
 
-/** Asks before an objective is achieved, from its page and from the board. */
+/**
+ * Asks before an objective is achieved, from its page and from the board, with how the person said
+ * they would know.
+ */
 export function AchieveDialog({
   open,
+  verification,
   loading,
   onCancel,
   onConfirm,
 }: {
   open: boolean;
+  /** "How you check it" of the objective, when it has one. */
+  verification?: string | null | undefined;
   loading: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -32,7 +38,17 @@ export function AchieveDialog({
       onCancel={onCancel}
       onConfirm={onConfirm}
     >
-      {t('closing.achieveBody')}
+      {verification ? (
+        <Stack gap={3}>
+          <Stack gap={1}>
+            <Text variant="label">{t('form.verification')}</Text>
+            <Text>{verification}</Text>
+          </Stack>
+          <Text>{t('closing.achieveBody')}</Text>
+        </Stack>
+      ) : (
+        t('closing.achieveBody')
+      )}
     </ConfirmDialog>
   );
 }

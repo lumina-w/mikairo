@@ -51,7 +51,7 @@ const quarterly = (...goals: Partial<Goal>[]) =>
 /** The form an address opens over the page. */
 function OpenedForm() {
   const { state } = useLocation() as { state: { form?: string } | null };
-  return <output>{state?.form}</output>;
+  return <output aria-label="Formulario">{state?.form}</output>;
 }
 
 const open = (route = '/vision?year=2027&view=plan&quarter=1') =>
@@ -226,11 +226,11 @@ describe('the plan of a quarter (flow 26)', () => {
     answer(planned);
     const { user } = open();
     await user.click(await screen.findByRole('button', { name: 'Crear objetivo principal' }));
-    expect(screen.getByRole('status')).toHaveTextContent(
+    expect(screen.getByRole('status', { name: 'Formulario' })).toHaveTextContent(
       '/goals/new?horizon=quarterly&period_start=2027-01-01',
     );
     await user.click(screen.getByRole('link', { name: /Hacerlo principal/ }));
-    expect(screen.getByRole('status')).toHaveTextContent(
+    expect(screen.getByRole('status', { name: 'Formulario' })).toHaveTextContent(
       `objective=${planned.objective.id}&checkpoint=${line.checkpoint.id}`,
     );
   });

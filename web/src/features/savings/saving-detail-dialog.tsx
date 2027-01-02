@@ -18,7 +18,7 @@ import { usePages } from '@/shared/hooks/use-pages';
 const PAGE_SIZE = 6;
 
 /**
- * The detail of a savings plan of Today (flow 24): how it goes, what its period asks for and its
+ * The detail of a savings plan, of Today or of its objective (flow 24): how it goes, what its period asks for and its
  * movements. Taking money out, editing and deleting stay in the page of the plan.
  */
 export function SavingDetailDialog({
@@ -28,12 +28,23 @@ export function SavingDetailDialog({
   onContribute,
   onClose,
 }: {
-  saving: TodaySaving;
+  saving: Pick<
+    TodaySaving,
+    | 'area'
+    | 'currency'
+    | 'name'
+    | 'objective'
+    | 'objective_title'
+    | 'plan'
+    | 'saved'
+    | 'state'
+    | 'total'
+  >;
   clock: SavingsClock;
   /** Why it takes no money: the day on screen is not today. */
   closedReason?: string | undefined;
-  /** Opens the sheet that takes the money, once the detail is closed. */
-  onContribute: () => void;
+  /** Opens the sheet that takes the money, once the detail is closed. Only Today takes it. */
+  onContribute?: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation(['savings', 'today', 'common']);
@@ -56,12 +67,14 @@ export function SavingDetailDialog({
         { label: saving.objective_title, to: `/vision/objectives/${saving.objective}` },
       ]}
       detailTo={`/vision/objectives/${saving.objective}/savings/${saving.plan}`}
-      action={{
-        label: t('contribute'),
-        icon: Plus,
-        disabledReason: closedReason,
-        onSelect: onContribute,
-      }}
+      action={
+        onContribute && {
+          label: t('contribute'),
+          icon: Plus,
+          disabledReason: closedReason,
+          onSelect: onContribute,
+        }
+      }
       onClose={onClose}
       tabs={[
         {

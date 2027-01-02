@@ -33,8 +33,13 @@ export async function localReview(
     const decision = reviews.find((row) => row.objective === entry.objective.id) ?? null;
     if (!objective || objective.first_day > plan.period_end) return [];
     if (!isOpen(objective.status) && !decision) return [];
-    const closed = objective.checkpoints.filter((row) => row.period_end === plan.period_end);
-    const owners = closed.flatMap((row) => [row.id, row.goal]);
+    // Its last month closes the same day, but the review is of the quarter (flow 25).
+    const closed = objective.checkpoints.filter(
+      (row) => row.span !== 'month' && row.period_end === plan.period_end,
+    );
+    const owners = objective.checkpoints
+      .filter((row) => row.period_end >= plan.period_start && row.period_end <= plan.period_end)
+      .flatMap((row) => [row.id, row.goal]);
     return [
       {
         objective: entry.objective,

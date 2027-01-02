@@ -38,9 +38,15 @@ function useEventText(today: LocalDate) {
   const { t, i18n } = useTranslation('vision');
   const { periodName } = useVisionText();
   return {
-    name: ({ kind, items, quarter }: UpcomingEvent) => {
-      const period = periodName({ span: 'quarter', number: quarter ?? 1 });
+    name: ({ kind, items, quarter, month }: UpcomingEvent) => {
+      const period = month
+        ? periodName({ span: 'month', number: month })
+        : periodName({ span: 'quarter', number: quarter ?? 1 });
       const [only] = items;
+      if (month)
+        return items.length === 1 && only
+          ? t('overview.monthCloseOf', { title: only.objective.title, period })
+          : t('overview.monthClose', { count: items.length, period });
       return items.length === 1 && only
         ? t(`overview.eventOf.${kind}`, { title: only.objective.title, period })
         : t(`overview.event.${kind}`, { count: items.length, period });

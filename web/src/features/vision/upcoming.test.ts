@@ -89,6 +89,22 @@ describe('upcomingEvents (flow 28, step 4)', () => {
   });
 });
 
+it('closes a month by its name, and a month never opens anything', () => {
+  const june = checkpoint('june', {
+    span: 'month',
+    period_start: '2027-06-01',
+    period_end: '2027-06-30',
+    opens_on: '2027-05-29',
+    state: 'locked',
+  });
+  const events = upcomingEvents([objective('a', { checkpoints: [june, checkpoint('q')] })], TODAY);
+  expect(events.map(({ date, kind, month, quarter }) => [date, kind, month, quarter])).toEqual([
+    ['2027-06-30', 'checkpoints_close', undefined, 2],
+    ['2027-06-30', 'checkpoints_close', 6, 2],
+    ['2027-12-31', 'deadline', undefined, undefined],
+  ]);
+});
+
 it('is soon from seven days before', () => {
   expect(isSoon('2027-05-17', TODAY)).toBe(true);
   expect(isSoon('2027-05-18', TODAY)).toBe(false);

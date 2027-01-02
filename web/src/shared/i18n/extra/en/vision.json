@@ -149,6 +149,20 @@
       "2": "Second quarter",
       "3": "Third quarter",
       "4": "Fourth quarter"
+    },
+    "month": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
     }
   },
   "images": {
@@ -268,7 +282,7 @@
     "failed": "We could not load the objective.",
     "place": "{{area}} · {{type}} · {{year}}",
     "progressLabel": "Progress of the objective",
-    "facts": "About this objective",
+    "facts": "What you defined",
     "achievedOn": "Achieved on",
     "until": "until {{date}}",
     "complete": "You reached what you wanted",
@@ -292,13 +306,17 @@
     "yesOrNo": "It happens or it does not",
     "addTasks": "Add tasks",
     "addTasksHelp": "It has no number to measure. Add tasks to see how it advances.",
-    "needsCheckpoint": "It has no number to measure. Add an objective of a period and its tasks to see how it advances."
+    "needsCheckpoint": "It has no number to measure. Add an objective of a period and its tasks to see how it advances.",
+    "trend": "How it has moved",
+    "trendLater": "With two values or more you will see here how it moves.",
+    "fromSavings_one": "{{count}} savings plan counts the progress.",
+    "fromSavings_other": "{{count}} savings plans count the progress."
   },
   "checkpoint": {
     "title": "Objectives by period",
-    "empty": "It has no objectives by period yet. Add one to plan a half-year or a quarter.",
+    "empty": "It has no objectives by period yet. Add one to plan a half-year, a quarter or a month.",
     "add": "Add an objective of a period",
-    "period": "Half-year or quarter",
+    "period": "Half-year, quarter or month",
     "noneFree": "No free periods left.",
     "expectedValue": "Value expected at its end",
     "expectedText": "What should be ready at its end",
@@ -343,7 +361,10 @@
     "routineLists_one": "{{count}} list",
     "routineLists_other": "{{count}} lists",
     "edit": "Edit this period",
-    "delete": "Delete this period"
+    "delete": "Delete this period",
+    "addTasks": "Add tasks",
+    "createRoutine": "Set up the weekly routine",
+    "createMonthGoal": "Create a goal of the month"
   },
   "closing": {
     "achieve": "Mark as achieved",
@@ -557,7 +578,7 @@
     "objective_computed": "A habit counts this progress: it takes no values by hand.",
     "checkpoint_period_invalid": "That period is over or comes after the deadline.",
     "checkpoint_period_taken": "That period already has its objective.",
-    "checkpoint_not_open": "That period cannot be planned yet.",
+    "checkpoint_not_open": "This period does not open its planning yet.",
     "checkpoint_not_plannable": "That period no longer takes changes to its plan.",
     "checkpoint_closed": "That period has ended and does not change.",
     "image_limit_reached": "An objective takes up to three images.",
@@ -566,7 +587,8 @@
     "review_not_open": "The review opens the day after the quarter ends.",
     "review_closed": "The time to review that quarter is over.",
     "balance_closed": "The balance of a year is written from 1 December to 31 March.",
-    "objective_already_carried": "This objective is already in the next year."
+    "objective_already_carried": "This objective is already in the next year.",
+    "checkpoint_required": "It is the only objective of that period, and the year has at least one in every quarter and month. Add another before you delete it."
   },
   "measures": {
     "title": "Your objectives’ measurements",
@@ -593,7 +615,8 @@
     "habitNew": "No finished periods yet",
     "streak": "streak of {{streak}}",
     "last": "Last record",
-    "planNamed": "Plan: {{period}}"
+    "goal": "Goal",
+    "tasks": "Tasks: {{period}}"
   },
   "overview": {
     "failed": "We could not load the summary of the year.",
@@ -640,26 +663,23 @@
       "planned_other": "{{count}} to start",
       "achieved_one": "{{count}} achieved",
       "achieved_other": "{{count}} achieved"
-    }
+    },
+    "monthCloseOf": "{{period}}: {{title}} closes",
+    "monthClose_one": "{{period}}: {{count}} objective closes",
+    "monthClose_other": "{{period}}: {{count}} objectives close",
+    "areaProgress": "Progress by area",
+    "progress": "Progress",
+    "expectedMark": "Expected"
   },
   "yearGrid": {
+    "title": "Objectives of {{year}}",
+    "description": "What you expect in each quarter and how far you are.",
     "caption": "Objectives of {{year}} by quarter",
     "short": "Q{{quarter}}",
-    "count_one": "{{count}} objective",
-    "count_other": "{{count}} objectives",
     "cell": "{{title}}, {{period}}: {{state}}",
     "empty": "No objective",
-    "halfYear": "Half-year",
-    "help": {
-      "title": "How to read the year",
-      "rows": "Rows",
-      "rowsText": "Each row is an objective, inside its area, with its progress today. Tap its name to see the summary.",
-      "cells": "Cells",
-      "cellsText": "They say what you expect by the end of that quarter and how it is going. Once the quarter ends, they show how you closed it. An empty cell means there is no objective for that quarter.",
-      "quarters": "Quarters",
-      "quartersText": "Under each quarter is its number of objectives, to see whether you loaded one too much. Tap its name to open its plan."
-    },
     "objective": "Objective",
+    "total": "Total",
     "state": {
       "locked": "Pending",
       "open": "In progress",
@@ -667,7 +687,106 @@
       "missed": "Not reached"
     },
     "emptyAreas": "Areas without objectives",
-    "addToArea": "Add an objective if you like"
+    "addToArea": "Add an objective if you like",
+    "hint": {
+      "figure": "You have {{value}} of {{target}}",
+      "starts": "Starts on {{date}}",
+      "ends": "Ends on {{date}}",
+      "ended": "Ended on {{date}}"
+    },
+    "detail": {
+      "title": "{{title}}, {{period}}",
+      "share": "Progress of the quarter",
+      "expected": "What you expect",
+      "current": "What you have",
+      "final": "How you closed it",
+      "state": "How it is going",
+      "dates": "Dates",
+      "range": "From {{from}} to {{to}}",
+      "half": "Objective of the half-year"
+    },
+    "share": {
+      "row": "Quarter total",
+      "all": "Every objective",
+      "year": "year {{year}}",
+      "title": "{{what}}, {{period}}",
+      "hint_one": "Counts {{count}} objective",
+      "hint_other": "Average of {{count}} objectives",
+      "how": "It is the average of what you have done in each objective of the quarter.",
+      "howYear": "It is the average progress of each objective in the year.",
+      "done": "What you have",
+      "percent": "Progress",
+      "average": "Average",
+      "noNumber": "No figure to measure",
+      "left": "Not counted: {{titles}}. They have not started, were dropped or expect nothing in this period.",
+      "blank": {
+        "toCome": "Not started yet",
+        "nothing": "Nothing to count"
+      }
+    },
+    "guide": {
+      "title": "How to read the year",
+      "intro": "Each row is an objective and each column a quarter. The cell shows how it is going and what you expect. Tap it to see the detail, or tap a percentage to see where it comes from.",
+      "columns": {
+        "what": "What is measured",
+        "how": "How it is worked out",
+        "example": "Example"
+      },
+      "number": {
+        "title": "An objective with a figure",
+        "body": "What you have from your starting point, against what you expect by the end of the quarter.",
+        "example": "{{value}} of {{expected}} = {{percent}}"
+      },
+      "tasks": {
+        "title": "An objective without a figure",
+        "body": "Its done tasks or the progress of its goal. Once reached, it is worth 100%.",
+        "example": "{{done}} of {{total}} tasks = {{percent}}"
+      },
+      "area": {
+        "title": "An area or the whole quarter",
+        "body": "The average of its objectives with something expected in that quarter.",
+        "example": "{{one}} and {{other}} = {{percent}}"
+      },
+      "year": {
+        "title": "Total",
+        "body": "The average progress of each objective in the whole year, the same as on the cover.",
+        "example": "Progress of the year"
+      },
+      "notes": {
+        "colors": "The stronger the color, the further along.",
+        "counts": "Only objectives in progress and achieved count. The objective of the half-year does not count here: it is in the detail of its last quarter.",
+        "blank": "A quarter that has not started stays blank.",
+        "filters": "With filters on, the percentages count only what you see."
+      }
+    }
   },
-  "trail": "Where this page is"
+  "trail": "Where this page is",
+  "tasksDetail": {
+    "pending": "Pending",
+    "done": "Last done",
+    "noneDone": "You have not done any yet.",
+    "open": "See all the tasks",
+    "pages": "Pages of tasks: {{list}}"
+  },
+  "missing": {
+    "title_one": "{{count}} period has no objective",
+    "title_other": "{{count}} periods have no objective",
+    "body": "Your year has at least one objective in every quarter and month: {{periods}}.",
+    "more_one": "{{count}} more",
+    "more_other": "{{count}} more",
+    "complete": "Complete periods",
+    "left_one": "{{count}} period still has no objective.",
+    "left_other": "{{count}} periods still have no objective.",
+    "objective": "Objective of the year",
+    "none": "No objective in progress reaches that period. Create a new one.",
+    "completeAll": "Complete all",
+    "allAbout": "Only objectives with a figure. All of them are saved, or none.",
+    "pages": "Pages of periods",
+    "wrong": "Check {{period}}: {{range}}",
+    "nothing": "Write at least one figure.",
+    "saveAll_one": "Save {{count}} period",
+    "saveAll_other": "Save {{count}} periods",
+    "saved_one": "{{count}} period completed.",
+    "saved_other": "{{count}} periods completed."
+  }
 }

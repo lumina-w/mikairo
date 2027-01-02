@@ -1,4 +1,11 @@
-import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  type QueryClient,
+  queryOptions,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback } from 'react';
 import { localSavings } from '@/features/savings/local-savings';
@@ -82,9 +89,8 @@ export function useSavings(id: string, clock: SavingsClock, online: boolean, ena
   };
 }
 
-/** The movements of a plan, newest day first, with the ones of this device. */
-export function useMovements(plan: string, online: boolean) {
-  const query = useQuery({
+const movementsQuery = (plan: string, online: boolean) =>
+  queryOptions({
     queryKey: queryKeys.savings.movements(plan),
     queryFn: async () => {
       const rows = await unwrap(api.GET('/savings-plans/{id}/movements', pathOf(plan)));
@@ -96,6 +102,29 @@ export function useMovements(plan: string, online: boolean) {
     },
     enabled: online && Boolean(plan),
   });
+
+/**
+ * The movements of several plans together, for a chart of what an objective has. Nothing until all
+ * of them are read, or the total would jump.
+ */
+export function usePlansMovements(plans: readonly string[], online: boolean) {
+  const queries = useQueries({ queries: plans.map((plan) => movementsQuery(plan, online)) });
+  const key = plans.join();
+  const local = useLiveQuery(
+    () => db.savings_movements.where('plan').anyOf(key.split(',')).toArray(),
+    [key],
+  );
+  const read = queries.every(({ data }) => data !== undefined);
+  return {
+    data: read ? queries.flatMap(({ data }) => data ?? []) : online ? undefined : local,
+    error: queries.find(({ error }) => error)?.error ?? null,
+    refetch: () => queries.forEach((query) => void query.refetch()),
+  };
+}
+
+/** The movements of a plan, newest day first, with the ones of this device. */
+export function useMovements(plan: string, online: boolean) {
+  const query = useQuery(movementsQuery(plan, online));
   const local = useLiveQuery(
     async () => (await db.savings_movements.where('plan').equals(plan).toArray()).sort(newestFirst),
     [plan],
