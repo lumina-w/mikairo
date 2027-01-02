@@ -503,12 +503,12 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
       />
     ),
   };
-  const calendar = draft.linkType === 'calendar';
+  const byCalendar = draft.linkType === 'calendar';
   const rules = quit ? t('edit.rulesQuit') : t('edit.rules');
   const hint =
     page.step === 'fixed'
       ? t('edit.fixedHint')
-      : page.parts.includes('frequency') && !calendar
+      : page.parts.includes('frequency') && !byCalendar
         ? `${t('edit.rulesTitle')}. ${rules}`
         : page.parts.includes('amounts')
           ? `${t('edit.rulesTitle')}. ${measureRule(draft, t, locale)}`
@@ -541,7 +541,7 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
             ? undefined
             : page.step === 'fixed'
               ? t('edit.kind')
-              : calendar && shown === 'frequency'
+              : byCalendar && shown === 'frequency'
                 ? t('create.steps.frequency.calendarTitle')
                 : t(`edit.parts.${shown}`)
         }
