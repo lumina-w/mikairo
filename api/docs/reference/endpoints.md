@@ -301,10 +301,10 @@ Protocol: `api/docs/architecture/offline-sync.md`.
 | POST | `/focus/presets` | | Create | `validation_error` | |
 | PATCH | `/focus/presets/{id}` | | Update | `preset_not_editable` | |
 | DELETE | `/focus/presets/{id}` | | Delete | `preset_not_editable` | |
-| GET | `/focus/sessions?from=&to=&habit=&label=&status=` | cursor | List | `invalid_cursor` | |
+| GET | `/focus/sessions?from=&to=&habit=&label=&status=` | cursor | List; the sessions left without saving only with `status=abandoned` | `invalid_cursor` | |
 | POST | `/focus/sessions` | | Start a timed session, attached to the block in progress or starting within 5 minutes (flow 16) | `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_no_block`, `focus_block_overlaps`, `focus_session_running`, `habit_archived` | R15, R16 |
-| PATCH | `/focus/sessions/{id}` | | Close, interrupt or edit; focused time stops at the block's end | `focus_seconds_exceed_duration`, `stale_update` | R16 |
-| DELETE | `/focus/sessions/{id}` | | Tombstone, with its plan rows | `not_found` | |
+| PATCH | `/focus/sessions/{id}` | | Close, interrupt, leave without saving (`abandoned`: no time, costs coins after the first minute) or edit; focused time stops at the block's end | `focus_seconds_exceed_duration`, `stale_update` | R16, R18 |
+| DELETE | `/focus/sessions/{id}` | | Tombstone, with its plan rows; deleting an open session is leaving it | `not_found` | R18 |
 | GET | `/focus/sessions/{id}/plan` | none | The session's plan rows, in order (rows are written through `/sync/push`) | `not_found` | R27 |
 | GET | `/focus/current-block?habit=` | none | The block in progress or starting within 5 minutes | `focus_habit_not_linked` | R15 |
 | GET | `/habits/{id}/backlog` | none | Stages and items of a calendar habit's backlog, in order (flow 15) | `backlog_needs_calendar_habit` | R27 |
@@ -327,14 +327,14 @@ user, instants from the device.
 | GET | `/stopwatch-runs/current` | none | The open run, or `204` | | |
 | PATCH | `/stopwatch-runs/{id}` | | Pause or resume | `stopwatch_closed`, `stale_update` | R28 |
 | POST | `/stopwatch-runs/{id}/stop` | | Close and create the log (`source = stopwatch`) on the start day | `stopwatch_closed`, `habit_archived`, `day_already_logged` | R25, R28 |
-| POST | `/stopwatch-runs/{id}/discard` | | Close without a log | `stopwatch_closed` | R28 |
+| POST | `/stopwatch-runs/{id}/discard` | | Close without a log; costs coins after the first minute | `stopwatch_closed` | R18, R28 |
 
 ## Gamification
 
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
-| GET | `/wallet` | none | Balance, available freezes and their maximum, prices, the coin table by frequency and result (`habit_coins`), the coins of a goal by horizon (`goal_coins`) and `horizon_bonus_coins` | | R18, R19 |
-| GET | `/wallet/transactions` | page | Coin transactions, newest first (with `horizon` on a horizon bonus); filter `kind`: `habits`, `goals`, `purchases`, `bonuses` | | R18 |
+| GET | `/wallet` | none | Balance, available freezes and their maximum, prices, the coin table by frequency and result (`habit_coins`), the coins of a goal by horizon (`goal_coins`), `horizon_bonus_coins` and what leaving a run or session costs (`focus_leave_coins`) | | R18, R19 |
+| GET | `/wallet/transactions` | page | Coin transactions, newest first (with `horizon` on a horizon bonus); filter `kind`: `habits` (`focus_left` included, with its habit), `goals`, `purchases`, `bonuses` | | R18 |
 | GET | `/store/streak-freezes/today` | none | Today, when it closes, and every active habit with whether a freeze can protect it and the reason when not | | R19 |
 | GET | `/store/streak-freezes/events` | page | What happened to the freezes, newest first: `purchase`, `bonus` and `used` (with its habit and day); no coin amounts | | R19 |
 | POST | `/store/streak-freezes/purchase` | | Buy a freeze (`Idempotency-Key`), at most `STREAK_FREEZE_MAX_AVAILABLE` (3) available | `insufficient_coins`, `freeze_limit_reached` | R19 |

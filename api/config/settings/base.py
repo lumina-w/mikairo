@@ -513,6 +513,8 @@ ADMIN_CSP = (
 COINS_MINIMUM = env.int("COINS_MINIMUM", default=2)
 COINS_PARTIAL = env.int("COINS_PARTIAL", default=4)
 COINS_TARGET = env.int("COINS_TARGET", default=6)
+# Deducted when an open stopwatch run or focus session is left without saving (R18).
+FOCUS_LEAVE_COINS = env.int("FOCUS_LEAVE_COINS", default=2)
 # Longer frequencies scale the daily amounts by their length in weeks times 3
 # (ADR 0019 section 6: weekly is three times daily).
 COIN_FREQUENCY_MULTIPLIER = {"daily": 1, "weekly": 3, "biweekly": 6, "monthly": 12, "quarterly": 36}

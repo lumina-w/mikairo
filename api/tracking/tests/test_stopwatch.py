@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from core.time import local_today
+from gamification.models import CoinTransaction
 from habits.services.habits import archive_habit, delete_habit
 from tracking.models import HabitLog, LogSource, StopwatchRun, StopwatchStatus
 from tracking.services.export import export_stopwatch_runs
@@ -368,6 +369,114 @@ class TestSync:
         run = start(auth_client, reading, today)
         changes = auth_client.get("/api/v1/sync/pull").json()["changes"]
         assert [c["id"] for c in changes if c["entity"] == "stopwatch_run"] == [run["id"]]
+
+
+class TestLeavingCosts:
+    """R18: leaving an open run without saving costs coins after its first minute."""
+
+    @pytest.fixture(autouse=True)
+    def _coins(self, user):
+        user.coin_balance = 100
+        user.save()
+
+    @staticmethod
+    def balance(user):
+        user.refresh_from_db()
+        return user.coin_balance
+
+    @staticmethod
+    def charges(user):
+        """Only these: an evaluation in between may also settle past days."""
+        return [t.amount for t in CoinTransaction.objects.filter(user=user, reason="focus_left")]
+
+    def test_a_discard_charges_once_and_names_the_habit(self, auth_client, user, reading, today):
+        run = start(auth_client, reading, today)
+        assert auth_client.post(f"{URL}/{run['id']}/discard").status_code == 200
+        assert auth_client.post(f"{URL}/{run['id']}/discard").status_code == 409
+        assert self.charges(user) == [-2] and self.balance(user) == 98
+        assert HabitLog.objects.count() == 0
+        rows = auth_client.get("/api/v1/wallet/transactions", {"kind": "habits"}).json()["results"]
+        assert [(r["reason"], r["amount"], r["habit"]) for r in rows] == [
+            ("focus_left", -2, str(reading.id))
+        ]
+
+    def test_the_amount_is_a_setting(self, auth_client, settings, user, reading, today):
+        settings.FOCUS_LEAVE_COINS = 3
+        run = start(auth_client, reading, today)
+        auth_client.post(f"{URL}/{run['id']}/discard")
+        assert self.charges(user) == [-3]
+        assert auth_client.get("/api/v1/wallet").json()["focus_leave_coins"] == 3
+
+    @pytest.mark.parametrize(("held", "left"), [(1, 0), (0, 0)])
+    def test_never_below_zero(self, auth_client, user, reading, today, held, left):
+        user.coin_balance = held
+        user.save()
+        run = start(auth_client, reading, today)
+        assert auth_client.post(f"{URL}/{run['id']}/discard").status_code == 200
+        assert self.balance(user) == left
+        assert CoinTransaction.objects.filter(user=user).count() == held
+
+    def test_the_first_minute_is_free(self, auth_client, user, reading, today):
+        run = start(
+            auth_client, reading, today, started_at=datetime.now(UTC) - timedelta(seconds=20)
+        )
+        assert auth_client.post(f"{URL}/{run['id']}/discard").status_code == 200
+        assert self.charges(user) == []
+
+    @pytest.mark.parametrize(("seconds", "coins"), [(59, []), (60, [-2])])
+    def test_a_late_push_is_measured_at_the_device_instant(
+        self, auth_client, user, reading, today, seconds, coins
+    ):
+        """Wall clock: the pause does not stop the minute."""
+        started = datetime.now(UTC) - timedelta(minutes=40)
+        op = run_op(
+            reading,
+            today,
+            uuid.uuid4(),
+            started + timedelta(seconds=seconds),
+            started_at=started.isoformat(),
+            paused_seconds=40,
+            status="discarded",
+        )
+        first = push(auth_client, [op])[0]
+        again = push(auth_client, [op])[0]
+        assert (first["status"], again["status"]) == ("applied", "duplicate")
+        assert self.charges(user) == coins
+
+    def test_a_pushed_delete_charges_once(self, auth_client, user, reading, today):
+        run_id, t0 = uuid.uuid4(), datetime.now(UTC) - timedelta(minutes=5)
+        delete = {
+            "entity": "stopwatch_run",
+            "op": "delete",
+            "data": {"id": str(run_id), "updated_at": (t0 + timedelta(minutes=1)).isoformat()},
+        }
+        later = run_op(reading, today, run_id, t0 + timedelta(minutes=2), status="discarded")
+        push(auth_client, [run_op(reading, today, run_id, t0), delete, later])
+        assert self.charges(user) == [-2]
+
+    def test_archiving_deleting_and_saving_are_free(self, auth_client, user, reading, walk, today):
+        saved = start(auth_client, walk, today)
+        data = stop_payload(saved, value=6200, moment="morning")
+        assert auth_client.post(f"{URL}/{saved['id']}/stop", data, format="json").status_code == 200
+        start(auth_client, reading, today)
+        archive_habit(reading)
+        start(auth_client, walk, today)
+        delete_habit(walk)
+        assert StopwatchRun.objects.filter(status="discarded").count() == 2
+        assert self.charges(user) == []
+
+    def test_another_users_run_charges_nobody(self, auth_client, user, other_user, today):
+        theirs = make_habit(other_user, today, unit="minutes", minimum=10)
+        run = StopwatchRun.objects.create(
+            user=other_user,
+            habit=theirs,
+            local_date=today,
+            started_at=datetime.now(UTC) - timedelta(minutes=5),
+            status=StopwatchStatus.RUNNING,
+            updated_at=datetime.now(UTC) - timedelta(minutes=5),
+        )
+        assert auth_client.post(f"{URL}/{run.id}/discard").status_code == 404
+        assert CoinTransaction.objects.count() == 0
 
 
 class TestTimedFilterAndExport:

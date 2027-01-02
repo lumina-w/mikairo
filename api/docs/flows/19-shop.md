@@ -2,7 +2,8 @@
 
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
 recommended), on 30-12-2026 (decisions 8 and 9, built the same day) and on
-01-01-2027 (decisions 10 and 11, built the same day); API built on 19-12-2026; web
+01-01-2027 (decisions 10 to 12, built the same day; decision 12 only in the
+API); API built on 19-12-2026; web
 built on 23-12-2026 with `@mikairo/ui`.
 
 How the user earns and spends coins: habit coins by frequency and result,
@@ -19,6 +20,7 @@ the lock come from flow 14; period results and horizons from flow 10.
 - [Journey](#journey)
 - [What exists and what changes](#what-exists-and-what-changes)
 - [Habit coins](#habit-coins)
+- [Leaving without saving](#leaving-without-saving)
 - [Horizon bonus](#horizon-bonus)
 - [Streak freezes](#streak-freezes)
 - [Goal lock repurchase](#goal-lock-repurchase)
@@ -91,6 +93,12 @@ horizon), by the period's result:
   `adjustment` keyed by habit, period and attempt.
 - Periods that touch an archived day are not evaluated and pay nothing (R8).
 
+## Leaving without saving
+
+An open stopwatch run or focus session left without saving, after its first
+minute, deducts `FOCUS_LEAVE_COINS` (2) with the reason `focus_left` and the
+habit (decision 12, R18).
+
 ## Horizon bonus
 
 When a habit's implementation horizon first closes **approved**, the user
@@ -144,8 +152,8 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 
 | Operation | Change |
 |---|---|
-| `GET /wallet` | `coins_per_minimum` and `coins_per_target` give way to `habit_coins` (by frequency: `minimum`, `partial`, `target`, `failed`) and `horizon_bonus_coins`; `goal_coins` by goal horizon (decision 9) |
-| `GET /wallet/transactions` | New reasons (decision 2); `horizon` (implementation horizon id) on `horizon_bonus`; numbered pages with `count` and the filter `kind` (`habits`, `goals`, `purchases`, `bonuses`) (decision 9) |
+| `GET /wallet` | `coins_per_minimum` and `coins_per_target` give way to `habit_coins` (by frequency: `minimum`, `partial`, `target`, `failed`) and `horizon_bonus_coins`; `goal_coins` by goal horizon (decision 9); `focus_leave_coins`, what leaving costs (decision 12) |
+| `GET /wallet/transactions` | New reasons (decision 2); `horizon` (implementation horizon id) on `horizon_bonus`; numbered pages with `count` and the filter `kind` (`habits`, `goals`, `purchases`, `bonuses`) (decision 9); `focus_left` is in `habits` (decision 12) |
 | `GET /store/streak-freezes/today` | New (decision 8): today, when it closes, and every active habit with `can_protect` and the `reason` when it cannot |
 | `GET /store/streak-freezes/events` | New (decision 10): numbered pages of what happened to the freezes, `purchase`, `bonus` or `used`, with the habit and the day of a used one |
 | `POST /store/streak-freezes/purchase` | Unchanged (reason `freeze_purchase`) |
@@ -177,6 +185,7 @@ already met), `period_already_protected` and `freeze_limit_reached`.
 frequency multipliers (1, 3, 6, 12, 36) are a constant of the settings. The
 failure is twice the minimum. `STREAK_FREEZE_PRICE` and
 `STREAK_FREEZE_MAX_AVAILABLE` stay; the window setting is gone (decision 8).
+`FOCUS_LEAVE_COINS` (2) is new (decision 12).
 
 ### Tests
 
@@ -307,3 +316,7 @@ failure is twice the minimum. `STREAK_FREEZE_PRICE` and
     horizon has its own full texts. The filter "Goals" of the History covers
     both, and a closed one reads "Cierre aprobado" or "Cierre no cumplido".
     Only words change, never coins, rules or the API.
+12. **Leaving without saving costs 2 coins** (01-01-2027): an open stopwatch run
+    or focus session left after its first minute (flows 09 and 16). One
+    `focus_left` movement per run or session, never below zero, in the
+    "Habits" filter of the History and with its habit.

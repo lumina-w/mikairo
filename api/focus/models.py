@@ -11,6 +11,7 @@ class FocusStatus(models.TextChoices):
     IN_PROGRESS = "in_progress", "in_progress"
     COMPLETED = "completed", "completed"
     INTERRUPTED = "interrupted", "interrupted"
+    ABANDONED = "abandoned", "abandoned"  # left without saving: keeps no time (R16)
 
 
 class FocusSource(models.TextChoices):
@@ -56,6 +57,10 @@ class FocusPreset(BaseModel, ChangeSeqModel):
 class FocusSessionQuerySet(models.QuerySet["FocusSession"]):
     def live(self) -> "FocusSessionQuerySet":
         return self.filter(is_deleted=False)
+
+    def counted(self) -> "FocusSessionQuerySet":
+        """Every total, report and history: live and not left without saving (R16)."""
+        return self.live().exclude(status=FocusStatus.ABANDONED)
 
 
 class FocusSession(ChangeSeqModel):

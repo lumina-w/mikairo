@@ -88,6 +88,7 @@ class TestCoins:
                 "quarterly": goal_amounts(300, 90),
             },
             "horizon_bonus_coins": 100,
+            "focus_leave_coins": 2,
         }
         page = auth_client.get("/api/v1/wallet/transactions").json()
         assert set(page) == {"count", "next", "previous", "results"} and page["count"] == 1

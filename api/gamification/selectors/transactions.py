@@ -12,6 +12,7 @@ REASONS_OF: dict[str, tuple[str, ...]] = {
         CoinReason.HABIT_PARTIAL,
         CoinReason.HABIT_TARGET,
         CoinReason.HABIT_FAILED,
+        CoinReason.FOCUS_LEFT,
     ),
     TransactionKind.GOALS: (CoinReason.GOAL_APPROVED, CoinReason.GOAL_FAILED),
     TransactionKind.PURCHASES: (CoinReason.FREEZE_PURCHASE, CoinReason.GOAL_LOCK_REPURCHASE),

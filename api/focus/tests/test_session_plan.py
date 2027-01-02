@@ -6,20 +6,26 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from core import registry
+from core.time import local_date_of
 from focus.models import BacklogItem, FocusSession, SessionPlanItem
 from focus.services import plans
+from focus.services.sessions import export_sessions, session_values, sessions_between
+from gamification.models import CoinTransaction
 from habits.models import Habit
+from habits.services.habits import archive_habit
 from integrations.models import (
     CalendarConnection,
     CalendarEventInstance,
     CalendarEventSeries,
     CalendarSource,
 )
+from tracking.selectors.views import day_view
 from tracking.services.sync import pull
 from tracking.tests.helpers import make_habit
 
 pytestmark = pytest.mark.django_db
 PUSH = "/api/v1/sync/push"
+SESSIONS = "/api/v1/focus/sessions"
 CONFIG = {"work_minutes": 25, "break_minutes": 5, "long_break_minutes": None, "cycles": 4}
 
 
@@ -293,3 +299,181 @@ class TestPlan:
         )[0]
         assert (theirs["status"], theirs["code"]) == ("rejected", "not_found")
         assert BacklogItem.objects.get(id=a).done_at is None
+
+
+def balance(user):
+    user.refresh_from_db()
+    return user.coin_balance
+
+
+def charges(user):
+    """Only these: an evaluation in between may also settle past days."""
+    return [t.amount for t in CoinTransaction.objects.filter(user=user, reason="focus_left")]
+
+
+def leave(client, session_id, at):
+    return client.patch(
+        f"{SESSIONS}/{session_id}",
+        {"status": "abandoned", "ended_at": at.isoformat()},
+        format="json",
+    )
+
+
+def left_op(habit, started, left_at, **over):
+    state = {
+        "status": "abandoned",
+        "ended_at": left_at.isoformat(),
+        "updated_at": left_at.isoformat(),
+    }
+    return session_op(habit, started, **{**state, **over})
+
+
+class TestLeaving:
+    """Leaving a session without saving (decision 8, R16, R18)."""
+
+    @pytest.fixture(autouse=True)
+    def _coins(self, user):
+        user.coin_balance = 100
+        user.save()
+
+    def test_leaving_keeps_no_time_and_charges_once(self, auth_client, user, habit):
+        session, started = started_session(auth_client, habit)
+        at = started + timedelta(minutes=20)
+        body = leave(auth_client, session, at).json()
+        assert (body["status"], body["focused_seconds"], body["cycles_completed"]) == (
+            "abandoned",
+            0,
+            0,
+        )
+        assert leave(auth_client, session, at).status_code == 200
+        assert charges(user) == [-2] and balance(user) == 98
+        rows = auth_client.get("/api/v1/wallet/transactions", {"kind": "habits"}).json()["results"]
+        assert [(r["reason"], r["amount"], r["habit"]) for r in rows] == [
+            ("focus_left", -2, str(habit.id))
+        ]
+
+    def test_it_needs_the_instant_it_was_left(self, auth_client, user, habit):
+        session, started = started_session(auth_client, habit)
+        missing = auth_client.patch(f"{SESSIONS}/{session}", {"status": "abandoned"}, format="json")
+        before = leave(auth_client, session, started - timedelta(seconds=1))
+        for response in (missing, before):
+            assert response.status_code == 400 and "ended_at" in response.json()["errors"]
+        assert charges(user) == []
+
+    @pytest.mark.parametrize(("seconds", "coins"), [(59, []), (60, [-2])])
+    def test_the_first_minute_is_free(self, auth_client, user, habit, seconds, coins):
+        session, started = started_session(auth_client, habit)
+        assert leave(auth_client, session, started + timedelta(seconds=seconds)).status_code == 200
+        assert charges(user) == coins
+
+    @pytest.mark.parametrize(("seconds", "coins"), [(59, []), (60, [-2])])
+    def test_started_and_left_offline_arrives_late_once(
+        self, auth_client, user, habit, seconds, coins
+    ):
+        started = datetime.now(UTC) - timedelta(hours=2)
+        op = left_op(habit, started, started + timedelta(seconds=seconds), focused_seconds=30)
+        assert push(auth_client, op)[0]["status"] == "applied"
+        assert push(auth_client, op)[0]["status"] == "duplicate"
+        later = (started + timedelta(hours=1)).isoformat()
+        push(auth_client, {**op, "data": {**op["data"], "updated_at": later}})
+        assert FocusSession.objects.get(id=op["data"]["id"]).focused_seconds == 0
+        assert charges(user) == coins
+
+    def test_a_pushed_leave_closes_the_running_session(self, auth_client, user, habit):
+        session, started = started_session(auth_client, habit)
+        at = started + timedelta(minutes=10)
+        result = push(auth_client, left_op(habit, started, at, id=session))[0]
+        assert result["status"] == "applied"
+        assert result["server_version"]["status"] == "abandoned"
+        assert leave(auth_client, session, at).status_code == 200  # the direct retry
+        assert charges(user) == [-2]
+        assert push(auth_client, session_op(habit, datetime.now(UTC)))[0]["status"] == "applied"
+
+    @pytest.mark.parametrize(("held", "movements"), [(1, 1), (0, 0)])
+    def test_never_below_zero(self, auth_client, user, habit, held, movements):
+        user.coin_balance = held
+        user.save()
+        session, started = started_session(auth_client, habit)
+        leave(auth_client, session, started + timedelta(minutes=5))
+        assert balance(user) == 0
+        assert CoinTransaction.objects.filter(user=user).count() == movements
+
+    def test_a_closed_session_cannot_be_left_nor_a_left_one_saved(self, auth_client, user, habit):
+        started = datetime.now(UTC) - timedelta(minutes=40)
+        at = started + timedelta(minutes=20)
+        done = {"status": "completed", "ended_at": at.isoformat(), "focused_seconds": 600}
+        saved = session_op(habit, started, **done, updated_at=at.isoformat())
+        push(auth_client, saved)
+        refused = leave(auth_client, saved["data"]["id"], at)
+        assert refused.status_code == 400 and "status" in refused.json()["errors"]
+        left = left_op(habit, started, at)
+        push(auth_client, left)
+        assert charges(user) == [-2]
+        path = f"{SESSIONS}/{left['data']['id']}"
+        assert auth_client.patch(path, done, format="json").status_code == 400
+        newer = {**left["data"], **done, "updated_at": datetime.now(UTC).isoformat()}
+        result = push(auth_client, {"entity": "focus_session", "op": "upsert", "data": newer})[0]
+        assert result["status"] == "rejected" and "status" in result["errors"]
+
+    def test_deleting_is_free_only_once_closed(self, auth_client, user, habit):
+        started = datetime.now(UTC) - timedelta(minutes=40)
+        at = started + timedelta(minutes=20)
+        saved = session_op(
+            habit,
+            started,
+            status="interrupted",
+            ended_at=at.isoformat(),
+            focused_seconds=600,
+            updated_at=at.isoformat(),
+        )
+        push(auth_client, saved)
+        assert auth_client.delete(f"{SESSIONS}/{saved['data']['id']}").status_code == 204
+        assert charges(user) == []
+        running, _started = started_session(auth_client, habit)
+        assert auth_client.delete(f"{SESSIONS}/{running}").status_code == 204
+        assert charges(user) == [-2]
+
+    def test_an_archived_habit_is_free(self, auth_client, user, habit):
+        session, started = started_session(auth_client, habit)
+        archive_habit(habit)
+        assert leave(auth_client, session, started + timedelta(minutes=20)).status_code == 200
+        assert charges(user) == []
+
+    def test_ticked_items_stay_done(self, auth_client, habit):
+        (item,) = items(auth_client, habit, "Uno")
+        session, started = started_session(auth_client, habit)
+        push(auth_client, row_op(session, item, started + timedelta(minutes=1), done=True))
+        leave(auth_client, session, started + timedelta(minutes=20))
+        assert BacklogItem.objects.get(id=item).done_at is not None
+        plan = auth_client.get(f"{SESSIONS}/{session}/plan").json()
+        assert [row["done"] for row in plan] == [True]
+
+    def test_it_is_in_no_total_or_list(self, auth_client, user, habit):
+        session, started = started_session(auth_client, habit)
+        leave(auth_client, session, started + timedelta(minutes=20))
+        day = local_date_of(user, started)
+        first, last = day - timedelta(days=1), day + timedelta(days=1)
+        assert sessions_between(user, [habit], first, last) == []  # what the reports read
+        assert sum(session_values(habit, first, last).values()) == 0
+        line = next(h for h in day_view(user, day)["habits"] if h["habit"]["id"] == habit.id)
+        assert line["sessions"] == []
+        assert auth_client.get(SESSIONS).json()["results"] == []
+        asked = auth_client.get(SESSIONS, {"status": "abandoned"}).json()["results"]
+        assert [s["id"] for s in asked] == [session]
+        assert [row["status"] for row in export_sessions(user)] == ["abandoned"]
+
+    def test_another_users_session_is_not_found(self, auth_client, user, other_user):
+        now = datetime.now(UTC)
+        theirs = FocusSession.objects.create(
+            id=uuid.uuid4(),
+            user=other_user,
+            habit=make_habit(other_user, now.date(), unit="minutes", minimum=10),
+            config={},
+            started_at=now - timedelta(minutes=5),
+            status="in_progress",
+            source="timer",
+            updated_at=now - timedelta(minutes=5),
+        )
+        assert leave(auth_client, theirs.id, now).status_code == 404
+        theirs.refresh_from_db()
+        assert theirs.status == "in_progress" and CoinTransaction.objects.count() == 0

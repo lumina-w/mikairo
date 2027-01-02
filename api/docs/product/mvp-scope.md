@@ -309,6 +309,8 @@ app, and importing them (CSV or `.xlsx`) is a Phase 2 item of
   4, target 6; weekly three times that) and per approved goal (weekly 20,
   monthly 100, quarterly 300; a sub-goal 30% of its parent). A failure
   deducts twice the reward, and the balance never goes below zero.
+- Leaving an open stopwatch run or focus session without saving, after its
+  first minute, deducts 2 coins (`FOCUS_LEAVE_COINS`).
 - An unpaid penalty of a monthly or quarterly goal locks goals of that
   horizon until repurchased at the penalty price.
 - Streak freezes at 100 coins, at most three held, only for today on a

@@ -51,6 +51,7 @@ stateDiagram-v2
     [*] --> in_progress: POST /focus/sessions (source timer)
     in_progress --> completed: PATCH status completed
     in_progress --> interrupted: PATCH status interrupted
+    in_progress --> abandoned: PATCH status abandoned
     completed --> completed: PATCH edit
     interrupted --> interrupted: PATCH edit
 ```
@@ -68,6 +69,10 @@ stateDiagram-v2
 - **Close**: `PATCH` with `status` `completed` (planned cycles done) or
   `interrupted` (stopped early), `ended_at`, `focused_seconds` and
   `cycles_completed`. Both statuses keep their focused seconds.
+- **Leave without saving**: `PATCH` with `status` `abandoned` and `ended_at`.
+  The session keeps no time and no longer changes, totals, reports and the
+  session list skip it, and after its first minute it costs
+  `FOCUS_LEAVE_COINS` (R16, R18).
 - **Manual sessions no longer exist** (flow 16): `source = manual` is
   refused with `validation_error` (field code `manual_removed`). Older manual
   rows keep counting.

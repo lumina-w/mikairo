@@ -276,7 +276,7 @@ def _today_line(data: HabitDays, day: date) -> dict[str, Any]:
         seconds = 0
         user = data.habit.user
         begin, finish = local_midnight(user, day), local_midnight(user, day + timedelta(days=1))
-        for session in FocusSession.objects.live().filter(
+        for session in FocusSession.objects.counted().filter(
             habit=data.habit, started_at__lt=finish, ended_at__gt=begin
         ):
             if session.ended_at is not None:
@@ -685,7 +685,7 @@ def day_view(user: Any, day: date, now: datetime | None = None) -> dict[str, Any
     begin, finish = local_midnight(user, day), local_midnight(user, day + timedelta(days=1))
     sessions: dict[Any, list[Any]] = defaultdict(list)
     for session in (
-        FocusSession.objects.live()
+        FocusSession.objects.counted()
         .filter(user=user, habit__in=habits, started_at__lt=finish)
         .exclude(ended_at__lte=begin)
         .order_by("started_at")

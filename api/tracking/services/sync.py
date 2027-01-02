@@ -198,7 +198,7 @@ def _push_run(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, bool]
     """A run is never deleted: a pushed delete discards it."""
     from tracking.models import StopwatchRun, StopwatchStatus
     from tracking.serializers import StopwatchRunSyncSerializer
-    from tracking.services.stopwatch import discard_run, sync_run
+    from tracking.services.stopwatch import leave_run, sync_run
     from tracking.view_serializers import SyncDeleteSerializer
 
     serializer: Any = SyncDeleteSerializer if op == "delete" else StopwatchRunSyncSerializer
@@ -217,7 +217,7 @@ def _push_run(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, bool]
             raise ApiError(404, ErrorCode.NOT_FOUND)
         if existing.status == StopwatchStatus.DISCARDED:
             return existing, DUPLICATE, skew
-        return discard_run(existing, updated_at), APPLIED, skew
+        return leave_run(existing, updated_at), APPLIED, skew
     return sync_run(user, values, existing, updated_at), APPLIED, skew
 
 

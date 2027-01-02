@@ -16,6 +16,7 @@ class CoinReason(models.TextChoices):
     ADJUSTMENT = "adjustment", "adjustment"
     GOAL_APPROVED = "goal_approved", "goal_approved"
     GOAL_FAILED = "goal_failed", "goal_failed"
+    FOCUS_LEFT = "focus_left", "focus_left"
 
 
 class FreezeStatus(models.TextChoices):

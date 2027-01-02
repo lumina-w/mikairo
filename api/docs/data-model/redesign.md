@@ -440,6 +440,7 @@ Outcome metrics only: `metric_id`, `user_id`, `local_date`, `value` bigint,
 ### FocusSession (changed)
 
 `source` stays, always `timer` (manual sessions were removed by flow 16).
+`status` gains `abandoned`: left without saving, with no time (R16).
 New caches:
 `planned_items`, `done_items` (integer) and `plan_progress_pct`
 (numeric(5,2), null with no items) (R27).
@@ -481,7 +482,8 @@ At most one `running` or `paused` run per user (partial unique index,
 
 `reason` becomes `habit_minimum`, `habit_partial`, `habit_target`,
 `habit_failed`, `horizon_bonus`, `goal_approved`, `goal_failed`,
-`freeze_purchase`, `goal_lock_repurchase` or `adjustment`. New `goal_id`
+`freeze_purchase`, `goal_lock_repurchase`, `adjustment` or `focus_left` (a run or
+session left without saving, R18). New `goal_id`
 (nullable) and `horizon` of the paid period. The idempotency key keeps one
 movement per habit or goal, period and reason.
 

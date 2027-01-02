@@ -2,6 +2,7 @@
 lock repurchase (flow 19, ADR 0019 section 6). `freezes` applies the freezes."""
 
 import re
+from datetime import datetime, timedelta
 from typing import Any
 
 from django.conf import settings
@@ -21,7 +22,7 @@ from gamification.models import (
     GoalLock,
     StreakFreeze,
 )
-from habits.models import HabitHorizon
+from habits.models import HabitHorizon, HabitStatus
 from tracking import scoring
 from tracking.models import PeriodResult
 from tracking.services.evaluation import rule_of
@@ -33,6 +34,8 @@ LEVEL_REASON = {
     TARGET: CoinReason.HABIT_TARGET,
     FAILED: CoinReason.HABIT_FAILED,
 }
+# Leaving a run or a session this soon after its start is free (R18).
+FREE_LEAVE = timedelta(seconds=60)
 
 
 def locked_user(user_id: Any) -> Any:
@@ -132,6 +135,25 @@ def on_period_evaluated(
     settle_period(result)
 
 
+@transaction.atomic
+def charge_left(timed: Any, left_at: datetime) -> None:
+    """R18: the user left an open stopwatch run or focus session without saving.
+
+    Once per run or session, by the device instants: the first minute of wall
+    clock is free, pauses included. Also free when its habit is archived or
+    deleted, since the user did not choose to lose that time.
+    """
+    habit = timed.habit
+    if left_at - timed.started_at < FREE_LEAVE:
+        return
+    if habit.status == HabitStatus.ARCHIVED or habit.deleted_at is not None:
+        return
+    user = locked_user(timed.user_id)
+    key = f"focus_left:{timed.id}"
+    if not CoinTransaction.objects.filter(user=user, idempotency_key=key).exists():
+        _record(user, -settings.FOCUS_LEAVE_COINS, CoinReason.FOCUS_LEFT, key, habit=habit)
+
+
 def goal_coins() -> dict[str, dict[str, int]]:
     """Coins of a closed goal by horizon, and of its sub-goals (R18, flow 14 decision 5)."""
     from goals.services.closing import GOAL_COINS, PENALTY_FACTOR, SUBGOAL_SHARE_PCT
@@ -159,6 +181,7 @@ def wallet(user: Any) -> dict[str, Any]:
         "habit_coins": habit_coins(),
         "goal_coins": goal_coins(),
         "horizon_bonus_coins": settings.STREAK_FREEZE_PRICE,
+        "focus_leave_coins": settings.FOCUS_LEAVE_COINS,
     }
 
 

@@ -210,12 +210,23 @@ def stop_run(
 
 
 def discard_run(run: StopwatchRun, updated_at: datetime | None = None) -> StopwatchRun:
+    """Close the run without a log. Free: `leave_run` is the user's own discard."""
     if run.status not in OPEN_STOPWATCH:
         raise _closed()
     run.status = StopwatchStatus.DISCARDED
     run.paused_at = None
     run.updated_at = updated_at or timezone.now()
     run.save()
+    return run
+
+
+def leave_run(run: StopwatchRun, left_at: datetime | None = None) -> StopwatchRun:
+    """The user leaves an open run without saving: coins after the first minute
+    (R18, R28). `left_at` is the device's instant of the discard, now when online."""
+    from gamification.services.coins import charge_left
+
+    run = discard_run(run, left_at)
+    charge_left(run, run.updated_at)
     return run
 
 
@@ -255,7 +266,7 @@ def sync_run(
             )
         return stop_run(existing, values, updated_at)
     if status == StopwatchStatus.DISCARDED:
-        return discard_run(existing, updated_at)
+        return leave_run(existing, updated_at)
     return update_run(existing, values, updated_at)
 
 

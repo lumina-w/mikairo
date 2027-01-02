@@ -56,7 +56,7 @@ and R30 of `api/docs/product/business-rules.md`, item 18 of
    The log goes on the day the run started, even when it is stopped after
    midnight.
 5. **Discard.** A running or paused run can be thrown away; nothing is
-   logged.
+   logged. After the first minute it costs 2 coins (decision 5).
 6. **Log minutes already done.** "Log time" also takes minutes without a
    run: the habit and "Already done" first, then the minutes (1 to 1440), the
    main value when the minutes are the extra unit, and an optional moment and
@@ -90,7 +90,7 @@ a link back to the run.
 | 2 | `GET /stopwatch-runs/current` | The open run, or `204` |
 | 3 | `PATCH /stopwatch-runs/{id}` | Pause and resume: the device sends `status`, `paused_at` and `paused_seconds`; `If-Unmodified-Since` |
 | 4 | `POST /stopwatch-runs/{id}/stop` | Closes the run and creates the log in one transaction |
-| 5 | `POST /stopwatch-runs/{id}/discard` | |
+| 5 | `POST /stopwatch-runs/{id}/discard` | No body; costs `FOCUS_LEAVE_COINS` from 60 seconds after `started_at` (R18) |
 | 6 | `POST /sync/push`, `GET /sync/pull` | New entity `stopwatch_run`: full state, last write wins (R13) |
 
 ### Data of `POST /stopwatch-runs`
@@ -131,7 +131,11 @@ extra value = `confirmed_minutes`).
 | Another user's habit or run | `404` |
 | Sync push item with any of these | `rejected` with the same code |
 
-Archiving or deleting a habit discards its open run.
+Archiving or deleting a habit discards its open run, for free.
+
+The instant of a discard is the pushed `updated_at` (`status = discarded`, or a
+delete), and the arrival on the direct request, which is only made online. A
+discard of a closed run charges nothing.
 
 ### Tests
 
@@ -139,7 +143,8 @@ Archiving or deleting a habit discards its open run.
 user (also through sync push from two devices), pause and resume
 arithmetic, the rounding (half a minute rounds up; 29 s is 1 minute, 150 s
 is 3), the log on the
-start day across midnight, both unit cases, the archived habit, discard,
+start day across midnight, both unit cases, the archived habit, discard and
+its coins (the free minute, the cap, replays),
 idempotent replays, the export section and user scoping.
 
 ## Web
@@ -221,3 +226,8 @@ banner. Requested once the owner approves.
 3. **A run left open for days** still logs on its start day, with the
    confirmation capped at 1440 minutes (one day).
 4. **Archiving or deleting a habit** discards its open run without a log.
+5. **Leaving without saving costs coins** (01-01-2027): a discard keeps no time
+   and deducts 2 coins (`FOCUS_LEAVE_COINS`), never below zero, once per run.
+   Free in the first 60 seconds by wall clock, and when the server closes the
+   run. Saving, also early, costs nothing. The same holds for focus sessions
+   (flow 16).

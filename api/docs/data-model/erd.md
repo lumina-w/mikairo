@@ -857,7 +857,7 @@ and "50/10" (50, 10, 2 cycles, no long break).
 | `ended_at` | datetime, nullable | Null while `in_progress` |
 | `focused_seconds` | integer >= 0 | <= `ended_at - started_at` (R16) |
 | `cycles_completed` | integer >= 0 | |
-| `status` | enum `in_progress`, `completed`, `interrupted` | |
+| `status` | enum `in_progress`, `completed`, `interrupted`, `abandoned` | `abandoned`: left without saving, zero `focused_seconds`, counted nowhere (R16) |
 | `source` | enum `timer`, `manual` | Always `timer` since flow 16; `manual` marks the sessions recorded by hand before |
 | `note` | string, max 280, nullable | |
 | `planned_items`, `done_items` | integer >= 0 | Caches of its plan (flow 16) |
@@ -911,7 +911,8 @@ and `change_seq`. One live row per session and item
 | `change_seq` | bigint | |
 
 At most one `running` or `paused` run per user (partial unique index).
-Archiving or deleting the habit discards its open run.
+Archiving or deleting the habit discards its open run, for free; a discard by
+the user costs coins after the first minute (R18).
 
 ## Gamification and notifications
 
@@ -921,13 +922,13 @@ Archiving or deleting the habit discards its open run.
 |---|---|---|
 | `id`, `user_id` | | |
 | `amount` | integer, signed, != 0 | |
-| `reason` | enum `habit_minimum`, `habit_partial`, `habit_target`, `habit_failed`, `horizon_bonus`, `freeze_purchase`, `goal_lock_repurchase`, `adjustment`, `goal_approved`, `goal_failed` | Renamed by flow 19 |
+| `reason` | enum `habit_minimum`, `habit_partial`, `habit_target`, `habit_failed`, `horizon_bonus`, `freeze_purchase`, `goal_lock_repurchase`, `adjustment`, `goal_approved`, `goal_failed`, `focus_left` | Renamed by flow 19; `focus_left`: a run or session left without saving (R18) |
 | `habit_id` | FK Habit, nullable | |
-| `period_start` | date, nullable | With `habit_id` for earnings |
+| `period_start` | date, nullable | With `habit_id` for earnings; null for `focus_left` |
 | `goal_id` | FK Goal, nullable, SET_NULL | For `goal_approved` and `goal_failed` |
 | `streak_freeze_id` | FK StreakFreeze, nullable | For purchases |
 | `horizon_id` | FK HabitHorizon, nullable, SET_NULL | For `horizon_bonus` |
-| `idempotency_key` | string | `habit:<habit>:<period_start>`, `adjust:<habit>:<period_start>:<n>`, `bonus:<horizon>`, `goal:<goal>:<reason>`, `repurchase:<key>` or the client `Idempotency-Key` (older rows keep `earn:...`) |
+| `idempotency_key` | string | `habit:<habit>:<period_start>`, `adjust:<habit>:<period_start>:<n>`, `bonus:<horizon>`, `goal:<goal>:<reason>`, `repurchase:<key>`, `focus_left:<run or session>` or the client `Idempotency-Key` (older rows keep `earn:...`) |
 | `balance_after` | integer | |
 | `created_at` | datetime | |
 

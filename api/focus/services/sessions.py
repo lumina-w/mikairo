@@ -182,8 +182,48 @@ def create_session(
     return session, True, None
 
 
+def _ended() -> ApiError:
+    return field_error("status", "closed", _("The session has ended."))
+
+
+def _check_end(started: datetime, ended: datetime | None) -> datetime:
+    """When a session was left. No 24 hour limit: it keeps no time."""
+    if ended is None:
+        raise field_error("ended_at", "required", _("Send when the session ended."))
+    if ended < started:
+        raise field_error("ended_at", "before_start", _("Must be after the start."))
+    return ended
+
+
+def leave_session(
+    session: FocusSession, ended_at: datetime | None, updated_at: datetime | None = None
+) -> FocusSession:
+    """The user leaves a running session without saving: no time, and coins after
+    the first minute (R16, R18). Its plan stays, so the items it ticked stay done.
+    Nothing was counted while it ran, so nothing is evaluated again."""
+    from gamification.services.coins import charge_left
+
+    if session.status == FocusStatus.ABANDONED:
+        return session
+    if session.status != FocusStatus.IN_PROGRESS or session.is_deleted:
+        raise _ended()
+    ended = _check_end(session.started_at, ended_at)
+    session.status = FocusStatus.ABANDONED
+    session.ended_at = ended
+    session.focused_seconds = 0
+    session.cycles_completed = 0
+    session.updated_at = updated_at or timezone.now()
+    session.save()
+    charge_left(session, ended)
+    return session
+
+
 def update_session(session: FocusSession, data: dict[str, Any]) -> FocusSession:
     habit = habit_of(session.user, session.habit_id)
+    if data.get("status") == FocusStatus.ABANDONED:
+        return leave_session(session, data.get("ended_at"))
+    if session.status == FocusStatus.ABANDONED:
+        raise _ended()
     if "status" in data:
         session.status = data["status"]
         if session.ended_at is None and "ended_at" not in data:
@@ -206,12 +246,17 @@ def update_session(session: FocusSession, data: dict[str, Any]) -> FocusSession:
 
 
 def delete_session(session: FocusSession, updated_at: datetime | None = None) -> None:
+    """Tombstone. Deleting a running session is leaving it (R18); a closed one is free."""
     from focus.services.plans import drop_plan
+    from gamification.services.coins import charge_left
 
+    running = session.status == FocusStatus.IN_PROGRESS and not session.is_deleted
     session.is_deleted = True
     session.updated_at = updated_at or timezone.now()
     session.save(update_fields=["is_deleted", "updated_at"])
     drop_plan(session)
+    if running:
+        charge_left(session, session.updated_at)
     habit = Habit.objects.filter(id=session.habit_id, deleted_at__isnull=True).first()
     if habit is not None:
         evaluate_habit(habit)
@@ -222,10 +267,13 @@ def sync_session(
     user: Any, data: dict[str, Any], existing: FocusSession | None, updated_at: datetime
 ) -> FocusSession:
     """R13: store the full session state pushed by a device (create or replace)."""
+    from gamification.services.coins import charge_left
+
     habit = habit_of(user, data["habit"])
     status = data["status"]
     ended = data.get("ended_at")
-    focused = data.get("focused_seconds") or 0
+    left = status == FocusStatus.ABANDONED
+    focused = 0 if left else data.get("focused_seconds") or 0
     if status == FocusStatus.IN_PROGRESS and ended is not None:
         raise field_error("status", "required", _("Close the session as completed or interrupted."))
     if status != FocusStatus.IN_PROGRESS and ended is None:
@@ -241,7 +289,14 @@ def sync_session(
         instance = _instance_of(user, habit, data["event_instance"])
     else:
         instance = existing.event_instance
-    _check_times(data["started_at"], ended, focused)
+    if existing is not None and (left or existing.status == FocusStatus.ABANDONED):
+        if not left:
+            raise _ended()
+        return leave_session(existing, ended, updated_at)
+    if left:
+        _check_end(data["started_at"], ended)
+    else:
+        _check_times(data["started_at"], ended, focused)
     if ended is not None and instance is not None:
         # The device may not know the block's end (it started offline, or the event moved):
         # the time past it does not count, and the rest is kept instead of refused.
@@ -254,7 +309,7 @@ def sync_session(
     session.started_at = data["started_at"]
     session.ended_at = ended
     session.focused_seconds = focused
-    session.cycles_completed = data.get("cycles_completed") or 0
+    session.cycles_completed = 0 if left else data.get("cycles_completed") or 0
     session.status = status
     if existing is None:
         session.source = FocusSource.TIMER
@@ -268,6 +323,9 @@ def sync_session(
         raise ApiError(
             409, "focus_session_running", _("Finish your running session first.")
         ) from exc
+    if left and ended is not None:  # started and left offline
+        charge_left(session, ended)
+        return session
     evaluate_habit(habit)
     session_changed.send(FocusSession, session=session)
     return session
@@ -313,9 +371,9 @@ def minutes_by_day(
 
 
 def sessions_between(user: Any, habits: list[Habit], start: date, end: date) -> list[FocusSession]:
-    """Ended sessions with some time in the local days `start` to `end`."""
+    """Ended sessions that count, with some time in the local days `start` to `end`."""
     return list(
-        FocusSession.objects.live().filter(
+        FocusSession.objects.counted().filter(
             habit__in=habits,
             ended_at__isnull=False,
             started_at__lt=local_midnight(user, end + timedelta(days=1)),

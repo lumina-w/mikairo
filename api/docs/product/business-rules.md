@@ -451,6 +451,10 @@ Edge cases:
   (`validation_error`).
 - `status = completed` when the planned cycles finished, `interrupted` when
   the user stopped early: both keep their focused seconds.
+- `status = abandoned` when the user leaves an open session without saving: no
+  focused seconds, and out of every total, report, streak and history. Its
+  plan stays, so the backlog items already ticked stay done. It never changes
+  again and costs coins (R18). A closed session cannot become `abandoned`.
 - Sessions are timed only: manual sessions no longer exist (flow 16,
   decision 1). Those recorded before keep `source = manual` and keep
   counting.
@@ -498,6 +502,18 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
   a `bonus` streak freeze while the user holds fewer than
   `STREAK_FREEZE_MAX_AVAILABLE`, else `horizon_bonus` coins equal to
   `STREAK_FREEZE_PRICE`. It is never taken back.
+- Leaving an open stopwatch run or focus session without saving (owner,
+  01-01-2027) keeps no time, creates no log and deducts `FOCUS_LEAVE_COINS`
+  (2), capped at the balance like every deduction. Reason `focus_left`, with
+  the habit, once per run or session (key `focus_left:<run or session id>`),
+  when the server receives it, directly or by sync push.
+  - It is free less than 60 seconds after `started_at`, by wall clock, pauses
+    included, at the device's instant of leaving and not at its arrival.
+  - It is free when the server closes it (habit archived or deleted, account
+    deletion) and when its habit is archived by the time it arrives.
+  - Deleting an open session, or a pushed delete of an open run, is leaving
+    it. Deleting a closed session costs nothing, and neither does saving,
+    early or not.
 - A locked goal horizon (`GoalLock`) is lifted by
   `POST /store/goal-locks/{horizon}/repurchase` (`Idempotency-Key` required),
   which pays the sum of its open locks in one `goal_lock_repurchase`
@@ -674,6 +690,8 @@ import is a Phase 2 item of `ROADMAP.md`.
   stopwatch started. With Time as the extra unit it fills the extra value
   and the user enters the main value on the same screen.
 - The resulting log is a normal `HabitLog`, idempotent under R13.
+- Discarding an open run logs nothing and costs coins after its first minute
+  (R18). Archiving or deleting the habit discards it for free.
 
 ## Groups and offline scope
 

@@ -34,6 +34,7 @@ class WalletSerializer(serializers.Serializer):
     habit_coins = HabitCoinsSerializer()
     goal_coins = GoalCoinsSerializer()
     horizon_bonus_coins = serializers.IntegerField(min_value=0)
+    focus_leave_coins = serializers.IntegerField(min_value=0)
 
 
 class CoinTransactionSerializer(serializers.ModelSerializer):

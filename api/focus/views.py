@@ -140,6 +140,8 @@ class FocusSessionListView(generics.ListAPIView):
             qs = qs.filter(habit__label_id=filters.validated_data["label"])
         if filters.validated_data.get("status"):
             qs = qs.filter(status=filters.validated_data["status"])
+        else:
+            qs = qs.exclude(status=FocusStatus.ABANDONED)
         return qs
 
     @extend_schema(

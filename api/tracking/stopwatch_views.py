@@ -19,7 +19,7 @@ from tracking.serializers import (
 from tracking.services.logs import clamp_updated_at
 from tracking.services.stopwatch import (
     current_run,
-    discard_run,
+    leave_run,
     run_of,
     start_run,
     stop_run,
@@ -105,5 +105,5 @@ class StopwatchDiscardView(APIView):
     def post(self, request: Request, id: str) -> Response:
         with transaction.atomic():
             lock_change_seq()
-            run = discard_run(run_of(request.user, id, lock=True))
+            run = leave_run(run_of(request.user, id, lock=True))
         return Response(StopwatchRunSerializer(run).data)

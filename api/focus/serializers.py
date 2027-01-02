@@ -116,7 +116,11 @@ class FocusSessionCreateSerializer(serializers.Serializer):
 
 class FocusSessionUpdateSerializer(serializers.Serializer):
     status = serializers.ChoiceField(
-        choices=[(FocusStatus.COMPLETED, "completed"), (FocusStatus.INTERRUPTED, "interrupted")],
+        choices=[
+            (FocusStatus.COMPLETED, "completed"),
+            (FocusStatus.INTERRUPTED, "interrupted"),
+            (FocusStatus.ABANDONED, "abandoned"),
+        ],
         required=False,
     )
     ended_at = serializers.DateTimeField(required=False)

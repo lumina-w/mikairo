@@ -34,17 +34,20 @@ reference. Rules: R15, R16, R17, R27 and R30 of
 
 1. **Open.** Sidebar **Sessions** (`/sessions`), or "Start" on a calendar
    block or a calendar habit in Today, which opens the same steps in a dialog
-   over Today (owner, 30-12-2026). The screen has four parts (owner, 30-12-2026 and
-   01-01-2027):
-   **Now**, the calendar habits whose block is in progress or starts within
-   5 minutes (a block that overlaps an earlier one names it and cannot
-   start); **Today**, every block of the day as done, in progress, pending or
-   without a session, with its focused minutes against the planned ones, and
-   the day's closed sessions; **Upcoming**, the next block of the other habits;
-   and **History**, the sessions of the days before, ten a page with a filter by
-   status, from the copy of the device. A running session is only in a notice on top. A
-   habit that fails a precondition of R15 shows the reason and how to fix it.
-2. **Prepare.** Choosing a habit opens the session setup: the timer preset
+   over Today (owner, 30-12-2026). The screen has two tabs, kept in the
+   address (owner, 01-01-2027). **Sessions** shows **This week**, the sessions
+   done of the scheduled ones, the focused time of the planned one and the
+   blocks that ended without a session, with the same time by habit and by day;
+   **Today**, every block of the day, the live one first, as done, in progress,
+   pending or without a session, with its focused minutes against the planned
+   ones; and **Upcoming**, the next block of each habit. Every block always has
+   its "Start session" button: outside its time, or when it overlaps an earlier
+   block, it is disabled and says why. **History** holds the sessions of the
+   days before, ten a page with a filter by status, from the copy of the
+   device. A block, a chart and a session open in a dialog with a link to its
+   page. A running session is in a notice on top. A habit that fails a
+   precondition of R15 shows the reason and how to fix it.
+2. **Prepare.** Starting from a block opens the session setup: the timer preset
    (25/5, 50/10 or the user's own) and the plan. The preset is already the
    user's default one, chosen in Settings › Focus (50/10 until then), and can be
    changed for this session. The plan starts with the
@@ -68,11 +71,14 @@ reference. Rules: R15, R16, R17, R27 and R30 of
    `completed`. With the app hidden, the device shows a notice when the
    session ends, if the account keeps the focus alerts on.
 6. **Close early.** "Finish" closes it as `interrupted` (or `completed` when
-   the cycles ended); both keep their focused time (R16).
+   the cycles ended); both keep their focused time (R16). Leaving without
+   saving closes it as `abandoned`: no time, and 2 coins after the first
+   minute (decision 8).
 7. **Summary.** Focused time, cycles, plan progress (done over planned, or
    "no plan"), the items left pending (they move to the next session) and an
    optional note. The habit's period updates with the new time.
-8. **History.** The sessions of today and of the days before in Sessions; the habit's past session
+8. **History.** The sessions of today in their block and those of the days
+   before in the History tab of Sessions; the habit's past session
    plans in its Plan tab (flow 15); the goal's Plan tab counts done and moved
    items.
 
@@ -100,8 +106,8 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 |---|---|
 | `GET /focus/current-block?habit=` | The startable block of a calendar habit: in progress or starting within 5 minutes, else `null` |
 | `POST /focus/sessions` | Start a session (timer only); the server attaches the startable block |
-| `PATCH /focus/sessions/{id}` | Close (`completed` or `interrupted`, `ended_at`, `focused_seconds`, `cycles_completed`) or edit the note |
-| `DELETE /focus/sessions/{id}` | Tombstone; its plan rows go with it, the backlog keeps its done items |
+| `PATCH /focus/sessions/{id}` | Close (`completed` or `interrupted`, `ended_at`, `focused_seconds`, `cycles_completed`), leave without saving (`abandoned`, `ended_at`) or edit the note |
+| `DELETE /focus/sessions/{id}` | Tombstone; its plan rows go with it, the backlog keeps its done items. Deleting an open session is leaving it (R18); a closed one is free |
 | `GET /focus/sessions/{id}/plan` | The session's plan rows, in order |
 | `POST /sync/push` | Sessions as today, plus `session_plan_item` upserts and deletes (pick, reorder, tick, remove), offline (decision 6) |
 | `GET /sync/pull` | `session_plan_item` rows and their tombstones |
@@ -122,6 +128,7 @@ plan progress metrics.
 | The other preconditions of R15 | `422` `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `habit_archived` (unchanged) |
 | Another running session | `409 focus_session_running` (unchanged) |
 | `focused_seconds` beyond `ended_at - started_at` or beyond the block's end | `422 focus_seconds_exceed_duration`; a pushed session beyond the block's end is kept, with the time until that end |
+| `abandoned` on a closed session, or any change of an abandoned one | `400 validation_error` on `status` (`closed`); `abandoned` again changes and charges nothing |
 | `source` sent | Ignored while web clients update, then removed from the contract (decision 1) |
 | A plan item of another habit, a deleted or done backlog item, or a repeated item in one plan | Push item `rejected` with `validation_error` on `item` |
 | More than 20 items in one plan (decision 5) | Push item `rejected` with `plan_limit_reached` (new) |
@@ -150,6 +157,8 @@ rows. Pulled with the session and read by reports (flow 17).
   (`focus_no_block`), accepted in the window and attached to the block;
   focused time beyond the block's end refused; a manual body is refused; past
   manual sessions still count in the habit's time.
+- Leaving: direct and pushed, one charge on a replay, the cap at zero, the free
+  minute, the archived habit, ticked items kept, no time in any total or list.
 - Plan: pick, reorder, tick and untick through push (backlog `done_at` set
   and cleared only by its own session), duplicates and foreign items
   rejected, limit, caches and their `null`, deleting a session drops its
@@ -163,9 +172,11 @@ rows. Pulled with the session and read by reports (flow 17).
 
 ## Web
 
-- **Sessions** (`/sessions`): Now, Today, Upcoming and History; the blocks from
-  `GET /calendar/events` (today every minute, the next 60 days every 15); the
-  last answer stays on the device, so the blocks show offline.
+- **Sessions** (`/sessions`, History at `?view=past`): the blocks from
+  `GET /calendar/events` (today every minute, the week and the next 60 days
+  every 15); the last answer stays on the device, so the blocks show offline.
+  The week (`session-week.ts`) follows the week start of the account and is
+  left out, with the reason, offline or when the calendar cannot be read.
 - **Block of a running session** (`useFollowBlock`): takes the block's new end
   when the event changes, and the block itself when it started offline without
   one; the calendar is read once more before closing at the end.
@@ -176,10 +187,10 @@ rows. Pulled with the session and read by reports (flow 17).
   the block-end warning, "Finish" and "See full plan", which opens the Plan tab
   of the habit's goal.
 - **Summary:** time, cycles, plan progress, pending items, note.
-- **Dialog over Today** (`SessionDialog`): prepare, focus and summary as steps
+- **Dialog over Today and Sessions** (`SessionDialog`): prepare, focus and summary as steps
   of one StepDialog, with a first step that asks for the habit when a block has
   several. It draws the same parts as the screens above (`useSessionSetup`,
-  `useActiveSession`, `useSessionSummary`). Closing it leaves the session
+  `useActiveSession`, `useSessionSummary`) and links to them. Closing it leaves the session
   running; it opens again on the step the session is at. A session of another
   habit that is already running shows in its place.
 - The time of a session that ends reaches the cached Today at once, also
@@ -244,3 +255,10 @@ rows. Pulled with the session and read by reports (flow 17).
    problems list with its time, so the user can see what was lost.
 7. **Unticking** clears the backlog item's `done_at` only when this session
    set it; an item marked done from the backlog stays done.
+8. **Leaving without saving costs coins** (01-01-2027): the session closes as
+   `abandoned` at the device's `ended_at`, with no focused time, and deducts 2
+   coins (`FOCUS_LEAVE_COINS`), never below zero, once per session. Free in the
+   first 60 seconds by wall clock, pauses included, and when the habit is
+   archived. It counts in no total, report, streak or history; its plan rows
+   stay, so ticked items stay done and pending ones move on as from any other
+   session. Saving, also early, costs nothing.

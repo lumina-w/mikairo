@@ -151,6 +151,7 @@ each of local, `stg` and `prod`):
 | `COINS_MINIMUM` | C | Daily coins for a period that closes at the minimum (R18), 2; scaled by `COIN_FREQUENCY_MULTIPLIER` (1, 3, 6, 12, 36) for the other frequencies; a failure deducts twice it |
 | `COINS_PARTIAL` | C | Daily coins for a partial period (R18), 4 |
 | `COINS_TARGET` | C | Daily coins for a period that closes at the target (R18), 6 |
+| `FOCUS_LEAVE_COINS` | C | Coins deducted when an open stopwatch run or focus session is left without saving (R18), 2 |
 | `STREAK_FREEZE_PRICE` | C | Price of a streak freeze (R19), 100 |
 | `STREAK_FREEZE_MAX_AVAILABLE` | C | Most freezes with status `available` a user can hold (R19), 3; a purchase at the limit answers `422 freeze_limit_reached` |
 | `AT_RISK_ELAPSED_RATIO` | C | Elapsed share of a period after which a habit is at risk, default 0.7 (R10) |

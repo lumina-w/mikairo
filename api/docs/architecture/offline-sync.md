@@ -43,12 +43,12 @@ intermittent connectivity. Implements rule R13 of
 | Entity | Written offline (push) | Pulled | Notes |
 |---|---|---|---|
 | `HabitLog` | yes | yes | Client id, `local_date`, `value`, `extra_value`, `moment`, `source` |
-| `FocusSession` | yes | yes | Client id; full state (start, close, edit, delete) |
+| `FocusSession` | yes | yes | Client id; full state (start, close, leave with `abandoned` and `ended_at`, edit, delete); leaving costs coins by `ended_at` (R18) |
 | `MetricReading` (outcome metrics) | yes | yes | Client id; one per metric and day: a new id for a day that already has a reading replaces its value when newer and answers that row, whose id the device takes; `metric` and `local_date` never change; the starting reading is read-only (`reading_is_start`); a deleted reading stays deleted (flow 20) |
 | `Task`, `RoutineMark` | only the tick | yes | A task or a routine item done or undone; the rest is edited online (flows 22 and 23) |
 | `SavingsMovement` | yes | yes | Client id; a contribution or a withdrawal of a savings plan (flow 24) |
 | `ObjectiveReading` | yes | no | Client id; the value of an objective recorded in Today, one per day. Today and the objective bring the value back (flow 27) |
-| `StopwatchRun` | yes | yes | Client id; full state (start, pause, resume, stop with `confirmed_minutes` and `log_id`, discard); a pushed delete discards; one open run per user (`stopwatch_already_running`) |
+| `StopwatchRun` | yes | yes | Client id; full state (start, pause, resume, stop with `confirmed_minutes` and `log_id`, discard); a pushed delete discards; a discard costs coins by its `updated_at` (R18); one open run per user (`stopwatch_already_running`) |
 | Own `Subcategory`, `Label`, `Habit`, `HabitHorizon`, `Reminder`, `FocusPreset` | no, edited online through REST | yes | The UI says when an edit needs the connection; the factory tree is read through `GET /life-areas/tree` |
 | `Goal`, `GoalMetric`, `BacklogStage`, `BacklogItem` | no, edited online through REST | yes | Flows 13 to 15 |
 | `SessionPlanItem` | yes | yes | Client id; the plan of a session (flow 16) |
