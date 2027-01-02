@@ -91,11 +91,10 @@ test.describe('plan the year (flow 21)', () => {
     await card.dragTo(column('En curso'));
     await expect(column('En curso').getByRole('link')).toBeVisible();
     await card.dragTo(column('Logrado'));
-    await page
-      .getByRole('alertdialog', { name: '¿Lo lograste?' })
-      .getByRole('button', { name: 'Marcar como logrado' })
-      .click();
-    await expect(column('Logrado').getByRole('link')).toBeVisible();
+    // It is not met: it goes back to its column and a notice says how far it is.
+    await expect(page.getByText(/^Todavía no se cumple: llevas/)).toBeVisible();
+    await expect(column('En curso').getByRole('link')).toBeVisible();
+    await expect(column('Logrado').getByRole('link')).toBeHidden();
   });
 
   test('plans an open quarter with its goal', async ({ page }) => {

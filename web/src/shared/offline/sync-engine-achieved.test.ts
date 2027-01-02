@@ -14,7 +14,9 @@ const objective = {
   status: 'active' as const,
 };
 const said = vi.fn();
-const onAchieved = (event: Event) => said((event as CustomEvent).detail);
+const onAchieved = (event: Event) => {
+  said((event as CustomEvent<unknown>).detail);
+};
 
 /** The pull brings the objective with `patch`. */
 function pulls(patch: Record<string, unknown>) {
@@ -66,7 +68,7 @@ const record = () =>
 
 beforeEach(async () => {
   await wipeLocalData();
-  await db.objectives.put({ ...objective, change_seq: 1 } as never);
+  await db.objectives.put({ ...objective, change_seq: 1 });
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
   said.mockClear();
   window.addEventListener(OBJECTIVE_ACHIEVED, onAchieved);

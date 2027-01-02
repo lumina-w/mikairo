@@ -269,7 +269,7 @@ describe('the quarterly review (flow 25)', { timeout: 20000 }, () => {
     expect(await screen.findByRole('radio', { name: 'Dejarlo como está' })).toBeInTheDocument();
     // It is not met, so achieving it says why it cannot be chosen.
     expect(screen.getByRole('radio', { name: 'Marcar como logrado' })).toHaveAccessibleDescription(
-      /Todavía no se cumple: va en 25/,
+      /Todavía no se cumple: va en 17/,
     );
     expect(screen.queryByRole('radio', { name: 'Ajustarlo' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Ver resumen' }));
