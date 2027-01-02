@@ -23,7 +23,7 @@ export function SessionSetupPage() {
   const active = useSessionStore((store) => store.active);
 
   if (!habitId || habit === null) return <Navigate to="/sessions" replace />;
-  if (active) return <Navigate to="/sessions/active" replace />;
+  if (active) return <Navigate to="/sessions" replace />;
   if (habit === undefined || !setup.ready) return <PageLoader />;
 
   return (
@@ -54,9 +54,7 @@ export function SessionSetupPage() {
             type="button"
             icon={Play}
             {...setup.blocked}
-            onClick={() =>
-              void setup.start().then(() => navigate('/sessions/active', { replace: true }))
-            }
+            onClick={() => void setup.start().then(() => navigate('/sessions', { replace: true }))}
           >
             {t('setup.start')}
           </Button>

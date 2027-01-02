@@ -45,7 +45,7 @@ reference. Rules: R15, R16, R17, R27 and R30 of
    block, it is disabled and says why. **History** holds the sessions of the
    days before, ten a page with a filter by status, from the copy of the
    device. A block, a chart and a session open in a dialog with a link to its
-   page. A running session is in a notice on top. A habit that fails a
+   page. A habit that fails a
    precondition of R15 shows the reason and how to fix it.
 2. **Prepare.** Starting from a block opens the session setup: the timer preset
    (25/5, 50/10 or the user's own) and the plan. The preset is already the
@@ -70,7 +70,9 @@ reference. Rules: R15, R16, R17, R27 and R30 of
    follows the new end of its block. At the end the session closes as
    `completed`. With the app hidden, the device shows a notice when the
    session ends, if the account keeps the focus alerts on.
-6. **Close early.** "Finish" closes it as `interrupted` (or `completed` when
+6. **Close early.** While it runs, the session takes the whole app, on any
+   screen and after a reload (owner, 01-01-2027); X, Escape, back and log out ask
+   first. "Finish and save" closes it as `interrupted` (or `completed` when
    the cycles ended); both keep their focused time (R16). Leaving without
    saving closes it as `abandoned`: no time, and 2 coins after the first
    minute (decision 8).
@@ -184,15 +186,16 @@ rows. Pulled with the session and read by reports (flow 17).
   backlog picker, reorder, remove).
 - **Running session:** the timer with cycles and pause, the plan with
   checkboxes, add from the backlog, "new item" (online only), plan progress,
-  the block-end warning, "Finish" and "See full plan", which opens the Plan tab
-  of the habit's goal.
+  the block-end warning, "Finish and save" and "Leave without saving".
 - **Summary:** time, cycles, plan progress, pending items, note.
-- **Dialog over Today and Sessions** (`SessionDialog`): prepare, focus and summary as steps
+- **Dialog of the shell** (`app/layout/shell-session.tsx`, `SessionDialog`): prepare, focus and summary as steps
   of one StepDialog, with a first step that asks for the habit when a block has
-  several. It draws the same parts as the screens above (`useSessionSetup`,
-  `useActiveSession`, `useSessionSummary`) and links to them. Closing it leaves the session
-  running; it opens again on the step the session is at. A session of another
-  habit that is already running shows in its place.
+  several. It draws the same parts as the setup and summary screens
+  (`useSessionSetup`, `useSessionSummary`) and links to them. While the session
+  runs it locks the app (`web/docs/frontend-architecture.md`, "Focus lock"):
+  there is no mini timer, and `/sessions/active` leads to `/sessions`. The
+  summary stays, unlocked, until the person closes it; a session left without
+  saving has none.
 - The time of a session that ends reaches the cached Today at once, also
   offline (`session-in-today.ts`); the server's answer replaces it.
 - **Habit Plan tab** (flow 15): past session plans; **goal Plan tab**: done

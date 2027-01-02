@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ShellSession } from '@/app/layout/shell-session';
 import type { Habit } from '@/features/habits/use-habits';
 import {
   blockProgress,
@@ -14,6 +15,7 @@ import { useSessionStore } from '@/features/sessions/session-store';
 import { sessionWeek } from '@/features/sessions/session-week';
 import { SessionsPage } from '@/features/sessions/sessions-page';
 import { useFollowBlock } from '@/features/sessions/use-follow-block';
+import { useTimerDialog } from '@/features/today/timer-dialog';
 import { example } from '@/mocks/examples';
 import { http } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
@@ -279,8 +281,15 @@ describe('the Sessions page (flow 16)', { timeout: 20000 }, () => {
 
   it('starts a session in its dialog, without leaving the page', async () => {
     await addHabit(WRITE, 'Escribir');
+    useTimerDialog.setState({ target: null, opener: null });
     calendar([event('live', WRITE, Date.now() - 10 * MINUTE, 60)]);
-    const { user } = renderUi(<SessionsPage />, { route: '/sessions' });
+    const { user } = renderUi(
+      <>
+        <SessionsPage />
+        <ShellSession />
+      </>,
+      { route: '/sessions' },
+    );
     const today = await section('Hoy');
     await user.click(today.getByRole('button', { name: startOf('live') }));
     expect(await screen.findByText('Paso 1 de 3: Preparar')).toBeInTheDocument();
@@ -443,7 +452,7 @@ describe('the history of sessions (flow 16)', { timeout: 20000 }, () => {
     expect((await section('Historial')).getByRole('button', { name: /Escribir/ })).toBeVisible();
   });
 
-  it('opens the running session in its dialog and leaves it out of the ones done', async () => {
+  it('leaves the running session out of the ones done', async () => {
     await addHabit(WRITE, 'Escribir');
     await useSessionStore.getState().start({
       habitId: WRITE,
@@ -453,12 +462,9 @@ describe('the history of sessions (flow 16)', { timeout: 20000 }, () => {
       eventInstance: null,
     });
     calendar([]);
-    const { user } = renderUi(<SessionsPage />, { route: '/sessions' });
-    const open = await screen.findByRole('button', { name: 'Ir a la sesión' });
+    renderUi(<SessionsPage />, { route: '/sessions' });
     await section('Hoy');
     expect(screen.queryByText('Otras sesiones de hoy')).not.toBeInTheDocument();
-    await user.click(open);
-    expect(await screen.findByText('Paso 2 de 3: Enfoque')).toBeInTheDocument();
   });
 });
 

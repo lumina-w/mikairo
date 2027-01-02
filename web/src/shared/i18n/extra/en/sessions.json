@@ -19,8 +19,6 @@
     "offlineStart": "Offline: the session joins its block when it syncs.",
     "noBlock": "No block is in progress or starts in the next 5 minutes.",
     "dismiss": "Dismiss",
-    "openRunning": "Go to the session",
-    "runningBody": "A {{habit}} session is running. Finish it before starting another.",
     "others": "Upcoming",
     "status": {
       "completed": "Completed",
@@ -94,13 +92,11 @@
     "newItemOffline": "Creating items needs a connection."
   },
   "run": {
-    "documentTitle": "Session in progress",
-    "fullPlan": "See full plan",
     "blockEndingTitle": "The block is about to end",
     "blockEnding_one": "{{minutes}} minute left. If you need more, extend the block in your calendar and sync.",
     "blockEnding_other": "{{minutes}} minutes left. If you need more, extend the block in your calendar and sync.",
     "remaining": "{{time}} left",
-    "finish": "Finish session",
+    "finish": "Finish and save",
     "planProgress": "Plan progress",
     "planDone": "{{done}} of {{planned}} done",
     "planDoneText": "{{done}} of {{planned}} done",
@@ -144,10 +140,9 @@
     "pickHabit": "Pick a habit to continue.",
     "next": "Next",
     "back": "Back",
-    "keepsRunning": "You can close this window: the session keeps running.",
-    "stay": "Keep it running",
     "done": "Done",
-    "openPage": "Open in its page"
+    "openPage": "Open in its page",
+    "leave": "Leave without saving"
   },
   "blocks": {
     "sessions": "Sessions done",

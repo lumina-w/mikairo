@@ -6,7 +6,6 @@ import {
   SyncIndicator,
   Tooltip,
 } from '@mikairo/ui';
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { env } from '@/app/env/env';
@@ -26,13 +25,7 @@ import { useWeekLabel } from '@/app/layout/use-week-label';
  * indicator shows only when there is something to say: offline with the pending count, a run in
  * progress, pending or failed changes, or a sync report to review.
  */
-export function Header({
-  miniTimer,
-  onSyncClick,
-}: {
-  miniTimer?: ReactNode;
-  onSyncClick: () => void;
-}) {
+export function Header({ onSyncClick }: { onSyncClick: () => void }) {
   const week = useWeekLabel();
   const wallet = useWallet();
   const online = useOnline();
@@ -87,12 +80,7 @@ export function Header({
   }));
 
   return (
-    <AppHeader
-      heading={week?.title ?? ''}
-      subheading={week?.range}
-      productName={env.appName}
-      timer={miniTimer}
-    >
+    <AppHeader heading={week?.title ?? ''} subheading={week?.range} productName={env.appName}>
       {/* Nothing shows while everything is synced (flow 20, decision 6). */}
       {online && sync.state === 'synced' && !review ? null : (
         <SyncIndicator

@@ -1,7 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import {
   alertEnabled,
@@ -11,8 +10,7 @@ import {
 import { useSessionStore } from '@/features/sessions/session-store';
 import { useFollowBlock } from '@/features/sessions/use-follow-block';
 import { BLOCK_WARNING_MS, useRunningSession } from '@/features/sessions/use-running-session';
-import { useMiniTimerShown } from '@/app/layout/use-mini-timer-shown';
-import { MiniTimer, toast } from '@mikairo/ui';
+import { toast } from '@mikairo/ui';
 
 /** Apart from the alerts of the phases, so a break does not replace the warning. */
 const BLOCK_NOTIFICATION = 'kairo-session-block';
@@ -33,8 +31,6 @@ function notifyIfHidden(habitTitle: string, message: string): void {
 export function SessionRunner() {
   const { t } = useTranslation('sessions');
   const client = useQueryClient();
-  const navigate = useNavigate();
-  const location = useLocation();
   const restore = useSessionStore((store) => store.restore);
   const restored = useSessionStore((store) => store.restored);
   const end = useSessionStore((store) => store.end);
@@ -57,6 +53,8 @@ export function SessionRunner() {
         const ended = store.active ? undefined : before.active?.id;
         if (!ended) return;
         void closeLocalNotification(BLOCK_NOTIFICATION);
+        // Left without saving, it has no time to add.
+        if (store.left === ended) return;
         void import('@/features/today/session-in-today').then((today) =>
           today.addSessionToToday(client, ended),
         );
@@ -88,10 +86,8 @@ export function SessionRunner() {
       const message = t('blockClosed', { habit: habitTitle });
       toast(message, { tone: 'info' });
       if (phaseAlerts) notifyIfHidden(habitTitle, message);
-      if (location.pathname === '/sessions/active')
-        void navigate(`/sessions/${result.id}/summary`, { replace: true });
     });
-  }, [blockEnded, endChecked, end, habitTitle, location.pathname, navigate, t, phaseAlerts]);
+  }, [blockEnded, endChecked, end, habitTitle, t, phaseAlerts]);
 
   useEffect(() => {
     if (!state) {
@@ -103,15 +99,13 @@ export function SessionRunner() {
     lastPhase.current = key;
     if (previous === null || previous === key) return;
     if (state.phase === 'done') {
-      void end().then((result) => {
+      void end().then(() => {
         const message = t('done', {
           minutes: Math.round(state.focusedSec / 60),
           habit: habitTitle,
         });
         toast(message);
         if (phaseAlerts) notifyIfHidden(habitTitle, message);
-        if (result && location.pathname === '/sessions/active')
-          void navigate(`/sessions/${result.id}/summary`, { replace: true });
       });
       return;
     }
@@ -119,50 +113,7 @@ export function SessionRunner() {
       state.phase === 'break' ? t('phaseBreak') : t('phaseFocus', { cycle: state.cycle });
     toast(message, { tone: 'info' });
     if (phaseAlerts) notifyIfHidden(habitTitle, message);
-  }, [state, end, habitTitle, location.pathname, navigate, t, phaseAlerts]);
+  }, [state, end, habitTitle, t, phaseAlerts]);
 
   return null;
-}
-
-/** Mini timer for the shell: floating above the bottom nav on mobile, inside the header on desktop. */
-/** The running focus session on every screen but its own (Focus timer: MiniTimer). */
-export function ShellMiniTimer({ placement }: { placement: 'floating' | 'header' }) {
-  const { t, i18n } = useTranslation('sessions');
-  const { state, habitTitle } = useRunningSession();
-  const pause = useSessionStore((store) => store.pause);
-  const resume = useSessionStore((store) => store.resume);
-  const shown = useMiniTimerShown();
-  if (!shown || !state || state.phase === 'done') return null;
-  const phase = state.paused
-    ? t('run.paused')
-    : state.phase === 'focus'
-      ? t('run.focus')
-      : t('run.break');
-  const cycle = t('run.cycle', { cycle: state.cycle, total: state.cycles });
-  return (
-    <MiniTimer
-      asChild
-      layout={placement}
-      habit={habitTitle}
-      phase={state.phase === 'break' ? 'break' : 'focus'}
-      phaseLabel={`${phase} · ${cycle}`}
-      paused={state.paused}
-      time={state.remainingSec}
-      rounding="ceil"
-      timeLabel={t('run.timerAria', {
-        phase,
-        minutes: Math.floor(state.remainingSec / 60),
-        seconds: state.remainingSec % 60,
-        cycle: state.cycle,
-        total: state.cycles,
-      })}
-      locale={i18n.language}
-      pauseLabel={t('run.pause')}
-      resumeLabel={t('run.resume')}
-      onPause={() => void pause()}
-      onResume={() => void resume()}
-    >
-      <Link to="/sessions/active" />
-    </MiniTimer>
-  );
 }

@@ -49,16 +49,9 @@ export interface ActiveSessionView {
 /**
  * The running session (flow 16): the timer from timestamps (R16) and its plan, ticked as the work
  * gets done, with items added from the backlog or, online, written new (R27, R30). Null while none
- * runs. Its own page and the dialog draw the same parts.
+ * runs.
  */
-export function useActiveSession({
-  size,
-  onFinished,
-}: {
-  size: FocusTimerSize;
-  /** Runs once the person ends the session. */
-  onFinished?: ((sessionId: string) => void) | undefined;
-}): ActiveSessionView | null {
+export function useActiveSession({ size }: { size: FocusTimerSize }): ActiveSessionView | null {
   const { t, i18n } = useTranslation(['sessions', 'common', 'habitDetail']);
   const { t: words } = useTranslation('stopwatch');
   const online = useOnline();
@@ -86,11 +79,6 @@ export function useActiveSession({
   const planned = rows.map((row) => row.item);
   const remaining = Math.ceil(state.remainingSec);
   const phase = state.phase === 'break' ? 'break' : 'focus';
-
-  const onFinish = async () => {
-    const result = await end();
-    if (result) onFinished?.(result.id);
-  };
 
   // A new item needs the network (R30): it is written into the backlog, then joins this plan.
   const createItem = (title: string) =>
@@ -199,7 +187,7 @@ export function useActiveSession({
         onPause={() => void pause()}
         onResume={() => void resume()}
         onSkipBreak={() => void skipBreak()}
-        onFinish={() => void onFinish()}
+        onFinish={() => void end()}
       />
     ),
     plan: (

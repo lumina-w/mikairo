@@ -193,12 +193,9 @@ export const routes: RouteObject[] = [
                         ),
                       },
                       {
+                        // The running session is a dialog of the shell, over any screen.
                         path: '/sessions/active',
-                        ...page(
-                          () => import('@/features/sessions/active-session-page'),
-                          'ActiveSessionPage',
-                          ['sessions', 'habitDetail', 'stopwatch'],
-                        ),
+                        element: <Navigate to="/sessions" replace />,
                       },
                       {
                         path: '/goals',

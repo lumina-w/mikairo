@@ -19,8 +19,6 @@
     "offlineStart": "Sin conexión: la sesión se asociará a su bloque al sincronizar.",
     "noBlock": "No hay un bloque en curso ni que empiece en los próximos 5 minutos.",
     "dismiss": "Cerrar aviso",
-    "openRunning": "Ir a la sesión",
-    "runningBody": "Tienes una sesión de {{habit}} en curso. Termínala antes de empezar otra.",
     "others": "Próximos",
     "status": {
       "completed": "Completada",
@@ -94,13 +92,11 @@
     "newItemOffline": "Crear elementos necesita conexión."
   },
   "run": {
-    "documentTitle": "Sesión en curso",
-    "fullPlan": "Ver plan completo",
     "blockEndingTitle": "El bloque está por terminar",
     "blockEnding_one": "Queda {{minutes}} minuto. Si necesitas más, alarga el bloque en tu calendario y sincroniza.",
     "blockEnding_other": "Quedan {{minutes}} minutos. Si necesitas más, alarga el bloque en tu calendario y sincroniza.",
     "remaining": "Quedan {{time}}",
-    "finish": "Terminar sesión",
+    "finish": "Terminar y guardar",
     "planProgress": "Avance del plan",
     "planDone": "{{done}} de {{planned}} hechos",
     "planDoneText": "{{done}} de {{planned}} hechos",
@@ -144,10 +140,9 @@
     "pickHabit": "Elige un hábito para seguir.",
     "next": "Siguiente",
     "back": "Atrás",
-    "keepsRunning": "Puedes cerrar esta ventana: la sesión sigue en marcha.",
-    "stay": "Dejarla en marcha",
     "done": "Listo",
-    "openPage": "Abrir en su página"
+    "openPage": "Abrir en su página",
+    "leave": "Salir sin guardar"
   },
   "blocks": {
     "sessions": "Sesiones hechas",

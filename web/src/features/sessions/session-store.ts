@@ -32,6 +32,7 @@ async function persist(session: ActiveSession | null): Promise<void> {
 
 function toRow(session: ActiveSession, status: FocusSession['status'], now: number): FocusSession {
   const state = computeTimer(session, now);
+  const kept = status !== 'abandoned';
   const iso = new Date(now).toISOString();
   return {
     id: session.id,
@@ -41,8 +42,8 @@ function toRow(session: ActiveSession, status: FocusSession['status'], now: numb
     config: session.config,
     started_at: new Date(session.startedAt).toISOString(),
     ended_at: status === 'in_progress' ? null : iso,
-    focused_seconds: state.focusedSec,
-    cycles_completed: state.cyclesCompleted,
+    focused_seconds: kept ? state.focusedSec : 0,
+    cycles_completed: kept ? state.cyclesCompleted : 0,
     status,
     source: 'timer',
     note: null,
@@ -57,6 +58,8 @@ function toRow(session: ActiveSession, status: FocusSession['status'], now: numb
 
 interface SessionStore {
   active: ActiveSession | null;
+  /** The last session left without saving, which has no summary. */
+  left: string | null;
   restored: boolean;
   restore: () => Promise<void>;
   start: (input: {
@@ -78,6 +81,11 @@ interface SessionStore {
    * `interrupted` otherwise (R16), with the time counted until the block's end at most.
    */
   end: () => Promise<{ id: string; status: FocusSession['status'] } | null>;
+  /**
+   * Closes the session as `abandoned`, without its time (decision 8); what was ticked in its plan
+   * stays done. The server settles the coins.
+   */
+  leave: () => Promise<void>;
 }
 
 /**
@@ -87,6 +95,7 @@ interface SessionStore {
  */
 export const useSessionStore = create<SessionStore>((set, get) => ({
   active: null,
+  left: null,
   restored: false,
   restore: async () => {
     const stored = (await db.ui_state.get(STORAGE_KEY))?.value as ActiveSession | undefined;
@@ -164,5 +173,12 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
     await persist(null);
     set({ active: null });
     return { id: closed.id, status };
+  },
+  leave: async () => {
+    const active = get().active;
+    if (!active) return;
+    await writeLocal('focus_session', 'upsert', toRow(active, 'abandoned', Date.now()));
+    await persist(null);
+    set({ active: null, left: active.id });
   },
 }));

@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { CircleCheck, CircleDot, CircleMinus, Clock, Play, Timer } from 'lucide-react';
+import { CircleCheck, CircleDot, CircleMinus, Clock, Play } from 'lucide-react';
 import type { StatusPillTone } from '@mikairo/ui';
 import { useTranslation } from 'react-i18next';
 import {
@@ -31,7 +31,7 @@ export interface BlockView {
   notice: string | undefined;
   /** Why it cannot start, short enough for a pill; left out when the notice says it. */
   chip: string | undefined;
-  /** The button of the block: start its session, or go to the one it has running. */
+  /** The button of the block: start its session. */
   action: {
     label: string;
     icon: LucideIcon;
@@ -89,15 +89,7 @@ export function useBlockView({
 
   return (block) => {
     const { state, focused, planned } = blockProgress(block, sessions, now);
-    // One started offline has no block yet: it is the live one of its habit.
-    const running =
-      active &&
-      (active.eventInstance === null
-        ? block.in_progress && block.habits.includes(active.habitId)
-        : active.eventInstance === block.instance)
-        ? active
-        : undefined;
-    const closed = running ? undefined : closedBy(block);
+    const closed = closedBy(block);
     const overlaps = overlappingTitles(block, blocks);
     return {
       state,
@@ -111,27 +103,16 @@ export function useBlockView({
           ? t('common:blockOverlap', { titles: titles.format(overlaps) })
           : undefined),
       chip: closed?.chip,
-      action: running
-        ? {
-            label: t('list.openRunning'),
-            icon: Timer,
-            onSelect: () =>
-              show({
-                kind: 'session',
-                habits: [{ id: running.habitId, title: running.habitTitle }],
-              }),
-            disabledReason: undefined,
-          }
-        : {
-            label: t('blocks.start'),
-            icon: Play,
-            onSelect: () =>
-              show({
-                kind: 'session',
-                habits: block.habits.map((id) => ({ id, title: titleOf(id) })),
-              }),
-            disabledReason: closed?.reason,
-          },
+      action: {
+        label: t('blocks.start'),
+        icon: Play,
+        onSelect: () =>
+          show({
+            kind: 'session',
+            habits: block.habits.map((id) => ({ id, title: titleOf(id) })),
+          }),
+        disabledReason: closed?.reason,
+      },
     };
   };
 }

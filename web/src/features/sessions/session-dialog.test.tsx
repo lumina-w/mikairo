@@ -32,13 +32,14 @@ const study = { id: '6b4c3d2e-1f0a-4987-a654-32fedcba9877', title: 'Estudiar' };
 
 function open(habits = [write]) {
   const onClose = vi.fn();
+  const onLeave = vi.fn();
   const view = renderUi(
     <>
-      <SessionDialog habits={habits} onClose={onClose} />
+      <SessionDialog habits={habits} onClose={onClose} onLeave={onLeave} />
       <Toaster label="Notificaciones" />
     </>,
   );
-  return { ...view, onClose };
+  return { ...view, onClose, onLeave };
 }
 
 /** The button once it can start: it is another element than the disabled one. */
@@ -87,18 +88,15 @@ describe('a focus session over the page (flow 16)', { timeout: 20000 }, () => {
     expect(await screen.findByText('Temporizador: 50/10')).toBeInTheDocument();
     await user.click(await startButton());
     expect(await screen.findByText('Paso 2 de 3: Enfoque')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Abrir en su página' })).toHaveAttribute(
-      'href',
-      '/sessions/active',
-    );
-    expect(screen.queryByRole('link', { name: 'Ver plan completo' })).not.toBeInTheDocument();
+    // Nothing in a running session leads out of it.
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(useSessionStore.getState().active).toMatchObject({
       habitId: write.id,
       presetId: long.id,
       config: { work_minutes: 50, break_minutes: 10, cycles: 2 },
     });
     await expectNoAxeViolations(document.body);
-    await user.click(screen.getByRole('button', { name: 'Terminar sesión' }));
+    await user.click(screen.getByRole('button', { name: 'Terminar y guardar' }));
     expect(await screen.findByText('Paso 3 de 3: Resumen')).toBeInTheDocument();
     await user.type(await screen.findByRole('textbox', { name: /Nota/ }), 'Buen avance');
     await user.click(screen.getByRole('button', { name: 'Listo' }));
@@ -136,19 +134,23 @@ describe('a focus session over the page (flow 16)', { timeout: 20000 }, () => {
     );
   });
 
-  it('keeps the session running when closed and shows it when it opens again', async () => {
-    const first = open();
-    await first.user.click(await startButton());
-    await first.user.click(await screen.findByRole('button', { name: 'Dejarla en marcha' }));
-    expect(first.onClose).toHaveBeenCalled();
-    first.unmount();
-    const running = useSessionStore.getState().active;
-    expect(running).not.toBeNull();
-    // A reload keeps it too: the dialog restores it from the device.
-    act(() => useSessionStore.setState({ active: null, restored: false }));
-    open();
-    expect(await screen.findByText('Paso 2 de 3: Enfoque')).toBeInTheDocument();
-    expect(useSessionStore.getState().active?.id).toBe(running?.id);
+  it('asks before it leaves a running session, and closes freely before and after', async () => {
+    const { user, onClose, onLeave } = open();
+    await startButton();
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await user.click(await startButton());
+    await screen.findByText('Paso 2 de 3: Enfoque');
+    await user.click(screen.getByRole('button', { name: 'Cerrar' }));
+    await user.click(screen.getByRole('button', { name: 'Salir sin guardar' }));
+    expect(onLeave).toHaveBeenCalledTimes(2);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(useSessionStore.getState().active).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Terminar y guardar' }));
+    await screen.findByText('Paso 3 de 3: Resumen');
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(2);
+    expect(onLeave).toHaveBeenCalledTimes(2);
   });
 
   it('shows the summary of a session that ends on its own', async () => {

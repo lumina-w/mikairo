@@ -8,9 +8,9 @@ import { AppSideNav } from '@/app/layout/app-side-nav';
 import { FormDialogHost } from '@/app/layout/form-dialog-host';
 import { Header } from '@/app/layout/header';
 import { MilestoneQueue } from '@/app/layout/milestone-queue';
-import { SessionRunner, ShellMiniTimer } from '@/app/layout/session-runner';
+import { SessionRunner } from '@/app/layout/session-runner';
+import { ShellSession } from '@/app/layout/shell-session';
 import { ShellStopwatch } from '@/app/layout/shell-stopwatch';
-import { useMiniTimerShown } from '@/app/layout/use-mini-timer-shown';
 import { TimerLock } from '@/app/layout/timer-lock';
 import { useTimerLocked } from '@/app/layout/timer-lock-store';
 import { ShellAlertBanner } from '@/app/layout/shell-alert-banner';
@@ -35,16 +35,15 @@ export function AppShell() {
   useReportAlert();
   useHabitReminders();
   const navigate = useNavigate();
-  const miniTimer = useMiniTimerShown();
   const locked = useTimerLocked();
   const setToasterPlacement = useToasterPlacement((state) => state.setPlacement);
   const session = useSessionExpired();
 
-  // The one Toaster (app root) sits above the bottom nav here, and above the mini timer too.
+  // The one Toaster (app root) sits above the bottom nav here.
   useEffect(() => {
-    setToasterPlacement(miniTimer ? 'miniTimer' : 'bottomNav');
+    setToasterPlacement('bottomNav');
     return () => setToasterPlacement('edge');
-  }, [miniTimer, setToasterPlacement]);
+  }, [setToasterPlacement]);
 
   // Only a real route change moves focus to the new page heading (safe under StrictMode re-runs).
   useEffect(() => {
@@ -58,14 +57,8 @@ export function AppShell() {
   return (
     <AppShellLayout
       sideNav={<AppSideNav />}
-      header={
-        <Header
-          onSyncClick={() => void navigate('/settings/sync')}
-          miniTimer={<ShellMiniTimer placement="header" />}
-        />
-      }
+      header={<Header onSyncClick={() => void navigate('/settings/sync')} />}
       bottomNav={<AppBottomNav />}
-      miniTimer={miniTimer ? <ShellMiniTimer placement="floating" /> : undefined}
       overlays={
         <>
           {/* It blocks the navigation too, and the router takes one blocker at a time. */}
@@ -74,6 +67,7 @@ export function AppShell() {
           <UpdatePrompt />
           <MilestoneQueue />
           <ShellStopwatch />
+          <ShellSession />
           <TimerLock />
         </>
       }

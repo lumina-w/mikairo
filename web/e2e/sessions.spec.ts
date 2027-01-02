@@ -31,29 +31,34 @@ test.describe('focus sessions (flow 16)', () => {
     await expectAccessible(page);
 
     await page.getByRole('button', { name: 'Empezar enfoque' }).click();
-    await expect(page).toHaveURL(/\/sessions\/active$/);
-    await expect(page.getByRole('timer')).toBeVisible();
+    // The running session takes the app, over any screen and after a reload.
+    const running = page.getByRole('dialog').filter({ hasText: 'Paso 2 de 3: Enfoque' });
+    await expect(running.getByRole('timer')).toBeVisible({ timeout: 30_000 });
     // The row is controlled by the local database, so its state follows the write a moment later.
-    const item = page.getByRole('checkbox', { name: 'Definir el alcance' });
+    const item = running.getByRole('checkbox', { name: 'Definir el alcance' });
     await item.click();
     await expect(item).toBeChecked();
-    await expect(page.getByRole('progressbar', { name: 'Avance del plan' })).toHaveAttribute(
+    await expect(running.getByRole('progressbar', { name: 'Avance del plan' })).toHaveAttribute(
       'aria-valuetext',
       '1 de 1 hechos',
     );
-    await page.getByRole('button', { name: 'Pausar' }).click();
-    await expect(page.getByRole('button', { name: 'Reanudar' })).toBeVisible();
+    await running.getByRole('button', { name: 'Pausar' }).click();
+    await expect(running.getByRole('button', { name: 'Reanudar' })).toBeVisible();
     await expectAccessible(page);
 
-    // In-app navigation: the mini timer keeps the paused session on another screen.
-    await page.getByRole('link', { name: 'Hoy', exact: true }).first().click();
-    await expect(page).toHaveURL(/\/today$/);
-    await expect(page.getByRole('button', { name: 'Reanudar' }).first()).toBeVisible({
+    await page.goto('/today');
+    await expect(running.getByRole('button', { name: 'Reanudar' })).toBeVisible({
       timeout: 30_000,
     });
+    await page.keyboard.press('Escape');
+    const question = page.getByRole('dialog', { name: '¿Salir sin guardar?' });
+    await expect(question).toBeVisible();
+    await expectAccessible(page);
+    await question.getByRole('button', { name: 'Seguir' }).click();
 
-    await page.goto('/sessions/active');
-    await page.getByRole('button', { name: 'Terminar sesión' }).click({ timeout: 30_000 });
+    await running.getByRole('button', { name: 'Terminar y guardar' }).click();
+    const summary = page.getByRole('dialog').filter({ hasText: 'Paso 3 de 3: Resumen' });
+    await summary.getByRole('link', { name: 'Abrir en su página' }).click();
     await expect(page).toHaveURL(/\/sessions\/[0-9a-f-]+\/summary$/);
     await expect(
       page.getByRole('heading', { level: 1, name: /Sesión (completada|interrumpida)/ }),

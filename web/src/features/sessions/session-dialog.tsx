@@ -1,5 +1,4 @@
 import {
-  Banner,
   Button,
   Link,
   RadioCardGroup,
@@ -7,9 +6,8 @@ import {
   SkeletonRegion,
   Stack,
   StepDialog,
-  Text,
 } from '@mikairo/ui';
-import { Check, ChevronRight, Play, Timer } from 'lucide-react';
+import { Check, ChevronRight, LogOut, Play } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -24,17 +22,20 @@ type Step = 'focus' | 'habit' | 'prepare' | 'summary';
 
 /**
  * A focus session over the current screen, from its preparation to its summary (flow 16). The
- * session store says which step it is on: closing the dialog leaves the session going, opening it
- * again shows it as it is, and one that ends on its own (its cycles or its block are over) shows
- * its summary. Every step but the first leads to its page.
+ * session store says which step it is on: while the session runs, the X and Escape ask before they lose
+ * its time, and one that ends on its own (its cycles or its block are over) shows its summary. The
+ * preparation and the summary lead to their page.
  */
 export function SessionDialog({
   habits,
   onClose,
+  onLeave,
 }: {
   /** The habits the session can count for; with more than one, it asks which. */
   habits: readonly { id: string; title: string }[];
   onClose: () => void;
+  /** Asks before it leaves the running session without saving it. */
+  onLeave: () => void;
 }) {
   const { t } = useTranslation('sessions');
   const restored = useSessionStore((store) => store.restored);
@@ -64,7 +65,6 @@ export function SessionDialog({
     'focus',
     'summary',
   ];
-  const other = running && !habits.some((habit) => habit.id === running.habitId);
   const loading = (
     <SkeletonRegion label={t('dialog.loading')}>
       <Skeleton />
@@ -129,34 +129,20 @@ export function SessionDialog({
       },
     },
     focus: {
-      banner: (
-        <>
-          {other ? (
-            <Banner tone="info" title={t('reasons.running')} action={null}>
-              {t('list.runningBody', { habit: running.habitTitle })}
-            </Banner>
-          ) : null}
-          {active?.notices}
-        </>
-      ),
+      banner: active?.notices,
       content: (
         <>
-          <Stack align="center" gap={3}>
-            {active?.timer}
-            <Text as="p" variant="bodySm" tone="muted">
-              {t('dialog.keepsRunning')}
-            </Text>
-          </Stack>
+          <Stack align="center">{active?.timer}</Stack>
           {active?.plan}
-          {pageLink('/sessions/active')}
         </>
       ),
       action: (
-        <Button type="submit" variant="secondary" icon={Timer}>
-          {t('dialog.stay')}
+        <Button type="button" variant="secondary" icon={LogOut} onClick={onLeave}>
+          {t('dialog.leave')}
         </Button>
       ),
-      submit: onClose,
+      // Its buttons are in the timer: Enter must not end or leave it.
+      submit: () => undefined,
     },
     summary: {
       content: summary ? (
@@ -190,7 +176,7 @@ export function SessionDialog({
         open={!covered}
         title={running?.habitTitle ?? (habitTitle || t('dialog.title'))}
         closeLabel={t('dialog.close')}
-        onClose={onClose}
+        onClose={step === 'focus' ? onLeave : onClose}
         progress={{
           name: t('dialog.steps'),
           label: t('dialog.progress', {

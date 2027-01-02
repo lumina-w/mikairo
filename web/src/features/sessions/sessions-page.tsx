@@ -380,31 +380,6 @@ export function SessionsPage() {
   return (
     <MainPage title={t('title')} description={t('subtitle')}>
       <Stack gap={4}>
-        {active ? (
-          <Banner
-            tone="info"
-            title={t('reasons.running')}
-            dismissLabel={t('list.dismiss')}
-            action={
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                icon={Play}
-                onClick={() =>
-                  showTimer({
-                    kind: 'session',
-                    habits: [{ id: active.habitId, title: active.habitTitle }],
-                  })
-                }
-              >
-                {t('list.openRunning')}
-              </Button>
-            }
-          >
-            {t('list.runningBody', { habit: active.habitTitle })}
-          </Banner>
-        ) : null}
         <Tabs
           aria-label={t('tabs')}
           invalidLabel={t('tabsInvalid')}

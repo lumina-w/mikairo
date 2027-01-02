@@ -38,7 +38,7 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 | `/today` | Today (flows 08 and 10), or another day of the week with `?date=`: the day's habits, logging sheet, missed reminders summary | Signed in |
 | `/calendar/:view?/:param?` | Calendar with the tabs Week (`/calendar`, `/calendar/week/:isoWeek`: summary, one table per kind and the last 8 weeks) and Month (`/calendar/month/:month-or-date`: summary, day grid, patterns and the last 6 months), with the same filters in both; days and habits open in read-only dialogs, and the day of the Month tab is in the address; an old `/calendar/:month-or-date` opens the Month tab | Signed in |
 | `/week/:isoWeek?` | Redirects to `/calendar/week/:isoWeek?` (Calendar absorbed Week) | Signed in |
-| `/sessions`, `/sessions/setup`, `/sessions/active`, `/sessions/:id/summary` | Sessions (start, plan, running timer, day history, summary) | Signed in; actions require a calendar connection |
+| `/sessions`, `/sessions/setup`, `/sessions/:id/summary` | Sessions (week, blocks, history, setup, summary); the running session is a dialog of the shell and `/sessions/active` leads to `/sessions` | Signed in; actions require a calendar connection |
 | `/stopwatch` | Stopwatch (flow 09); `?view=past` opens its history | Signed in |
 | `/goals`, `/goals/new`, `/goals/:id`, `/goals/:id/edit` | Goals of the month and the week (flows 13 and 14): tabs Week, Month and History (`?view=week`, `month`, `past`, with `?period_start=` in the first two; `?area=`, `?category=` and `?horizon=` start the filters of Month or Week; read in `goals-view.ts`), with the summary dialog of a goal, create, detail with metrics and readings, edit. Create and edit are a dialog over the current screen (`src/app/layout/form-dialog-host.tsx`), kept in the state of the history entry (`useOpenForm`); their address opens it over `/goals` or the goal | Signed in |
 | `/vision` | The vision of a year (`?year=`) with its views Board, Year and Quarter (flows 21 and 26 to 28); `/goals/vision/*` redirects here | Signed in |
@@ -131,8 +131,8 @@ opens the dialog, and Ctrl or the middle button opens the page apart.
 ## Focus lock
 
 Approved by the owner on 01-01-2027. A timer started on this device takes the
-whole app until its time is saved or the person accepts to lose it (flow 09; focus
-sessions, flow 16, are to follow). `app/layout/timer-lock-store.ts` is the shared
+whole app until its time is saved or the person accepts to lose it (the stopwatch,
+flow 09, and focus sessions, flow 16). `app/layout/timer-lock-store.ts` is the shared
 part and knows no feature:
 
 | Export | What it does |
@@ -149,7 +149,9 @@ router takes one blocker at a time, so `FormDialogHost` is not drawn meanwhile.
 
 The feature draws its own window, a modal `Dialog`, from a component of the shell,
 and calls `askToLeave()` from its `onClose`. The window can step aside for a sheet:
-the lock follows `open`, not the window. Model: `app/layout/shell-stopwatch.tsx`.
+the lock follows `open`, not the window. Models: `app/layout/shell-stopwatch.tsx` and
+`app/layout/shell-session.tsx`, whose summary stays on screen once the lock ends. In
+short:
 
 ```tsx
 export function ShellSession() {

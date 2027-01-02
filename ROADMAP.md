@@ -143,7 +143,7 @@ The session of a page in progress updates its row when its work is pushed.
 ### Sessions: what the owner asked for and is not finished (01-01-2027)
 
 Working rules of the owner: this branch only, no worktree, no pull request, agents
-do the work, and tests run only in the turn given by the session of Today. Ui pieces
+do the work, and nobody runs tests. Ui pieces
 come from `@mikairo/ui`; nothing here needs a new one or a change of the API beyond
 the lock.
 
@@ -157,22 +157,16 @@ the lock.
 - [x] `web`: **session dialog at the standard of forms** (approved): habits and own
   times in two columns, an optional note last, and a link to the page of each step.
   Written, never run.
-- [ ] `web`: **plug the session dialog into the focus lock** (approved by the owner in
-  the chat of Stopwatch), not started here. Stopwatch builds the API (coin reason,
-  charge, a session state that keeps no time), the shared lock in `web/src/app` and
-  the warning dialog, and sends its hash and use. Here: while a session runs its dialog
-  covers every route, with no mini timer and no "See full plan"; "Terminar y guardar"
-  always saves at no cost; X, Esc, back and log out warn ("Seguir" or "Salir y perder
-  el tiempo", 2 coins, free in the first minute). What ends alone (cycles or block)
-  saves and is free; breaks stay locked; prepare and summary are free to leave; ticked
-  plan items stay done after leaving; "Sincronizar calendario" and adding plan items
-  stay; closing or reloading the app is not leaving. Keep `useFollowBlock` and the
-  notices of `session-runner.tsx`. The text "the session keeps running if you close"
-  goes away.
-- [ ] `web`: in the test turn of Sessions: types, lint, the unit tests of
-  `features/sessions` and `app/layout/session-runner.test.tsx` (its two lint errors,
-  found by Vision, were lines 74 and 96 of an earlier version: check them), end-to-end
-  and a look at 1280 and 360 px.
+- [x] `web`: **focus lock of a running session** (approved): `app/layout/shell-session.tsx`
+  draws the one dialog of a session over every screen; `leave()` in `session-store.ts`
+  closes it as `abandoned`. The mini timer, the page of the running session and "See
+  full plan" are gone. Written, never run.
+- [ ] `web`: **never run**, by owner decision: types, lint, build and the budget of the
+  first load; the unit tests of `features/sessions` and `app/layout`
+  (`shell-session.test.tsx`, `session-runner.test.tsx`), `sessions.spec.ts`, and a look
+  at 1280 and 360 px. By hand: start from Sessions, Today and the setup page, reload,
+  go back, log out, leave before and after the first minute, let the block end, offline.
+- [ ] **Owner:** try the page, the session dialog and the lock.
 
 ### Stopwatch
 
