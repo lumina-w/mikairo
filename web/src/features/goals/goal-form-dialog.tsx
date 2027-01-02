@@ -24,6 +24,7 @@ import {
   metricProblems,
   newMetric,
   ORDER_COPY,
+  PLACED_GOAL_STEPS,
   PROBLEM_STEPS,
   RESCHEDULE_STEPS,
   SUBGOAL_STEPS,
@@ -317,7 +318,9 @@ function GoalForm({
       ? RESCHEDULE_STEPS
       : asSubgoal
         ? SUBGOAL_STEPS
-        : GOAL_STEPS;
+        : parentId || checkpoint
+          ? PLACED_GOAL_STEPS
+          : GOAL_STEPS;
   const [step, setStep] = useState<GoalStep>(() => steps[0] ?? 'goal');
   const [openMetric, setOpenMetric] = useState(() => firstUnfinished(start.draft));
   const [saveError, setSaveError] = useState<string>();
@@ -511,20 +514,22 @@ function GoalForm({
           : METRIC_COPY[problem],
       );
     }
-    const problem = problems.find((value) => PROBLEM_STEPS[value] === item);
+    // A sub-goal asks for its category with its title.
+    const problem = problems.find((value) => {
+      const home = PROBLEM_STEPS[value];
+      return (home === 'place' && asSubgoal ? 'goal' : home) === item;
+    });
     return problem && t(PROBLEM_COPY[problem]);
   };
   const position = steps.indexOf(step);
   const next = steps[position + 1];
   const previous = steps[position - 1];
   const here = missing(step);
-  const label = (item: GoalStep) =>
-    t(item === 'place' && asSubgoal ? 'form.steps.category' : `form.steps.${item}`);
   const editSubgoal = (id: string) => {
     const item = subgoals.find((value) => value.id === id);
     setOpenSubgoal(id);
     setOpenMetric(item && firstUnfinished(item.draft));
-    setStep('place');
+    setStep('goal');
   };
   const leaveSubgoal = () => {
     setOpenSubgoal(undefined);
@@ -577,12 +582,12 @@ function GoalForm({
     } catch (error) {
       if (isApiError(error) && error.code === 'goal_limit_reached' && creatingParent) {
         void goals.refetch();
-        setStep('period');
+        setStep(steps[0] ?? 'goal');
         return;
       }
       if (isApiError(error) && error.code === 'goal_creation_locked') {
         void locks.refetch();
-        setStep('period');
+        setStep(steps[0] ?? 'goal');
         return;
       }
       const known = isApiError(error) ? t(`form.errors.${error.code}`, { defaultValue: '' }) : '';
@@ -641,6 +646,13 @@ function GoalForm({
 
   const fixedPeriod = `${t(`horizonGoal.${horizon}`)} · ${range(horizon, periodStart)}`;
   const areaNode = (tree.data ?? []).find((item) => item.key === area);
+  const category = {
+    required: rules.needsCategory,
+    value: draft.category,
+    options: optionsOf(areaNode?.categories ?? [], locale),
+    onChange: (value: string) =>
+      change({ category: value, ...(asSubgoal ? withHabits(draft, [], false) : {}) }),
+  };
   const fields: Record<GoalStep, () => ReactNode> = {
     period: () => (
       <PeriodStep
@@ -678,72 +690,71 @@ function GoalForm({
       />
     ),
     place: () => (
-      <PlaceStep
-        about={
-          subgoal || (subgoalOf && parent)
-            ? t('form.subgoalOf', { goal: subgoal ? goalDraft.title : parent?.title })
-            : areaNode && !rules.needsArea
+      <>
+        {/* With the period decided it has no step of its own: this one tells it. */}
+        {steps.includes('period') || editGoal ? null : fields.period()}
+        <PlaceStep
+          about={
+            areaNode && !rules.needsArea
               ? t('form.areaFixed', { area: nameIn(areaNode, locale) })
               : undefined
-        }
-        objective={
-          asSubgoal || quarterly || parentId
-            ? undefined
-            : {
-                value: draft.objective || draft.quarter || '',
-                options: [
-                  ...objectives.map(({ id, title }) => ({ value: id, label: title })),
-                  ...quarters.map(({ id, title, period_start: from }) => ({
-                    value: id,
-                    label: t('card.ofQuarter', { objective: title, quarter: quarterNumber(from) }),
-                  })),
-                ],
-                ...(hangsFrom
-                  ? {
-                      noneLabel: t('card.ofQuarter', {
-                        objective: hangsFrom.title,
-                        quarter: hangsFrom.quarter,
+          }
+          objective={
+            asSubgoal || quarterly || parentId
+              ? undefined
+              : {
+                  value: draft.objective || draft.quarter || '',
+                  options: [
+                    ...objectives.map(({ id, title }) => ({ value: id, label: title })),
+                    ...quarters.map(({ id, title, period_start: from }) => ({
+                      value: id,
+                      label: t('card.ofQuarter', {
+                        objective: title,
+                        quarter: quarterNumber(from),
                       }),
-                    }
-                  : {}),
-                onChange: (value) => {
-                  const quarter = quarters.find(({ id }) => id === value);
-                  const picked = quarter ?? objectives.find(({ id }) => id === value);
-                  const moved = Boolean(picked && picked.area !== draft.area);
-                  change({
-                    objective: quarter ? '' : value,
-                    quarter: quarter?.id ?? '',
-                    ...(picked && moved ? { area: picked.area, category: '' } : {}),
-                    // Without an objective the goal takes habits of its area only.
-                    ...(editGoal || (picked && !quarter && !moved)
-                      ? {}
-                      : withHabits(draft, [], false)),
-                  });
-                  if (moved)
+                    })),
+                  ],
+                  ...(hangsFrom
+                    ? {
+                        noneLabel: t('card.ofQuarter', {
+                          objective: hangsFrom.title,
+                          quarter: hangsFrom.quarter,
+                        }),
+                      }
+                    : {}),
+                  onChange: (value) => {
+                    const quarter = quarters.find(({ id }) => id === value);
+                    const picked = quarter ?? objectives.find(({ id }) => id === value);
+                    const moved = Boolean(picked && picked.area !== draft.area);
+                    change({
+                      objective: quarter ? '' : value,
+                      quarter: quarter?.id ?? '',
+                      ...(picked && moved ? { area: picked.area, category: '' } : {}),
+                      // Without an objective the goal takes habits of its area only.
+                      ...(editGoal || (picked && !quarter && !moved)
+                        ? {}
+                        : withHabits(draft, [], false)),
+                    });
+                    if (moved)
+                      changeSubgoals((item) => ({ category: '', ...withHabits(item, [], false) }));
+                  },
+                }
+          }
+          area={
+            rules.needsArea
+              ? {
+                  value: draft.area,
+                  options: optionsOf(tree.data ?? [], locale),
+                  onChange: (value) => {
+                    change({ area: value, category: '', ...withHabits(draft, [], false) });
                     changeSubgoals((item) => ({ category: '', ...withHabits(item, [], false) }));
-                },
-              }
-        }
-        area={
-          rules.needsArea
-            ? {
-                value: draft.area,
-                options: optionsOf(tree.data ?? [], locale),
-                onChange: (value) => {
-                  change({ area: value, category: '', ...withHabits(draft, [], false) });
-                  changeSubgoals((item) => ({ category: '', ...withHabits(item, [], false) }));
-                },
-              }
-            : undefined
-        }
-        category={{
-          required: rules.needsCategory,
-          value: draft.category,
-          options: optionsOf(areaNode?.categories ?? [], locale),
-          onChange: (value) =>
-            change({ category: value, ...(asSubgoal ? withHabits(draft, [], false) : {}) }),
-        }}
-      />
+                  },
+                }
+              : undefined
+          }
+          category={category}
+        />
+      </>
     ),
     goal: () => (
       <GoalStepFields
@@ -752,7 +763,16 @@ function GoalForm({
         problems={problems}
         rules={rules}
         today={today}
-        about={editGoal && (started ? `${fixedPeriod}. ${t('form.fixed')}` : fixedPeriod)}
+        about={
+          editGoal
+            ? started
+              ? `${fixedPeriod}. ${t('form.fixed')}`
+              : fixedPeriod
+            : asSubgoal
+              ? t('form.subgoalOf', { goal: subgoal ? goalDraft.title : parent?.title })
+              : undefined
+        }
+        category={asSubgoal ? category : undefined}
       />
     ),
     reason: () => <ReasonStep draft={draft} change={change} />,
@@ -818,7 +838,7 @@ function GoalForm({
         label: t('form.steps.progress', {
           step: position + 1,
           total: steps.length,
-          name: label(step),
+          name: t(`form.steps.${step}`),
         }),
         step: position + 1,
         total: steps.length,

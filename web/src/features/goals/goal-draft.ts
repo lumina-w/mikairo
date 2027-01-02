@@ -368,8 +368,10 @@ export function toGoalCreate(
 
 /** The steps of the goal form, in order; an edit keeps to the texts and where it leads (R26). */
 export const GOAL_STEPS = ['period', 'place', 'goal', 'reason', 'habits', 'metrics'] as const;
-/** A sub-goal lives in the period of its goal: only its category is asked. */
-export const SUBGOAL_STEPS = ['place', 'goal', 'reason', 'habits', 'metrics'] as const;
+/** With the period already decided, as under another goal: where it leads tells it. */
+export const PLACED_GOAL_STEPS = ['place', 'goal', 'reason', 'habits', 'metrics'] as const;
+/** A sub-goal lives in the period and the area of its goal: its category is asked with its title. */
+export const SUBGOAL_STEPS = ['goal', 'reason', 'habits', 'metrics'] as const;
 /** With sub-goals to carry over; its metrics come last, since they can follow their habits. */
 export const RESCHEDULE_STEPS = [
   'period',

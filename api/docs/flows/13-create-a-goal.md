@@ -192,14 +192,17 @@ them offline.
     The older `?view=now`, `next` and `archived` still work.
 - `/goals/new?horizon=&period_start=&parent_id=&subgoal_of_id=`: the form, a
   dialog over the screen the person is on; its address opens it over `/goals`.
-  Five steps that never scroll, in a card of 640 by 560 px on every one (a
-  sheet as tall as its step on a phone): period, area and category (only the
-  category for a sub-goal; an objective of the quarter may leave it empty),
-  goal (title and deadline), reason (why, verification and the optional
+  Six steps that never scroll, in a card of 640 by 560 px on every one (a
+  sheet as tall as its step on a phone): period, area and category (an
+  objective of the quarter may leave it empty), goal (title and deadline), reason (why, verification and the optional
   notes), habits (optional) and metrics, one metric at a time. The habits are
   found by name in one list, and the chosen ones stay under the field, each
   with a button that removes it. A step opens once the earlier ones are
   complete, and closing with something filled in asks first.
+  - No step is left with a single thing to read or choose (owner, 01-01-2027).
+    Under another goal or from a checkpoint the period is already decided, so
+    the step of the area and category tells it. A sub-goal asks for its category
+    beside its deadline.
   - "Objective" offers the open objectives of the year and, in a month, the
     quarterly objectives of its quarter that come from none. Those are sent as
     `parent`. Editing cannot change to one of them: the API has no `parent` in

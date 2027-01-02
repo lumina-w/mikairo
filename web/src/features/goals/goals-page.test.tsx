@@ -693,6 +693,35 @@ describe('the Goals page (flow 13)', () => {
     expect(within(dialog).getByText('Área: Salud')).toBeInTheDocument();
   });
 
+  it('tells the decided period of a weekly goal where it says where it leads', async () => {
+    december();
+    const month = goalNow({ id: 'month', title: 'La del mes' });
+    server.use(http.get('/goals/{id}', () => HttpResponse.json(month)));
+    listing(month);
+    const { user } = renderAt('/goals/new?horizon=weekly&period_start=2026-12-07&parent_id=month');
+    const dialog = await screen.findByRole('dialog', { name: 'Nueva meta' });
+    expect(within(dialog).getByText(/Cuelga de La del mes · Meta semanal/)).toBeInTheDocument();
+    expect(within(dialog).getByText('Área: Salud')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('combobox', { name: /Categoría/ }));
+    await user.click(screen.getAllByRole('option')[0]!);
+    await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
+    expect(within(dialog).getByRole('textbox', { name: /^Título/ })).toBeInTheDocument();
+  });
+
+  it('asks a part for its category with its title', async () => {
+    const goal = goalNow();
+    server.use(http.get('/goals/{id}', () => HttpResponse.json(goal)));
+    listing(goal);
+    const { user } = renderAt(`/goals/new?subgoal_of_id=${goal.id}`);
+    const dialog = await screen.findByRole('dialog', { name: 'Nueva parte' });
+    const next = within(dialog).getByRole('button', { name: 'Siguiente' });
+    await user.type(within(dialog).getByRole('textbox', { name: /^Título/ }), 'Dormir mejor');
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    await user.click(within(dialog).getByRole('combobox', { name: /Categoría/ }));
+    await user.click(screen.getAllByRole('option')[0]!);
+    expect(next).not.toHaveAttribute('aria-disabled', 'true');
+  });
+
   it('opens each step once the one before is complete', async () => {
     const { user } = renderAt('/goals/new?horizon=weekly');
     const dialog = await screen.findByRole('dialog', { name: 'Nueva meta' });
@@ -910,7 +939,9 @@ describe('a closed goal (flow 14)', () => {
     expect(within(dialog).getByRole('checkbox', { name: /Comer sano/ })).not.toBeChecked();
     expect(next()).toHaveAttribute('aria-disabled', 'true');
     await user.click(within(dialog).getByRole('button', { name: 'Editar Dormir mejor' }));
-    for (let step = 0; step < 4; step += 1) await user.click(next());
+    // A part asks for its category with its title.
+    expect(within(dialog).getByRole('combobox', { name: /Categoría/ })).toBeInTheDocument();
+    for (let step = 0; step < 3; step += 1) await user.click(next());
     const start = within(dialog).getByLabelText(/^Inicial/);
     await user.clear(start);
     await user.type(start, '9000');

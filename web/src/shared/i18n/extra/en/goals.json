@@ -176,7 +176,6 @@
       "name": "Goal steps",
       "progress": "Step {{step}} of {{total}}: {{name}}",
       "period": "Period",
-      "category": "Category",
       "goal": "Goal",
       "reason": "Reason",
       "habits": "Habits",

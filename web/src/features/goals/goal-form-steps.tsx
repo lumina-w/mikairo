@@ -124,6 +124,26 @@ interface PlaceField {
   onChange: (value: string) => void;
 }
 
+type Category = PlaceField & { required: boolean };
+
+const none = (label: string): PlaceOption => ({ value: NONE, label });
+const cleared = (value: string) => (value === NONE ? '' : value);
+
+function CategoryField({ category }: { category: Category }) {
+  const { t } = useTranslation('goals');
+  return (
+    <SelectField
+      label={t('form.category')}
+      placeholder={t('form.categoryPlaceholder')}
+      labels={{ empty: t('form.selectEmpty') }}
+      required={category.required}
+      value={category.value || (category.required ? undefined : NONE)}
+      onValueChange={(value) => category.onChange(cleared(value))}
+      options={[...(category.required ? [] : [none(t('form.noCategory'))]), ...category.options]}
+    />
+  );
+}
+
 /** Where the goal leads: the objective of the vision, which decides the area, and the category. */
 export function PlaceStep({
   about,
@@ -136,12 +156,10 @@ export function PlaceStep({
   objective?: (PlaceField & { noneLabel?: string }) | undefined;
   /** Left out when the objective or the goal above decides it. */
   area?: PlaceField | undefined;
-  category: PlaceField & { required: boolean };
+  category: Category;
 }) {
   const { t } = useTranslation('goals');
   const labels = { empty: t('form.selectEmpty') };
-  const none = (label: string): PlaceOption => ({ value: NONE, label });
-  const cleared = (value: string) => (value === NONE ? '' : value);
   return (
     <>
       {about ? <Text>{about}</Text> : null}
@@ -168,24 +186,13 @@ export function PlaceStep({
             options={area.options}
           />
         ) : null}
-        <SelectField
-          label={t('form.category')}
-          placeholder={t('form.categoryPlaceholder')}
-          labels={labels}
-          required={category.required}
-          value={category.value || (category.required ? undefined : NONE)}
-          onValueChange={(value) => category.onChange(cleared(value))}
-          options={[
-            ...(category.required ? [] : [none(t('form.noCategory'))]),
-            ...category.options,
-          ]}
-        />
+        <CategoryField category={category} />
       </StepDialogFields>
     </>
   );
 }
 
-/** The title, in a row of its own, and the deadline. */
+/** The title, in a row of its own, and the deadline; in a sub-goal, its category too. */
 export function GoalStepFields({
   draft,
   change,
@@ -193,14 +200,16 @@ export function GoalStepFields({
   rules,
   today,
   about,
+  category,
 }: {
   draft: GoalDraft;
   change: Change;
   problems: readonly GoalProblem[];
   rules: GoalRules;
   today: string;
-  /** The fixed period of a goal being edited, and why it is fixed. */
+  /** The fixed period of a goal being edited and why it is fixed, or the goal of a sub-goal. */
   about: string | undefined;
+  category: Category | undefined;
 }) {
   const { t, i18n } = useTranslation(['goals', 'habitForm']);
   const counterLabel = (count: number, max: number) => t('form.counter', { count, max });
@@ -220,6 +229,7 @@ export function GoalStepFields({
         onChange={(event) => change({ title: event.target.value })}
       />
       <StepDialogFields>
+        {category ? <CategoryField category={category} /> : null}
         <FormField
           type="date"
           calendar={{

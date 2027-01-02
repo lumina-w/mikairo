@@ -176,7 +176,6 @@
       "name": "Pasos de la meta",
       "progress": "Paso {{step}} de {{total}}: {{name}}",
       "period": "Periodo",
-      "category": "Categoría",
       "goal": "Meta",
       "reason": "Motivo",
       "habits": "Hábitos",

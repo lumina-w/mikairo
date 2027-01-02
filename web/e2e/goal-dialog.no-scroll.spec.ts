@@ -170,6 +170,6 @@ for (const lang of ['es', 'en'] as const) {
     await fits(page, 'edit, place');
     await page.goto(`/goals/new?subgoal_of_id=${id}`);
     await dialogOf(page).getByRole('combobox').waitFor();
-    await fits(page, 'sub-goal, category');
+    await fits(page, 'sub-goal, goal with its category');
   });
 }
