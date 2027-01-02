@@ -304,6 +304,10 @@ describe('the board of the vision (flow 21)', () => {
   it('marks every field of an objective as required or optional', async () => {
     const { user } = renderAt(`/vision/objectives/${guitar.id}/edit`);
     const dialog = await screen.findByRole('dialog', { name: 'Editar objetivo' });
+    // The model goes beside the area, so the first step has one part.
+    expect(within(dialog).getByText('Paso 1 de 5: Específico')).toBeInTheDocument();
+    expect(within(dialog).getByRole('combobox', { name: /^Área/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole('textbox', { name: /^Modelo/ })).toBeInTheDocument();
     const seen = new Set<string>();
     for (let page = 0; page < 10; page += 1) {
       for (const label of dialog.querySelectorAll('label')) {

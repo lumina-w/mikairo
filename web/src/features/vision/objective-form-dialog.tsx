@@ -188,21 +188,18 @@ function ObjectiveForm({
   const material = draft.type === 'material';
   const partsOf = (item: ObjectiveStep): readonly (readonly FormPart[])[] =>
     item === 'specific'
-      ? [
-          ...(objective ? [['what', 'type'] as const] : [['what'] as const]),
-          ...(material && !objective && wide
-            ? [['type', 'model'] as const]
-            : [
-                ...(objective ? [] : [['type'] as const]),
-                ...(material ? [['model'] as const] : []),
-              ]),
-          ...(objective
-            ? []
-            : wide
+      ? objective
+        ? [['what', 'type', ...(material ? (['model'] as const) : [])]]
+        : [
+            ['what'],
+            ...(material && wide
+              ? [['type', 'model'] as const]
+              : [['type'] as const, ...(material ? [['model'] as const] : [])]),
+            ...(wide
               ? [['image', 'words'] as const]
               : // Its words are asked on a phone once it is chosen.
                 [['image'] as const, ...(image ? [['words'] as const] : [])]),
-        ]
+          ]
       : item === 'timebound' && !objective
         ? // A phone shows less at once, and the long answers of an achievement even less.
           draft.type === 'achievement' && !wide

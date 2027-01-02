@@ -43,7 +43,7 @@ values are recorded.
 
    | Step | Question | Fields |
    |---|---|---|
-   | Specific | What exactly do you want? | Title and area; type, with the model of something bought; its cover image |
+   | Specific | What exactly do you want? | Title and area; type, with the model of something bought (beside the area when it is edited); its cover image |
    | Measurable | How do you measure it? | Unit, target, how it is verified |
    | Achievable | Where do you start? | Starting value, minimum and what you count on (new) |
    | Relevant | Why does it matter? | Why, priority (next to the deadline when it is edited) |

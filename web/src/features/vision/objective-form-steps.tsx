@@ -97,6 +97,19 @@ export function SpecificStep({
   const { t } = useTranslation('vision');
   const { areas } = useVisionAreas();
   const counterLabel = useCounter();
+  // Under the types while it is created, and beside the area once the type is fixed.
+  const model = (
+    <FormField
+      label={t('form.itemModel')}
+      optionalLabel={t('optionalMark')}
+      placeholder={t('form.itemModelPlaceholder')}
+      maxLength={120}
+      counterLabel={counterLabel}
+      errorMessages={{}}
+      value={draft.itemModel}
+      onChange={(event) => change({ itemModel: event.target.value })}
+    />
+  );
   return (
     <>
       {only.includes('what') ? (
@@ -123,6 +136,7 @@ export function SpecificStep({
               onValueChange={(area) => change({ area })}
               options={areas.map(({ key, name }) => ({ value: key, label: name }))}
             />
+            {only.includes('model') ? model : null}
           </FieldRow>
         </>
       ) : null}
@@ -155,20 +169,7 @@ export function SpecificStep({
           }))}
         />
       )}
-      {only.includes('model') ? (
-        <FieldRow>
-          <FormField
-            label={t('form.itemModel')}
-            optionalLabel={t('optionalMark')}
-            placeholder={t('form.itemModelPlaceholder')}
-            maxLength={120}
-            counterLabel={counterLabel}
-            errorMessages={{}}
-            value={draft.itemModel}
-            onChange={(event) => change({ itemModel: event.target.value })}
-          />
-        </FieldRow>
-      ) : null}
+      {only.includes('model') && !only.includes('what') ? <FieldRow>{model}</FieldRow> : null}
       {only.includes('image') || only.includes('words') ? children : null}
     </>
   );
