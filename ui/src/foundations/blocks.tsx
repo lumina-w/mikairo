@@ -14,6 +14,7 @@ import {
   useState,
 } from 'react';
 import {
+  AlarmClock,
   Archive,
   ArrowDown,
   ArrowLeft,
@@ -127,6 +128,7 @@ import {
   TableOfContents,
   Tag,
   Target,
+  Telescope,
   Timer,
   Trash2,
   TrendingDown,
@@ -1373,6 +1375,7 @@ export function NumericSpecimens() {
 
 export function IconCatalog() {
   const icons = {
+    AlarmClock,
     Archive,
     ArrowDown,
     ArrowLeft,
@@ -1486,6 +1489,7 @@ export function IconCatalog() {
     TableOfContents,
     Tag,
     Target,
+    Telescope,
     Timer,
     Trash2,
     TrendingDown,
