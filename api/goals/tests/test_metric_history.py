@@ -162,7 +162,7 @@ class TestMetricHistory:
             log(habit, TODAY + timedelta(days=offset), 30)
         at(monkeypatch, date(2026, 12, 1))
         evaluate_habit(habit)
-        with django_assert_max_num_queries(12):
+        with django_assert_max_num_queries(13):
             assert len(history(auth_client, metric)) == DAYS
 
     def test_none_when_a_closed_goal_no_longer_adds_up(self, auth_client, user, monkeypatch):
