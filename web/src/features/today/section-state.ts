@@ -15,7 +15,9 @@ export type TodaySectionId =
   | 'savings'
   | 'tasks'
   /** The habits of the Stopwatch page, which are organized the same way. */
-  | 'timed';
+  | 'timed'
+  /** The times of the day in the Stopwatch page. */
+  | 'times';
 
 const OPEN_KEY = 'kairo.todayOpen';
 

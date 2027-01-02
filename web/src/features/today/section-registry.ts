@@ -15,6 +15,8 @@ const PAGE_ORDER: readonly TodaySectionId[] = [
   'goalsQuarter',
   'goalsWeek',
   'goalsWeekMonth',
+  'timed',
+  'times',
 ];
 
 /** What a section on screen says of itself, so the menu of the page can list it and go to it. */
