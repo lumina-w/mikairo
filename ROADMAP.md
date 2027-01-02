@@ -214,50 +214,41 @@ browser. Flow 09; the lock is in `web/docs/frontend-architecture.md`, "Focus loc
 
 ### Vision
 
-What the owner approved on 01-01-2027 and is not finished. Nothing waits for
-the owner. Drafts that are not on the branch are only on the owner's computer,
-in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
-`handoff/`; they wait because they need a new `ui/dist`, built once at the end.
+Everything the owner approved on 01-01-2027 is written, except the Quarter view.
+Nothing waits for the owner. By owner decision the last changes were never
+tested. The part that needs the new `ui/dist` is not on the branch: it waits as
+patches, only on the owner's computer, in `.git/vision-drafts/`, with a note for
+each one (`MONTHS.md`, `tasks.md`, `images-forms.md`, `detail-months-names.md`).
 
 | Work | On the branch | Left |
 |---|---|---|
-| Achieved only when it is met | `0bb19b75`, `d8557369` | Run the `web` tests, types, lint and `vision.spec.ts` |
-| Images of an objective with title and description | `19a35372`, `140a053f` | Two browser tests; the notice of old images with the new `ui/dist` |
-| New names (objective of the month, quarter, half-year; main objective) | `c06d1399` | Run its unit and end-to-end tests |
-| Library pieces of the detail (`Card`, `ListRow`, `CheckpointTimeline`) | `6de3dc63`, `397ea3f7`, `ee4bf958` | 8 failing tests, cause unknown |
-| Year as the table of Calendar | `2d94a36c` (`ui`) | `year-web/year-web.patch`, flow 28 and the guide |
-| Board: five cards per column, "Coming up" in two columns, main button of the cover | Board and cover in `ui` | The `web` part |
+| Achieved only when it is met | `0bb19b75`, `d8557369`, `c3ed4d94` | Run `vision.spec.ts` |
+| Images of an objective with title and description | `19a35372`, `140a053f` | See the 3, 2 and 1 columns in a browser |
+| New names (objective of the month, quarter, half-year; main objective) | `c06d1399` | Run its end-to-end tests |
+| Board: five cards per column, "Coming up" in two columns | `e9440a53`, `70f26211` | See it in a browser |
+| Objective form and savings dialog at 640 x 560, filter of the savings history | `5f6a3ce3`, `1e47e5f5`, `00b6bd96` | `objective-form-final-build.patch`; the last one was never run |
+| Library pieces | `2d94a36c`, `eadb02ce`, `6de3dc63`, `397ea3f7`, `ee4bf958`, `66a1c7ec`, `ecbb26d7`, `5dc317f9`, `8d3a5393` | Types of `GroupedSection` and the tests of `MainObjectiveCards` |
 
-- [ ] `api`, `web`: **monthly objectives and the minimum**. Checkpoints get a
-  `month` span (`vision/0008_month_checkpoints`, `month.patch`, never run). At
-  least one objective in each quarter and month that has not ended, of any
-  objective: saving is never blocked, the page says which are missing and offers
-  to complete them, and the last one cannot be deleted. Until 3 days before a
-  period starts only its objective can be edited; its tasks, habits, routine and
-  goals wait, with the date in a hint (`lock.patch`). Goals of the month keep
-  hanging from the quarter. The review counts quarters and half-years.
-- [ ] `web`: **detail of an objective**, nine points: order of the header, the
-  current value big with its ring, where each plan button lives, a bar and a
-  percentage in "How it moves", dialogs of tasks and savings, the periods in a
-  coloured card that opens and closes, "What you defined", and the line of the
-  progress; bars per area on the main page.
-- [ ] `ui`, `web`: **Quarter view**: a card for each main objective (image or
-  colour of its area, reason, ring, three bars of its months), and the others in
-  a list by area, objective, quarter and months, with a menu per row, a dialog
-  with its tasks, habits, savings and goals of the month and the week, and the
-  late ones first. `GroupedSection` gets `info` and `details`. Just started.
-- [ ] `ui`, `web`: **tasks page, and the plan of a goal with the same list**: no
-  subtasks; header with the image and a ring, one column of sections that open
-  and close, tasks indented under their section, a soft move by drag, keys and
-  menu, done ones at the end, "Add task" in each section, the detail in a dialog,
-  filters and order. `TaskRow` and the soft move are in `eadb02ce`; `Card`
-  gets an optional `image`.
-- [ ] `web`: **create and edit dialogs at 640 x 560**: the objective form
-  (Specific in 3 parts, the date with the half-years, and the priority with the
-  date when editing), the savings plan and the task dialogs. Not started.
-  `compact` leaves the objective form when `StepDialog` drops it.
-- [ ] `web`: the history of savings filters with the button of Today, as the one
-  of Goals.
+- [ ] `ui`: **build `ui/dist` once**, with the library of every session. The owner
+  approved it for when all of them have finished writing.
+- [ ] `api`, `web`: **apply the patches right after the build**, in this order:
+  1. `1-month-api-and-lock.patch`: monthly objectives
+     (`vision/0008_month_checkpoints`), the minimum of one objective in each
+     quarter and month, the plan locked until 3 days before its period, and the
+     endpoint that completes every missing period at once. Before its last
+     rebase: 1828 tests passed and 1 of Goals failed.
+  2. `2-month-web.patch`: the detail of an objective (nine points), the missing
+     periods with "Complete all", and the months in the form.
+  3. `3-tasks-page.patch`: the tasks page, and the plan of a goal with the same
+     list. The types of `features/tasks` were never run.
+  4. The Year table: its patch has to be rebased on the three before it.
+  5. The Quarter view: still being written.
+  6. `objective-form-final-build.patch`: removes `compact`.
+  Then `pnpm run web:types`, the translations, the migration and `seed_demo`.
+- [ ] `web`, `api`: once applied, run the types first, then the whole suites, the
+  end-to-end tests (`vision.spec.ts`, `tasks.spec.ts`), the builds and
+  `docs_check`, and look at every page at 1280, 768 and 360 px. Nobody has seen
+  any of it in a browser.
 - [ ] The owner has not reviewed yet: savings, quarterly review, balance and
   weekly routine.
 
@@ -580,8 +571,8 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
     the session of Vision: the goals of the month and the week in each objective
     of the quarter, from `quarter.goal` and `quarter.checkpoint`.
   - **Goal form at 640 by 560 px** (`e8960adf`): the fixed height needs `ui/dist`
-    built again. Waiting for the owner: joining Period with "A dónde lleva" when
-    the period is already decided, and Category with Goal when adding a part.
+    built again. Without a step for the period when it is already decided, nor
+    for the category of a part: look at both at 360x640.
   - **Filter button in every history** (`fba55410`). Notifications has a small
     menu instead (`c804505d`): run `notifications-dialog.test.tsx` and
     `e2e/notifications.spec.ts`, and look at it at 360 px, where it is a sheet.
