@@ -2,7 +2,13 @@ import { StopwatchStopSheet } from '@mikairo/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LogFields } from '@/features/stopwatch/log-fields';
-import { asksAmount, mainValue, measuredMinutes } from '@/features/stopwatch/stopwatch-time';
+import {
+  asksAmount,
+  isAmount,
+  mainValue,
+  measuredMinutes,
+  typedAmount,
+} from '@/features/stopwatch/stopwatch-time';
 import type { StopInput } from '@/features/stopwatch/use-stopwatch';
 import type { components } from '@/shared/api/schema.gen';
 
@@ -58,6 +64,7 @@ export function TimeSheet({
   /** What the time is, over the fields. */
   about: string;
   cancelLabel: string;
+  /** As a log stores it, as what `onSave` gets: dollars in cents. */
   initial: StopInput;
   onClose: () => void;
   onSave: (input: StopInput) => Promise<void>;
@@ -65,13 +72,15 @@ export function TimeSheet({
   const { t, i18n } = useTranslation('stopwatch');
   const locale = i18n.language;
   const [minutes, setMinutes] = useState(initial.minutes);
-  const [value, setValue] = useState<number | null>(initial.value);
+  const [value, setValue] = useState<number | null>(
+    initial.value === null ? null : initial.value / typedAmount(habit).factor,
+  );
   const [moment, setMoment] = useState<Moment | null>(initial.moment);
   const [note, setNote] = useState(initial.note);
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
-    if (asksAmount(habit) && value === null) return;
+    if (asksAmount(habit) && !isAmount(habit, value)) return;
     setSaving(true);
     try {
       await onSave({ minutes, value: mainValue(habit, value), moment, note });

@@ -193,18 +193,36 @@ describe('History of the stopwatch (flow 09)', { timeout: 20000 }, () => {
   it('reads and saves an amount of dollars as it is typed, not in cents', async () => {
     const saving: Habit = { ...guitar, unit: 'money', currency: 'usd' };
     await db.habits.put(saving);
-    await db.habit_logs.put(logOf(saving, 1, { value: 1200, extra_value: 15 }));
+    await db.habit_logs.put(logOf(saving, 1, { value: 1250, extra_value: 15 }));
     const { user } = renderPage();
     const detail = await openTime(user, /Guitarra/);
     await user.click(within(detail).getByRole('button', { name: 'Editar' }));
     const sheet = await screen.findByRole('dialog', { name: /^Editar registro/ });
     const amount = within(sheet).getByRole('textbox', { name: /Cantidad/ });
-    expect(amount).toHaveValue('12');
+    expect(amount).toHaveValue('12,5');
     await user.clear(amount);
-    await user.type(amount, '20');
+    await user.type(amount, '20,75');
     await user.click(within(sheet).getByRole('button', { name: 'Guardar' }));
     await waitFor(async () =>
-      expect(await db.habit_logs.toArray()).toMatchObject([{ value: 2000, extra_value: 15 }]),
+      expect(await db.habit_logs.toArray()).toMatchObject([{ value: 2075, extra_value: 15 }]),
+    );
+  });
+
+  it('reads and saves an amount of pesos as it is stored', async () => {
+    const saving: Habit = { ...guitar, unit: 'money', currency: 'cop' };
+    await db.habits.put(saving);
+    await db.habit_logs.put(logOf(saving, 1, { value: 12000, extra_value: 15 }));
+    const { user } = renderPage();
+    const detail = await openTime(user, /Guitarra/);
+    await user.click(within(detail).getByRole('button', { name: 'Editar' }));
+    const sheet = await screen.findByRole('dialog', { name: /^Editar registro/ });
+    const amount = within(sheet).getByRole('textbox', { name: /Cantidad/ });
+    expect(amount).toHaveValue('12000');
+    await user.clear(amount);
+    await user.type(amount, '20000');
+    await user.click(within(sheet).getByRole('button', { name: 'Guardar' }));
+    await waitFor(async () =>
+      expect(await db.habit_logs.toArray()).toMatchObject([{ value: 20000, extra_value: 15 }]),
     );
   });
 

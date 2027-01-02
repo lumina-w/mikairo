@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   elapsedSeconds,
+  isAmount,
   isTimed,
+  mainValue,
   measuredMinutes,
   pausedSecondsAt,
+  typedAmount,
 } from '@/features/stopwatch/stopwatch-time';
 
 const start = '2026-11-09T10:00:00.000Z';
@@ -57,5 +60,34 @@ describe('stopwatch time (flow 09, R13)', () => {
     expect(isTimed({ ...base, link_type: 'calendar' })).toBe(false);
     expect(isTimed({ ...base, status: 'archived' })).toBe(false);
     expect(isTimed({ ...base, unit: 'times' })).toBe(false);
+  });
+});
+
+describe('the amount of a timed log (R25)', () => {
+  const dollars = { unit: 'money', currency: 'usd' } as const;
+  const pesos = { unit: 'money', currency: 'cop' } as const;
+  const times = { unit: 'times', currency: null } as const;
+
+  it('takes dollars with two decimals and stores cents', () => {
+    expect(typedAmount(dollars)).toEqual({ decimals: 2, factor: 100 });
+    expect(mainValue(dollars, 20)).toBe(2000);
+    expect(mainValue(dollars, 19.99)).toBe(1999);
+    expect(isAmount(dollars, 12.5)).toBe(true);
+  });
+
+  it('takes whole pesos and stores them as typed', () => {
+    expect(typedAmount(pesos)).toEqual({ decimals: 0, factor: 1 });
+    expect(mainValue(pesos, 20000)).toBe(20000);
+    expect(isAmount(pesos, 12.5)).toBe(false);
+  });
+
+  it('keeps any other unit as it is', () => {
+    expect(mainValue(times, 3)).toBe(3);
+    expect(mainValue(times, null)).toBeNull();
+    expect(mainValue({ unit: 'minutes', currency: null }, 3)).toBeNull();
+    expect(mainValue({ unit: 'yes_no', currency: null }, null)).toBe(1);
+    expect(isAmount(times, null)).toBe(false);
+    expect(isAmount(times, -1)).toBe(false);
+    expect(isAmount(times, 0)).toBe(true);
   });
 });

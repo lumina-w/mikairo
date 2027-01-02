@@ -1,7 +1,7 @@
 import { ChipGroup, FormField, NumberWithUnit, StepDialogFields } from '@mikairo/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { asksAmount } from '@/features/stopwatch/stopwatch-time';
+import { asksAmount, typedAmount } from '@/features/stopwatch/stopwatch-time';
 import type { components } from '@/shared/api/schema.gen';
 
 type Habit = components['schemas']['Habit'];
@@ -9,7 +9,8 @@ type Moment = components['schemas']['Moment'];
 
 /**
  * What a timed log takes besides its minutes (flow 09): the amount when the minutes are the
- * extra unit, the moment of a repeatable habit and a note.
+ * extra unit, the moment of a repeatable habit and a note. The amount is the one typed, in
+ * dollars and not in cents.
  */
 export function LogFields({
   habit,
@@ -22,7 +23,7 @@ export function LogFields({
   onNoteChange,
 }: {
   habit: Habit;
-  /** The field of the minutes, side by side with the amount; left out where they go elsewhere. */
+  /** The field of the minutes, first of the short ones; left out where they go elsewhere. */
   minutes?: ReactNode;
   value: number | null;
   moment: Moment | null;
@@ -38,9 +39,13 @@ export function LogFields({
       label={t('stopSheet.value')}
       helper={t('stopSheet.valueHelper')}
       placeholder={t('stopSheet.valuePlaceholder')}
-      unit={t(`onboarding:firstHabit.units.${habit.unit}.short`)}
+      unit={
+        habit.unit === 'money'
+          ? (habit.currency ?? 'cop').toUpperCase()
+          : t(`onboarding:firstHabit.units.${habit.unit}.short`)
+      }
       locale={locale}
-      decimals={0}
+      decimals={typedAmount(habit).decimals}
       min={0}
       required
       value={value}
@@ -53,32 +58,33 @@ export function LogFields({
       }}
     />
   ) : null;
+  const moments =
+    habit.repeatable && habit.moments?.length ? (
+      <ChipGroup
+        label={t('stopSheet.moment')}
+        value={moment}
+        onValueChange={(next) => onMomentChange(next as Moment | null)}
+        options={habit.moments.map((item) => ({
+          value: item,
+          label: t(`today:card.segments.${item}`),
+        }))}
+      />
+    ) : null;
   return (
     <>
-      {minutes ? (
+      {minutes || amount || moments ? (
         <StepDialogFields>
           {minutes}
           {amount}
+          {moments}
         </StepDialogFields>
-      ) : (
-        amount
-      )}
-      {habit.repeatable && habit.moments?.length ? (
-        <ChipGroup
-          label={t('stopSheet.moment')}
-          value={moment}
-          onValueChange={(next) => onMomentChange(next as Moment | null)}
-          options={habit.moments.map((item) => ({
-            value: item,
-            label: t(`today:card.segments.${item}`),
-          }))}
-        />
       ) : null}
       <FormField
         type="multiline"
         label={t('stopSheet.note')}
         helper={t('stopSheet.noteHelper')}
         placeholder={t('stopSheet.notePlaceholder')}
+        rows={2}
         maxLength={280}
         counterLabel={(length, max) => t('stopSheet.noteCounter', { length, max })}
         errorMessages={{ valueMissing: t('stopSheet.required') }}

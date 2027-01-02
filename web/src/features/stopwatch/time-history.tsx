@@ -2,7 +2,6 @@ import { ListRow, ListSection, Stack, toast } from '@mikairo/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Branch } from '@/features/habits/habit-list/habit-groups';
-import { moneyFactor } from '@/features/onboarding/first-habit';
 import { TimeSheet } from '@/features/stopwatch/stop-sheet';
 import { asksAmount } from '@/features/stopwatch/stopwatch-time';
 import { TimeDetailDialog } from '@/features/stopwatch/time-detail-dialog';
@@ -14,9 +13,6 @@ import type { useLogActions } from '@/features/today/use-today';
 import { formatInstant, formatLocalDate } from '@/shared/lib/dates';
 
 const OFFERED = ['stopwatch', 'manual'] as const;
-
-/** The amount of a log as the person types it: USD is stored in cents. */
-const factorOf = ({ unit, currency }: TimedLog['habit']) => moneyFactor(unit, currency ?? 'cop');
 
 /**
  * The times of the days before today (flow 09), as every history of the app: rows, the newest
@@ -65,12 +61,7 @@ export function TimeHistory({
   const save = (time: TimedLog, { minutes, value, moment, note }: StopInput) => {
     const { habit, log } = time;
     const main = habit.unit === 'minutes';
-    const factor = factorOf(habit);
-    // An amount left as it was keeps its decimals, which the field does not take.
-    const amount =
-      !asksAmount(habit) || value === null || value === log.value / factor
-        ? log.value
-        : Math.round(value * factor);
+    const amount = asksAmount(habit) && value !== null ? value : log.value;
     return saveLog(
       itemOf(time),
       {
@@ -134,7 +125,7 @@ export function TimeHistory({
           cancelLabel={t('common:actions.cancel')}
           initial={{
             minutes: edited.minutes,
-            value: asksAmount(edited.habit) ? edited.log.value / factorOf(edited.habit) : null,
+            value: asksAmount(edited.habit) ? edited.log.value : null,
             // The habit may no longer have that moment, which the API would refuse.
             moment:
               edited.log.moment && edited.habit.moments?.includes(edited.log.moment)

@@ -1,3 +1,4 @@
+import { moneyFactor } from '@/features/onboarding/first-habit';
 import type { components } from '@/shared/api/schema.gen';
 
 export type StopwatchRun = components['schemas']['StopwatchRun'];
@@ -55,8 +56,34 @@ export function asksAmount(habit: Pick<Habit, 'unit'>): boolean {
   return habit.unit !== 'minutes' && habit.unit !== 'yes_no';
 }
 
-/** The main value of a timed log; null when the minutes are it. Timing a yes or no is a yes. */
-export function mainValue(habit: Pick<Habit, 'unit'>, amount: number | null): number | null {
+/**
+ * How the amount of a habit is typed: its decimals and the factor to what is stored (R25). Dollars
+ * are typed with two decimals and stored in cents; pesos and every other unit are whole.
+ */
+export function typedAmount({ unit, currency }: Pick<Habit, 'unit' | 'currency'>) {
+  const factor = moneyFactor(unit, currency ?? 'cop');
+  return { decimals: factor === 1 ? 0 : 2, factor };
+}
+
+/** Whether a typed amount can be saved: from zero up, with no decimals where the unit is whole. */
+export function isAmount(
+  habit: Pick<Habit, 'unit' | 'currency'>,
+  typed: number | null,
+): typed is number {
+  return (
+    typed !== null && typed >= 0 && (typedAmount(habit).decimals > 0 || Number.isInteger(typed))
+  );
+}
+
+/**
+ * The main value of a timed log as it is stored, from the amount typed; null when the minutes are
+ * it. Timing a yes or no is a yes.
+ */
+export function mainValue(
+  habit: Pick<Habit, 'unit' | 'currency'>,
+  typed: number | null,
+): number | null {
   if (habit.unit === 'minutes') return null;
-  return habit.unit === 'yes_no' ? 1 : amount;
+  if (habit.unit === 'yes_no') return 1;
+  return typed === null ? null : Math.round(typed * typedAmount(habit).factor);
 }

@@ -188,8 +188,10 @@ page, with a filter by source. Each says so when it has no times.
 
 - "Log time" (`RegisterTimeDialog`) asks first for the habit and how to log it.
   "Time it now" starts the run from there, with no second step (the progress
-  says 1 of 1); "Already done" goes on to a second step with the minutes and
-  the amount side by side, then the moment and the note. The habit is a
+  says 1 of 1); "Already done" goes on to a second step with the minutes, the
+  amount and the moment in two columns, then the note. An amount in dollars is
+  typed with decimals and stored in cents (R25), here, in the stop sheet and in
+  the edit of a past time. The habit is a
   dropdown with a search box, which also looks in the area, category and
   subcategory, and a list that scrolls. The button stays disabled until a habit
   is picked; a habit that takes no time today shows disabled with the reason.

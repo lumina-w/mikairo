@@ -1,12 +1,4 @@
-import {
-  Button,
-  NumberWithUnit,
-  RadioCardGroup,
-  SelectField,
-  StepDialog,
-  StepDialogFields,
-  Text,
-} from '@mikairo/ui';
+import { Button, NumberWithUnit, RadioCardGroup, SelectField, StepDialog, Text } from '@mikairo/ui';
 import { ArrowRight, Check, PencilLine, Play, Timer } from 'lucide-react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -15,7 +7,12 @@ import type { Branch } from '@/features/habits/habit-list/habit-groups';
 import { disabledBy } from '@/features/stopwatch/disabled-by';
 import { categoryOf } from '@/features/stopwatch/habit-category';
 import { LogFields } from '@/features/stopwatch/log-fields';
-import { asksAmount, mainValue, MAX_RUN_MINUTES } from '@/features/stopwatch/stopwatch-time';
+import {
+  asksAmount,
+  isAmount,
+  mainValue,
+  MAX_RUN_MINUTES,
+} from '@/features/stopwatch/stopwatch-time';
 import type { StopInput } from '@/features/stopwatch/use-stopwatch';
 import type { components } from '@/shared/api/schema.gen';
 
@@ -75,9 +72,7 @@ export function RegisterTimeDialog({
     if (block) return block;
     if (step === 'habit' || mode === 'now') return undefined;
     if (!validMinutes(minutes)) return t('register.minutesMissing');
-    return asksAmount(item) && (value === null || value < 0)
-      ? t('stopSheet.valueMissing')
-      : undefined;
+    return asksAmount(item) && !isAmount(item, value) ? t('stopSheet.valueMissing') : undefined;
   };
   const problem = problemOf(habit);
 
@@ -117,7 +112,6 @@ export function RegisterTimeDialog({
   return createPortal(
     <StepDialog
       open
-      compact
       title={t('register.title')}
       closeLabel={t('register.close')}
       busy={saving}

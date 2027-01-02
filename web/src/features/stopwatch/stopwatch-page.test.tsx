@@ -356,6 +356,27 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
     });
   });
 
+  it.each([
+    { currency: 'usd', typed: '20,5', stored: 2050 },
+    { currency: 'cop', typed: '20000', stored: 20000 },
+  ] as const)('stores the amount of a run in $currency as the API does', async (money) => {
+    await db.habits.put({ ...guitar, unit: 'money', currency: money.currency });
+    await openRun({ habit: guitar.id });
+    const { user } = renderStopwatch();
+    await user.click(await screen.findByRole('button', { name: 'Terminar y guardar' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Registrar el tiempo' });
+    await user.type(within(sheet).getByRole('textbox', { name: /Cantidad/ }), money.typed);
+    await user.click(within(sheet).getByRole('button', { name: 'Guardar' }));
+    await waitFor(async () =>
+      expect(await runEntries()).toEqual([expect.objectContaining({ value: money.stored })]),
+    );
+    const [entry] = await runEntries();
+    expect(await db.habit_logs.get(entry!.log_id as string)).toMatchObject({
+      value: money.stored,
+      extra_value: 23,
+    });
+  });
+
   it('leaves the run without saving only after the warning', async () => {
     await openRun();
     const { user } = renderStopwatch();
@@ -580,6 +601,29 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
       expect(await screen.findByText('Registraste 25 minutos de Guitarra.')).toBeInTheDocument();
     });
 
+    it.each([
+      { currency: 'usd', typed: '20,5', stored: 2050 },
+      { currency: 'cop', typed: '20000', stored: 20000 },
+    ] as const)('stores an amount in $currency as the API does', async (money) => {
+      await db.habits.put({ ...guitar, unit: 'money', currency: money.currency });
+      const { user } = renderStopwatch();
+      const dialog = await openDialog(user);
+      await pickHabit(user, dialog, /^Guitarra/);
+      await user.click(within(dialog).getByRole('radio', { name: 'Ya lo hice' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
+      await user.type(
+        await within(dialog).findByRole('textbox', { name: /Minutos a registrar/ }),
+        '25',
+      );
+      await user.type(within(dialog).getByRole('textbox', { name: /Cantidad/ }), money.typed);
+      await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+      await waitFor(async () =>
+        expect(await db.habit_logs.toArray()).toMatchObject([
+          { value: money.stored, extra_value: 25 },
+        ]),
+      );
+    });
+
     it('only logs minutes already done while a run is open elsewhere', async () => {
       await openRun({}, false);
       const { user } = renderStopwatch();
@@ -606,7 +650,7 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
           HttpResponse.json({
             ...today,
             date: localToday,
-            habits: habits.map(([habit, patch]) => ({
+            habits: habits.map(([habit, patch]): Today['habits'][number] => ({
               ...item!,
               ...patch,
               today: { ...item!.today, day_state: null },
