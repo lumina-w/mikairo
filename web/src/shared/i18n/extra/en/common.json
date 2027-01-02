@@ -223,5 +223,29 @@
     "clear": "Clear filters",
     "close": "Close",
     "chip": "{{filter}}: {{value}}"
+  },
+  "timerLock": {
+    "title": "Leave without saving?",
+    "time": "This time will not count.",
+    "cost": {
+      "none": "You lose no coins.",
+      "free": "It has been less than a minute: leaving costs no coins.",
+      "known": {
+        "now_one": "You also lose {{count}} coin.",
+        "now_other": "You also lose {{count}} coins.",
+        "later_one": "You also lose {{count}} coin, taken when it syncs.",
+        "later_other": "You also lose {{count}} coins, taken when it syncs."
+      },
+      "unknown": {
+        "now": "You also lose coins.",
+        "later": "You also lose coins, taken when it syncs."
+      }
+    },
+    "stay": "Keep going",
+    "leave": "Leave and lose the time",
+    "leaving": "Leaving",
+    "close": "Close",
+    "left": "You left without saving the time.",
+    "failed": "We could not close the timer. Try again."
   }
 }

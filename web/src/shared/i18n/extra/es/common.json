@@ -222,5 +222,29 @@
     "clear": "Quitar filtros",
     "close": "Cerrar",
     "chip": "{{filter}}: {{value}}"
+  },
+  "timerLock": {
+    "title": "¿Salir sin guardar?",
+    "time": "Este tiempo no se va a contar.",
+    "cost": {
+      "none": "No pierdes monedas.",
+      "free": "Llevas menos de un minuto: salir no te cuesta monedas.",
+      "known": {
+        "now_one": "Además, pierdes {{count}} moneda.",
+        "now_other": "Además, pierdes {{count}} monedas.",
+        "later_one": "Además, pierdes {{count}} moneda, que se descuenta cuando se sincronice.",
+        "later_other": "Además, pierdes {{count}} monedas, que se descuentan cuando se sincronice."
+      },
+      "unknown": {
+        "now": "Además, pierdes monedas.",
+        "later": "Además, pierdes monedas, que se descuentan cuando se sincronice."
+      }
+    },
+    "stay": "Seguir",
+    "leave": "Salir y perder el tiempo",
+    "leaving": "Saliendo",
+    "close": "Cerrar",
+    "left": "Saliste sin guardar el tiempo.",
+    "failed": "No pudimos cerrar el tiempo. Inténtalo de nuevo."
   }
 }
