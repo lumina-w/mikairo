@@ -196,6 +196,12 @@ day of a week of the user (R12) or of a calendar month, quarter or year.
   them, or 90% rounded up; a result pooled from days or from the quarters of a
   year always takes 90%. Reports stored before 01-01-2027 lack it and answer
   `null` until something rebuilds them; no migration fills it.
+- `manage.py recalculate_reports [--user <id>]` builds the stored reports again
+  (`reports/services/recalculation.py`) and prints what would change, without
+  saving. `--apply required` only fills `required` from the figures each report
+  already tells, and leaves it `null` where it would contradict the stored
+  result; `--apply all` saves the rebuilt report. Both keep `read_at`, send no
+  notice and never delete a report.
 - A habit whose horizon has no result and no day results in the period
   (archived, ended or not started) is left out; only a habit whose
   frequency has neither horizon is listed as `not_evaluated`.

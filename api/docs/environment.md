@@ -23,6 +23,7 @@ production.
 - [Gamification parameters](#gamification-parameters)
 - [Security and audit](#security-and-audit)
   - [Demo account](#demo-account)
+  - [Recalculate stored reports](#recalculate-stored-reports)
   - [Local Lúmina OS integration](#local-lúmina-os-integration)
 - [Sync, exports and limits](#sync-exports-and-limits)
 - [Deployment, proxy and backups](#deployment-proxy-and-backups)
@@ -177,6 +178,10 @@ each of local, `stg` and `prod`):
 ### Demo account
 
 `bash scripts/compose.sh exec api python manage.py seed_demo` rebuilds one fictitious account, `demo@example.com`, with four months of use in every module and more than fifty habits, several in one subcategory. Its password is `PASSWORD` in `api/core/management/commands/seed_demo.py`. It runs only with `DEBUG` on, takes several minutes and touches no other account. Its free hours, from the day it is built on, are filled with blocks of one habit, so a session can start at any time except during an event without a habit; `seed_demo --open-blocks` only adds those blocks to the existing account, keeping its data. It stays until the owner says when to remove it (`ROADMAP.md`).
+
+### Recalculate stored reports
+
+`bash scripts/compose.sh exec api python manage.py recalculate_reports` prints what the stored reports would change if they were built again, and saves nothing. `--user <id>` limits it to one account, `--apply required` fills only the times each habit needs, and `--apply all` saves the whole rebuilt report (`api/docs/flows/17-reports.md`).
 
 ### Local Lúmina OS integration
 

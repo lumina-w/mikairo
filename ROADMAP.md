@@ -411,7 +411,10 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
       01-01-2027), so each one has its minimum marked. Never run: the `reports`
       and contract tests, mypy, ruff, `pnpm run web:types` (the types and the
       examples of the mocks were edited by hand) and `report-organize.test.ts`.
-      Reports stored before it show no mark until they are rebuilt.
+      Reports stored before it show no mark until they are rebuilt:
+      `manage.py recalculate_reports` previews it (01-01-2027). Left: the owner
+      chooses what `--apply` saves, run it on each environment after the deploy,
+      and run `test_recalculation.py`, mypy and ruff, never run.
     - `GroupResultCard`, now only in the page of a label, draws not approved in
       red once the period closed and in amber while it runs, with a bar and the
       90% mark (approved on 01-01-2027). That page only reads open periods today,
