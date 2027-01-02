@@ -629,27 +629,28 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
     columns. Two fixes: the horizon shows the dates of the chosen goal, and a habit
     of a checkpoint shows its period, or a sentence without dates when they cannot
     be read.
-  - **Dialogs, left:** remove `compact` from `habit-dialog-frame.tsx` and
-    `habit-form-dialog.tsx` when the new `StepDialog` lands. Measure the name page
-    with two rows of labels (about 362 px estimated for 346 px) and the measure
-    page with the horizon; splitting a page needs the owner. Add the wide calendar
-    edit to `habit-dialog.no-scroll.spec.ts`.
-  - **Detail (`detail/`), written, stopped before its last review:** tabs Summary,
+  - **Dialogs, left:** the owner decides the name page of a calendar habit in
+    edit: with 3 labels or more it does not fit (374 px calculated for 354 px) and
+    is split. Proposed: the goal beside the description and the labels below, at
+    full width. The other pages fit by calculation; measure them on screen, above
+    all the amounts of a habit to quit with the horizon (350 px).
+  - **Detail (`detail/`), written and reviewed by reading:** tabs Summary,
     Progress, History and Plan (calendar habits). Summary has the state, three
     figures, the horizon, what it feeds and the rules. Progress has the period
     arrows and the filter button, compliance against the period before, total,
     times at the ideal, a chart with axis, minimum and ideal, a day map and the
     best weekdays. History is one list, a row per period, that opens its logs.
-  - **Detail, left:** read the whole draft first; open its short chart and list in
-    `habit-summary-dialog.tsx` (the version of `page/`); apply `docs-changes.md`.
-    The detail dialog of Today has to look the same as now. Then delete what
-    nothing uses.
-  - Change the dropdown of the other two histories that use
-    `use-history-filter.tsx` (a label and the session plans of a habit) to the
-    filter button of `history-filter.tsx`, once Goals commits it.
-  - Fix the fast refresh warnings of `habit-plan-overview.tsx` and
-    `habit-panels.tsx`. Find the 4 failures not identified of the docs rules of
-    `ui` (1093 passed, 8 failed; 2 were a stray folder and 2 timeouts).
+  - **Detail, left:** apply `docs-changes.md` and delete `use-history-filter.tsx`.
+    `detail/` also has the final `habit-summary-dialog.tsx` (with Reactivate) and
+    the filter button in the page of a label and the session plans. Starting
+    files `label-page.tsx` and `router.tsx` had changes of other sessions. The
+    detail dialog of Today has to look the same as now. On screen: the row of tabs
+    on a phone, the axis with large amounts, the day map beside the weekdays and
+    the height of the summary dialog.
+  - Take the re-export of `habitPlanPath` out of `habit-plan-overview.tsx` once
+    Today and Sessions import it from `habit-plan-path.ts`.
+  - Find the 4 failures not identified of the docs rules of `ui` (1093 passed, 8
+    failed; 2 were a stray folder and 2 timeouts).
   - Open `HabitSummaryDialog` from Goals, Vision and the page of a label, once it
     is tested. Update flow 07, `web/docs/frontend-architecture.md` and this file.
   - Then types, lint, unit tests, docs rules and the end-to-end specs of Habits,
