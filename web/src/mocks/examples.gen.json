@@ -6807,7 +6807,8 @@
             "subgoal_failed": -180
           }
         },
-        "horizon_bonus_coins": 100
+        "horizon_bonus_coins": 100,
+        "focus_leave_coins": 2
       }
     }
   },
@@ -6907,7 +6908,8 @@
               "subgoal_failed": -180
             }
           },
-          "horizon_bonus_coins": 100
+          "horizon_bonus_coins": 100,
+          "focus_leave_coins": 2
         }
       }
     }
@@ -6973,7 +6975,8 @@
             "subgoal_failed": -180
           }
         },
-        "horizon_bonus_coins": 100
+        "horizon_bonus_coins": 100,
+        "focus_leave_coins": 2
       }
     }
   },

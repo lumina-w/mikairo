@@ -2211,7 +2211,7 @@ export interface paths {
     put?: never;
     /**
      * Add an image
-     * @description Up to three per objective (`image_limit_reached` with `limit`); same rules as the cover.
+     * @description Up to three per objective (`image_limit_reached` with `limit`); the file follows the rules of the cover. Its title and its description are mandatory.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -2255,7 +2255,7 @@ export interface paths {
     head?: never;
     /**
      * Describe an image
-     * @description The title and the description of an image of an objective, both optional; `null` or an empty text takes one out. The cover has none (`not_found`). Answers the objective.
+     * @description The title and the description of an image of an objective. One that is not sent keeps its value, and neither can end up empty (`validation_error`): an image saved before they were mandatory takes both at once. The cover has none (`not_found`). Answers the objective.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -3223,9 +3223,11 @@ export interface paths {
     put?: never;
     /**
      * Throw the run away without a log
-     * @description **Permission:** Authenticated user; the resource must belong to them.
+     * @description Deducts `focus_leave_coins` once (never below zero) unless the run started less than 60 seconds ago, by wall clock. A discard pushed by sync is measured at its `updated_at`.
      *
-     *     **Rules:** R28.
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rules:** R18, R28.
      *
      *     **Rate limit scope:** `user`.
      */
@@ -3309,7 +3311,7 @@ export interface paths {
     };
     /**
      * List sessions
-     * @description `from` and `to` are local dates of `started_at`, at most 366 days apart. Newest first.
+     * @description `from` and `to` are local dates of `started_at`, at most 366 days apart. Newest first. Sessions left without saving are listed only with `status=abandoned`.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -3348,7 +3350,9 @@ export interface paths {
     post?: never;
     /**
      * Delete a session (tombstone)
-     * @description **Permission:** Authenticated user; the resource must belong to them.
+     * @description Deleting an open session is leaving it without saving (R18); a closed one costs nothing.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
      *
      *     **Rate limit scope:** `user`.
      */
@@ -3356,10 +3360,12 @@ export interface paths {
     options?: never;
     head?: never;
     /**
-     * Close, interrupt or edit a session
-     * @description **Permission:** Authenticated user; the resource must belong to them.
+     * Close, interrupt, leave or edit a session
+     * @description `status` `abandoned` with `ended_at` leaves an open session without saving: no focused time, out of every total and list, and `focus_leave_coins` deducted once (never below zero) unless `ended_at` is less than 60 seconds after `started_at` or the habit is archived. Repeating it changes nothing; a closed session, or another change of an abandoned one, answers `validation_error` on `status`.
      *
-     *     **Rules:** R16.
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rules:** R16, R18.
      *
      *     **Rate limit scope:** `user`.
      */
@@ -3621,7 +3627,7 @@ export interface paths {
     };
     /**
      * Coin transactions
-     * @description Newest first, by page. `kind` keeps one group of reasons: `habits` (`habit_*`), `goals` (`goal_approved`, `goal_failed`), `purchases` (`freeze_purchase`, `goal_lock_repurchase`) or `bonuses` (`horizon_bonus`, `adjustment`).
+     * @description Newest first, by page. `kind` keeps one group of reasons: `habits` (`habit_*`, `focus_left`), `goals` (`goal_approved`, `goal_failed`), `purchases` (`freeze_purchase`, `goal_lock_repurchase`) or `bonuses` (`horizon_bonus`, `adjustment`).
      *
      *     **Permission:** Authenticated user.
      *
@@ -4038,12 +4044,15 @@ export interface components {
      * @enum {string}
      */
     HorizonResult: 'open' | 'approved' | 'failed' | 'dropped';
-    /** @enum {string} */
-    FocusStatus: 'in_progress' | 'completed' | 'interrupted';
+    /**
+     * @description `completed` and `interrupted` keep their focused time; `abandoned` was left without saving, keeps none and counts in no total (R16).
+     * @enum {string}
+     */
+    FocusStatus: 'in_progress' | 'completed' | 'interrupted' | 'abandoned';
     /** @enum {string} */
     FocusSource: 'timer' | 'manual';
     /**
-     * @description Flow 19: habit periods pay `habit_minimum`, `habit_partial` or `habit_target` and deduct `habit_failed`; `horizon_bonus` is the coins of an approved implementation horizon when three freezes are held.
+     * @description Flow 19: habit periods pay `habit_minimum`, `habit_partial` or `habit_target` and deduct `habit_failed`; `horizon_bonus` is the coins of an approved implementation horizon when three freezes are held. `focus_left` deducts for a stopwatch run or focus session left without saving, and carries its `habit` (R18).
      * @enum {string}
      */
     CoinReason:
@@ -4056,7 +4065,8 @@ export interface components {
       | 'goal_lock_repurchase'
       | 'adjustment'
       | 'goal_approved'
-      | 'goal_failed';
+      | 'goal_failed'
+      | 'focus_left';
     /**
      * @description A group of coin movements, by reason (flow 19 decision 9).
      * @enum {string}
@@ -4971,6 +4981,14 @@ export interface components {
     ObjectiveDrop: {
       note?: string | null;
     };
+    ObjectiveImageUpload: {
+      /** Format: binary */
+      image: string;
+      /** @description What the image is. */
+      title: string;
+      /** @description Why it is there. */
+      description: string;
+    };
     /** @enum {string} */
     ObjectivePriority: 'high' | 'normal' | 'low';
     ObjectiveReading: {
@@ -5462,8 +5480,8 @@ export interface components {
       readonly description: string | null;
     };
     VisionImageUpdate: {
-      title?: string | null;
-      description?: string | null;
+      title?: string;
+      description?: string;
     };
     VisionImageUpload: {
       /** Format: binary */
@@ -7299,7 +7317,7 @@ export interface components {
       /** Format: date-time */
       updated_at: string;
     };
-    /** @description Full session state pushed through `/sync/push`. A new session follows the block rule of `FocusSessionCreate`; `focused_seconds` stops at the block's end. */
+    /** @description Full session state pushed through `/sync/push`. A new session follows the block rule of `FocusSessionCreate`; `focused_seconds` stops at the block's end. `abandoned` leaves the session without saving at `ended_at`, stores no time and costs coins after the first minute (R18). */
     FocusSessionSync: {
       /** Format: uuid */
       id: string;
@@ -7368,10 +7386,10 @@ export interface components {
       /** Format: date-time */
       updated_at: string;
     };
-    /** @description Closes (`completed`), interrupts (`interrupted`) or edits a session. `focused_seconds <= ended_at - started_at` (R16), and no further than the end of the session's block (flow 16, decision 3). */
+    /** @description Closes (`completed`), interrupts (`interrupted`) or edits a session. `focused_seconds <= ended_at - started_at` (R16), and no further than the end of the session's block (flow 16, decision 3). `abandoned` with `ended_at` leaves an open session without saving, and the other fields are ignored. */
     FocusSessionUpdate: {
       /** @enum {string} */
-      status?: 'completed' | 'interrupted';
+      status?: 'completed' | 'interrupted' | 'abandoned';
       /** Format: date-time */
       ended_at?: string;
       focused_seconds?: number;
@@ -7416,6 +7434,8 @@ export interface components {
       goal_coins: components['schemas']['GoalCoins'];
       /** @description Coins of an approved implementation horizon when the user already holds the maximum of freezes. */
       horizon_bonus_coins: number;
+      /** @description Coins deducted when an open stopwatch run or focus session is left without saving, after its first minute (R18). */
+      focus_leave_coins: number;
     };
     CoinTransaction: {
       /** Format: uuid */
@@ -15054,7 +15074,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'multipart/form-data': components['schemas']['VisionImageUpload'];
+        'multipart/form-data': components['schemas']['ObjectiveImageUpload'];
       };
     };
     responses: {
@@ -19852,7 +19872,8 @@ export interface operations {
            *           "subgoal_failed": -180
            *         }
            *       },
-           *       "horizon_bonus_coins": 100
+           *       "horizon_bonus_coins": 100,
+           *       "focus_leave_coins": 2
            *     }
            */
           'application/json': components['schemas']['Wallet'];
@@ -20005,7 +20026,8 @@ export interface operations {
            *             "subgoal_failed": -180
            *           }
            *         },
-           *         "horizon_bonus_coins": 100
+           *         "horizon_bonus_coins": 100,
+           *         "focus_leave_coins": 2
            *       }
            *     }
            */
@@ -20096,7 +20118,8 @@ export interface operations {
            *           "subgoal_failed": -180
            *         }
            *       },
-           *       "horizon_bonus_coins": 100
+           *       "horizon_bonus_coins": 100,
+           *       "focus_leave_coins": 2
            *     }
            */
           'application/json': components['schemas']['Wallet'];
