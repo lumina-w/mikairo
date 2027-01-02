@@ -59,6 +59,8 @@ export interface MetricDraft {
 export interface GoalDraft {
   /** The objective of the vision it is for, or empty. It decides the area. */
   objective: string;
+  /** The main objective of the quarter a new month hangs from, when no objective of the year has it. */
+  quarter?: string;
   area: string;
   category: string;
   title: string;

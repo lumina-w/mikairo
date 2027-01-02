@@ -15,6 +15,7 @@ import { inClosingWindow } from '@/features/goals/goal-periods';
 import { isBehind, recordable, standingOf } from '@/features/goals/goal-standing';
 import type { Goal } from '@/features/goals/use-goals';
 import { useGoalPeriod } from '@/features/goals/use-goal-period';
+import { useGoalQuarter } from '@/features/goals/use-goal-quarter';
 import { useGoalPlaces } from '@/features/goals/use-goal-places';
 import { RestoreGoalButton } from '@/features/goals/restore-goal-button';
 import type { LocalDate } from '@/shared/lib/dates';
@@ -65,6 +66,7 @@ export function GoalCard({
 }) {
   const { t } = useTranslation('goals');
   const placesOf = useGoalPlaces();
+  const quarterOf = useGoalQuarter();
   const amountOf = useMetricAmount();
   const period = useGoalPeriod(today);
   const moment = period.moment(goal);
@@ -117,6 +119,9 @@ export function GoalCard({
     );
   else if (goal.status === 'archived')
     action = <RestoreGoalButton goal={goal} online={online} fullWidth={list} onError={onError} />;
+  const inQuarter = quarterOf(goal);
+  // The line of what it is for already names the quarterly objective above it.
+  const stepOf = inQuarter?.goal && inQuarter.goal === goal.parent ? undefined : parentTitle;
   const shared = {
     as: 'li' as const,
     title: goal.title,
@@ -135,9 +140,14 @@ export function GoalCard({
         content: <GoalMeasureInfo goal={goal} today={today} />,
       },
     },
-    objective: goal.objective
-      ? { icon: Telescope, label: t('card.for', { objective: goal.objective.title }) }
-      : { label: t('card.noObjective'), muted: true },
+    objective: inQuarter
+      ? {
+          icon: Telescope,
+          label: t('card.forQuarter', { objective: inQuarter.title, quarter: inQuarter.quarter }),
+        }
+      : goal.objective
+        ? { icon: Telescope, label: t('card.for', { objective: goal.objective.title }) }
+        : { label: t('card.noObjective'), muted: true },
     status,
     statusLabel: label,
     ...(isBehind(goal, today) ? { atRiskLabel: t('card.behind') } : {}),
@@ -161,7 +171,7 @@ export function GoalCard({
         summary,
         valueText: t('card.progress', { progress }),
       }}
-      {...(parentTitle ? { note: t('card.stepOf', { goal: parentTitle }) } : note ? { note } : {})}
+      {...(stepOf ? { note: t('card.stepOf', { goal: stepOf }) } : note ? { note } : {})}
     />
   );
 }

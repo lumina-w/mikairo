@@ -218,7 +218,7 @@
     "fullBody": "That is the most a period takes. Choose another one or review the ones you have.",
     "fullOpen": "See the goals",
     "objective": "Objective",
-    "objectiveHint": "The one of your vision it helps. It decides the area.",
+    "objectiveHint": "The one of your vision it helps, or a main one of the quarter. It decides the area.",
     "noCategory": "No category",
     "areaFixed": "Area: {{area}}",
     "opensOn": "For an objective, the goal of that period can be created from {{date}}.",
@@ -400,7 +400,8 @@
       "until": "Until {{date}}",
       "minimum": "At their minimum",
       "of": "of {{total}}"
-    }
+    },
+    "ofQuarter": "Objective of quarter {{quarter}}"
   },
   "description": "What you commit to achieve this month and this week.",
   "archived": {
@@ -429,7 +430,8 @@
     "make": "Make it a main objective",
     "makeHint": "It gives or takes coins when it closes",
     "late_one": "{{count}} late task",
-    "late_other": "{{count}} late tasks"
+    "late_other": "{{count}} late tasks",
+    "expected": "{{objective}}: {{value}}"
   },
   "views": {
     "week": "Week",
@@ -488,7 +490,9 @@
     "closeShort": "Close",
     "recordShort": "Record",
     "actionOf": "{{action}}: {{goal}}",
-    "measure": "How {{goal}} is measured"
+    "measure": "How {{goal}} is measured",
+    "forQuarter": "For: {{objective}} (quarter {{quarter}})",
+    "ofQuarter": "{{objective}} (quarter {{quarter}})"
   },
   "measure": {
     "approval": "How this goal is approved",

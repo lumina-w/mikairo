@@ -97,6 +97,8 @@ def _values(metric: GoalMetric, days: list[date]) -> list[int]:
         return _done_share(goal, task_rows(goal), days)
     if source == ProcessSource.SAVINGS_TOTAL:
         return _saved(goal, days)
+    if metric.habit_id is None:
+        return []
     habit = Habit.objects.filter(id=metric.habit_id).select_related("user").first()
     if habit is None:
         return []

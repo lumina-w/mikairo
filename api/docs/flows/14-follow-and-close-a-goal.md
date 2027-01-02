@@ -169,7 +169,9 @@ for each user:
   chart and where it comes from), Habits, Plan (parts,
   steps, tasks, routine, habit plans) and Closing (how it would end today; once
   closed, the result, the coins and what comes next). Goals, habits and
-  objectives open in their summary.
+  objectives open in their summary. What it leads to is the whole path, here and
+  in the summary dialog: the objective of the year, what its quarter expects or
+  the quarterly objective, and the month of a week.
 - **Metrics in the summary dialog** (owner, 01-01-2027): one metric at a time,
   with a selector when the goal and its parts have several. A sentence says its
   value, its target and whether it reached its minimum; under it, its chart as

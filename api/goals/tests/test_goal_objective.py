@@ -3,11 +3,14 @@
 import uuid
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from categories.models import LifeCategory
 from goals.models import Goal
-from vision.models import Objective
+from vision.models import Checkpoint, Objective
 from vision.tests.test_vision_api import (  # noqa: F401
     API,
     clock,
@@ -111,6 +114,100 @@ class TestCreate:
 
     def test_requires_a_session(self, july):
         assert month(APIClient(), objective=str(uuid.uuid4())).status_code in (401, 403)
+
+
+def expects(target, **stage):
+    Checkpoint.objects.filter(id=target["checkpoints"][0]["id"]).update(
+        **{"expected_value": None, "expected_text": None, **stage}
+    )
+
+
+def quarter_in(client, goal):
+    """What the list and the goal itself say of its quarter."""
+    [row] = [g for g in client.get(f"{API}/goals").json() if g["id"] == goal["id"]]
+    assert row["quarter"] == client.get(f"{API}/goals/{goal['id']}").json()["quarter"]
+    return row["quarter"]
+
+
+class TestQuarter:
+    """What each goal is for in its quarter."""
+
+    def test_the_stage_of_its_objective_by_the_date(self, july, auth_client):
+        target = objective(auth_client)
+        july()
+        goal = month(auth_client, objective=target["id"]).json()
+        Goal.objects.filter(id=goal["id"]).update(checkpoint=None)
+        expects(target, expected_text="Correr un medio maratón")
+        assert quarter_in(auth_client, goal) == {
+            "period_start": JULY,
+            "goal": None,
+            "checkpoint": target["checkpoints"][0]["id"],
+            "title": "Correr un medio maratón",
+            "expected_value": None,
+            "unit": target["unit"],
+            "currency": target["currency"],
+        }
+        expects(target, expected_value=5000)
+        found = quarter_in(auth_client, goal)
+        assert (found["title"], found["expected_value"], found["unit"]) == (None, 5000, "times")
+
+    def test_nothing_expected_of_the_quarter(self, july, auth_client):
+        target = objective(auth_client)
+        july()
+        goal = month(auth_client, objective=target["id"]).json()
+        free = month(auth_client, area="work").json()
+        expects(target)
+        assert quarter_in(auth_client, goal) is None
+        assert quarter_in(auth_client, free) is None
+        expects(target, expected_text="Otra", span="half_year")
+        assert quarter_in(auth_client, goal) is None
+
+    def test_the_quarterly_objective_it_became(self, july, auth_client, clock):  # noqa: F811
+        target = objective(auth_client)
+        quarter = quarter_of(auth_client, clock, target)
+        july()
+        assert quarter["quarter"] is None
+        goal = month(auth_client, objective=target["id"]).json()
+        week = month(auth_client, horizon="weekly", period_start=WEEK, objective=target["id"])
+        for row in (goal, week.json()):
+            found = quarter_in(auth_client, row)
+            assert (found["goal"], found["title"]) == (quarter["id"], quarter["title"])
+            assert found["checkpoint"] == target["checkpoints"][0]["id"]
+
+    def test_a_main_objective_of_no_year(self, july, auth_client, clock):  # noqa: F811
+        clock(2027, 6, 28)
+        main = month(auth_client, horizon="quarterly", area="work").json()
+        july()
+        goal = month(auth_client, parent=main["id"]).json()
+        week = month(auth_client, horizon="weekly", period_start=WEEK, parent=goal["id"]).json()
+        for row in (goal, week):
+            assert row["objective"] is None
+            found = quarter_in(auth_client, row)
+            assert (found["goal"], found["checkpoint"]) == (main["id"], None)
+        Goal.objects.filter(id=main["id"]).update(deleted_at=timezone.now())
+        assert quarter_in(auth_client, goal) is None
+
+    def test_a_main_objective_of_another_user(
+        self, july, auth_client, clock, django_user_model  # noqa: F811
+    ):
+        clock(2027, 6, 28)
+        main = month(auth_client, horizon="quarterly", area="work").json()
+        stranger = django_user_model.objects.create_user(email="otra@example.com", password="x")
+        Goal.objects.filter(id=main["id"]).update(user=stranger)
+        july()
+        assert month(auth_client, parent=main["id"]).status_code == 404
+
+    def test_more_goals_take_no_more_queries(self, july, auth_client):
+        target = objective(auth_client)
+        july()
+        month(auth_client, objective=target["id"])
+        with CaptureQueriesContext(connection) as one:
+            auth_client.get(f"{API}/goals")
+        for over in ({}, {"horizon": "weekly", "period_start": WEEK}):
+            assert month(auth_client, objective=target["id"], **over).status_code == 201
+        with CaptureQueriesContext(connection) as many:
+            auth_client.get(f"{API}/goals")
+        assert len(many) == len(one)
 
 
 class TestChange:

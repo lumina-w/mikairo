@@ -9547,6 +9547,7 @@ paths:
                 parent_title: null
                 checkpoint: null
                 objective: null
+                quarter: null
                 title: Correr una carrera de diez kilómetros
                 why: Quiero sentirme fuerte
                 verification: El registro oficial de la carrera
@@ -18169,6 +18170,7 @@ components:
       - parent_title
       - checkpoint
       - objective
+      - quarter
       - title
       - why
       - verification
@@ -18230,6 +18232,12 @@ components:
           - $ref: '#/components/schemas/GoalRef'
           - type: 'null'
           description: The objective of the year it is for (R34).
+        quarter:
+          oneOf:
+          - $ref: '#/components/schemas/GoalQuarter'
+          - type: 'null'
+          description: What a month or a week is for in the quarter it starts in (R34), or null when nothing says it.
+            Always null in a quarterly goal.
         title:
           type: string
           maxLength: 80
@@ -18316,6 +18324,55 @@ components:
           type: string
           format: date-time
           readOnly: true
+      additionalProperties: false
+    GoalQuarter:
+      type: object
+      description: The quarterly objective above a goal, or the quarter checkpoint of its objective of the year with the
+        quarterly objective it became (R34).
+      required:
+      - period_start
+      - goal
+      - checkpoint
+      - title
+      - expected_value
+      - unit
+      - currency
+      properties:
+        period_start:
+          type: string
+          format: date
+          description: First day of the quarter.
+        goal:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The quarterly objective, a goal of horizon `quarterly`.
+        checkpoint:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The quarter checkpoint of the objective of the year.
+        title:
+          type:
+          - string
+          - 'null'
+          description: Title of the quarterly objective, or what the checkpoint expects in words.
+        expected_value:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: What a checkpoint that is not a quarterly objective expects, in `unit`.
+        unit:
+          oneOf:
+          - $ref: '#/components/schemas/MetricUnit'
+          - type: 'null'
+        currency:
+          oneOf:
+          - $ref: '#/components/schemas/Currency'
+          - type: 'null'
       additionalProperties: false
     GoalRef:
       type: object

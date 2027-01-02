@@ -145,7 +145,8 @@ them offline.
 - Up to 3 parent goals per horizon and period; sub-goals do not count against
   it; a deleted goal frees its place.
 - A goal for an objective: its area, checkpoint and goal above, and what
-  follows when it changes (`goals/tests/test_goal_objective.py`).
+  follows when it changes, and what it is for in its quarter
+  (`goals/tests/test_goal_objective.py`).
 - Current and next period accepted, past and later periods refused, for the
   three horizons and both week start days.
 - A locked monthly horizon refuses monthly goals and accepts weekly ones.
@@ -176,6 +177,10 @@ them offline.
     month has no goal, and counts neither for the limit nor for the empty week.
     A past period keeps its goals with their result, archived ones included.
   - The goals to close come first in the current period, whatever their period.
+  - A card or a line says what the goal is for: "For: Run 21 km (quarter 1)",
+    from `quarter` (R34); only the objective of the year when the quarter says
+    nothing; "No objective" without either. A checkpoint with a number is named
+    after its objective ("Run a marathon: 21 km").
   - Each section has its own filters, grouping, order and, from 1280 px, cards
     or a list, as each section of habits in Today.
   - "Create goal" opens the form with the horizon and the period on screen, or
@@ -195,6 +200,10 @@ them offline.
   found by name in one list, and the chosen ones stay under the field, each
   with a button that removes it. A step opens once the earlier ones are
   complete, and closing with something filled in asks first.
+  - "Objective" offers the open objectives of the year and, in a month, the
+    quarterly objectives of its quarter that come from none. Those are sent as
+    `parent`. Editing cannot change to one of them: the API has no `parent` in
+    `PATCH`.
 - `/goals/:id/edit`: the same dialog over the goal, with only what an edit can
   change (goal and reason) and a note that says why once the period started.
 

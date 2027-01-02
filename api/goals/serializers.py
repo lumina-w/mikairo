@@ -16,6 +16,7 @@ from core.enums import (
 )
 from core.time import local_today
 from goals.models import Goal, GoalMetric, MetricReading
+from goals.selectors.goals import quarter_of
 from goals.services.closing import period_habit_ids
 from goals.services.progress import closing_ends_on, expected_pct, reached_minimum, reached_target
 from habits.serializers import MAX_QUANTITY
@@ -190,12 +191,25 @@ class GoalRefSerializer(serializers.Serializer):
     title = serializers.CharField()
 
 
+class GoalQuarterSerializer(serializers.Serializer):
+    """What a month or a week is for in its quarter (R34)."""
+
+    period_start = serializers.DateField()
+    goal = serializers.UUIDField(allow_null=True)
+    checkpoint = serializers.UUIDField(allow_null=True)
+    title = serializers.CharField(allow_null=True)
+    expected_value = serializers.IntegerField(allow_null=True)
+    unit = serializers.ChoiceField(choices=MetricUnit.choices, allow_null=True)
+    currency = serializers.ChoiceField(choices=Currency.choices, allow_null=True)
+
+
 class GoalSerializer(SubgoalSerializer):
     area = serializers.SerializerMethodField()
     parent = serializers.UUIDField(source="parent_id", allow_null=True)  # type: ignore[assignment]
     parent_title = serializers.SerializerMethodField()
     checkpoint = serializers.UUIDField(source="checkpoint_id", allow_null=True)
     objective = serializers.SerializerMethodField()
+    quarter = serializers.SerializerMethodField()
     rescheduled_to = serializers.UUIDField(source="rescheduled_to_id", allow_null=True)
     subgoals = serializers.SerializerMethodField()
 
@@ -211,6 +225,7 @@ class GoalSerializer(SubgoalSerializer):
             "parent_title",
             "checkpoint",
             "objective",
+            "quarter",
             "title",
             "why",
             "verification",
@@ -245,6 +260,11 @@ class GoalSerializer(SubgoalSerializer):
         if found is None or found.deleted_at is not None:
             return None
         return dict(GoalRefSerializer(found).data)
+
+    @extend_schema_field(GoalQuarterSerializer(allow_null=True))
+    def get_quarter(self, obj: Goal) -> dict | None:
+        found = quarter_of(obj)
+        return dict(GoalQuarterSerializer(found).data) if found is not None else None
 
     @extend_schema_field(SubgoalSerializer(many=True))
     def get_subgoals(self, obj: Goal) -> list[dict]:

@@ -436,6 +436,18 @@ export const categoryHabitHandlers = [
       parent: body.parent ?? null,
       parent_title: parent?.title ?? null,
       checkpoint: body.checkpoint ?? null,
+      quarter:
+        parent?.horizon === 'quarterly'
+          ? {
+              period_start: parent.period_start,
+              goal: parent.id,
+              checkpoint: parent.checkpoint,
+              title: parent.title,
+              expected_value: null,
+              unit: null,
+              currency: null,
+            }
+          : (parent?.quarter ?? null),
       title: body.title,
       why: body.why,
       verification: body.verification,
@@ -453,6 +465,25 @@ export const categoryHabitHandlers = [
     };
     mockDb.goals.push(goal);
     return HttpResponse.json(goal, { status: 201 });
+  }),
+  http.get('/goal-metrics/{id}/history', ({ params }) => {
+    const found = findGoal((goal) => goal.metrics.some((metric) => metric.id === params.id));
+    const metric = found?.goal.metrics.find((item) => item.id === params.id);
+    if (!found || !metric)
+      return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
+    const { first_day: first, deadline } = found.goal;
+    const today = todayIn('America/Bogota');
+    const last = today < deadline ? today : deadline;
+    if (metric.kind !== 'process' || last < first) return HttpResponse.json([]);
+    const days: string[] = [];
+    for (let day = first; day <= last; day = addDaysLocal(day, 1)) days.push(day);
+    // It grows evenly, up to the value of the metric.
+    return HttpResponse.json(
+      days.map((local_date, index) => ({
+        local_date,
+        value: Math.round(((metric.current_value ?? 0) * (index + 1)) / days.length),
+      })),
+    );
   }),
   http.get('/goal-metrics/{id}/readings', ({ params }) => {
     const found = findGoal((goal) => goal.metrics.some((metric) => metric.id === params.id));

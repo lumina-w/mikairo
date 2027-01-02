@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { GOAL_HORIZONS } from '@/features/goals/goal-periods';
 import type { Goal } from '@/features/goals/use-goals';
+import { useGoalQuarter } from '@/features/goals/use-goal-quarter';
 import { useGoalPlaces } from '@/features/goals/use-goal-places';
 import { usePeriodRange } from '@/features/goals/use-period-range';
 import type {
@@ -51,6 +52,7 @@ export function useGoalOrganize(
   const { t, i18n } = useTranslation('goals');
   const locale = i18n.language;
   const placesOf = useGoalPlaces();
+  const quarterOf = useGoalQuarter();
   const range = usePeriodRange();
   const filter = (
     id: 'category' | 'objective' | 'period',
@@ -83,12 +85,16 @@ export function useGoalOrganize(
     [
       ...optionsOf(
         goals,
-        (goal) => goal.objective && { value: goal.objective.id, label: goal.objective.title },
+        (goal) => {
+          if (goal.objective) return { value: goal.objective.id, label: goal.objective.title };
+          const quarter = quarterOf(goal);
+          return quarter?.goal ? { value: quarter.goal, label: quarter.title } : undefined;
+        },
         locale,
       ),
       { value: NONE, label: t('card.noObjective') },
     ],
-    (goal) => goal.objective?.id ?? NONE,
+    (goal) => goal.objective?.id ?? quarterOf(goal)?.goal ?? NONE,
   );
   const period = filter(
     'period',

@@ -21,6 +21,16 @@ const server = setupMockServer();
 /** The monthly goal of December 2026 of the contract, half way through. */
 const base = example<Goal[]>('listGoals')[0]!;
 const metric = base.metrics[0]!;
+/** A stage of the last quarter, with nothing expected of it. */
+const inQuarter: NonNullable<Goal['quarter']> = {
+  period_start: '2026-10-01',
+  goal: null,
+  checkpoint: 'stage',
+  title: null,
+  expected_value: null,
+  unit: null,
+  currency: null,
+};
 const goalWith = (change: Partial<Goal> = {}): Goal => ({
   ...structuredClone(base),
   progress_pct: 40,
@@ -182,11 +192,14 @@ describe('the title line of a goal', () => {
 describe('the tabs of a goal', () => {
   it('sums up why it matters, where it stands and what it leads to', async () => {
     const parent = goalWith({ id: 'parent', title: 'Correr más', horizon: 'quarterly' });
-    const { user } = await openPage(goalWith({ parent: 'parent' }), 'summary', [parent]);
+    const quarter = { ...inQuarter, goal: 'parent', title: 'Correr más' };
+    const { user } = await openPage(goalWith({ parent: 'parent', quarter }), 'summary', [parent]);
     expect(screen.getByText(base.why)).toBeInTheDocument();
     expect(screen.getByText('En curso')).toBeInTheDocument();
     expect(screen.getByText('Ritmo esperado')).toBeInTheDocument();
-    expect(screen.getByText('Sin objetivo')).toBeInTheDocument();
+    // It hangs from a main objective of the quarter that comes from no objective of the year.
+    expect(screen.queryByText('Sin objetivo')).not.toBeInTheDocument();
+    expect(screen.queryByText('Objetivo del trimestre 4')).not.toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Datos de la meta' })).toHaveTextContent(
       base.verification,
     );
@@ -194,6 +207,22 @@ describe('the tabs of a goal', () => {
       await screen.findByRole('link', { name: /Correr más.*Objetivo principal del trimestre/ }),
     );
     expect(await screen.findByRole('dialog', { name: 'Correr más' })).toBeInTheDocument();
+  });
+
+  it('leads to the objective of the year and to its stage of the quarter', async () => {
+    const objective = { id: 'objective', title: 'Correr una maratón' };
+    const quarter = { ...inQuarter, title: 'Correr un medio maratón' };
+    await openPage(goalWith({ objective, quarter }), 'summary');
+    for (const name of [/Correr una maratón/, /Correr un medio maratón.*Objetivo del trimestre 4/])
+      expect(screen.getByRole('link', { name })).toHaveAttribute(
+        'href',
+        '/vision/objectives/objective',
+      );
+  });
+
+  it('says when it is for no objective', async () => {
+    await openPage(goalWith({}), 'summary');
+    expect(screen.getByText('Sin objetivo')).toBeInTheDocument();
   });
 
   it('shows no figures before it starts', async () => {

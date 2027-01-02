@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { GoalCover, GoalFigures, GoalState } from '@/features/goals/goal-overview';
 import type { GoalLinks } from '@/features/goals/use-goal-links';
 import { useGoalPeriod } from '@/features/goals/use-goal-period';
+import { useGoalQuarter } from '@/features/goals/use-goal-quarter';
 import type { Goal } from '@/features/goals/use-goals';
 import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
 
@@ -22,6 +23,10 @@ export function GoalSummary({
 }) {
   const { t, i18n } = useTranslation('goals');
   const period = useGoalPeriod(today);
+  const { objective } = goal;
+  const quarter = useGoalQuarter()(goal);
+  // The quarterly objective is already a row when the goal hangs from it.
+  const stage = above.some(({ id }) => id === quarter?.goal) ? undefined : quarter;
   const facts = [
     { title: t('detail.verification'), description: goal.verification },
     {
@@ -40,18 +45,18 @@ export function GoalSummary({
       <GoalCover goal={goal} today={today} layout="overlay" />
       <GoalFigures goal={goal} today={today} />
       <ListSection title={t('detail.leads')}>
-        {goal.objective ? (
+        {objective ? (
           <ListRow
             as="li"
             icon={Telescope}
-            title={goal.objective.title}
+            title={objective.title}
             description={t('detail.objective')}
             control="chevron"
             asChild
           >
-            {links.objectiveLink(goal.objective)}
+            {links.objectiveLink(objective)}
           </ListRow>
-        ) : (
+        ) : quarter ? null : (
           <ListRow
             as="li"
             icon={Telescope}
@@ -59,11 +64,28 @@ export function GoalSummary({
             {...(goal.status === 'active' ? { description: t('detail.noObjectiveHint') } : {})}
           />
         )}
-        {above.map((item) => (
+        {stage && (stage.goal ?? objective) ? (
+          <ListRow
+            as="li"
+            divider={objective !== null}
+            icon={CornerDownRight}
+            title={stage.title}
+            description={t('detail.ofQuarter', { quarter: stage.quarter })}
+            control="chevron"
+            asChild
+          >
+            {stage.goal
+              ? links.goalLink(stage.goal)
+              : objective
+                ? links.objectiveLink(objective)
+                : null}
+          </ListRow>
+        ) : null}
+        {above.map((item, index) => (
           <ListRow
             key={item.id}
             as="li"
-            divider
+            divider={index > 0 || Boolean(objective ?? stage)}
             icon={CornerDownRight}
             title={item.title}
             description={t('detail.stepLine', {

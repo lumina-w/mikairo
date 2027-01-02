@@ -577,7 +577,8 @@ import is a Phase 2 item of `ROADMAP.md`.
 - A habit sits in a subcategory (factory or "Otro"), never higher. Its kind
   is the polarity of that subcategory.
 - A goal sits in an area and, optionally, in a category of it; a sub-goal in
-  a category of its parent's area (ADR 0019 section 8).
+  a category of its parent's area (ADR 0019 section 8). The app always asks for
+  the category of a monthly or weekly goal.
 
 ### R22. "Otro" subcategories
 
@@ -802,6 +803,14 @@ that day is due from 1 July.
   month, the quarterly goal that checkpoint became as the goal above. It never
   takes the tasks or habits of the checkpoint. Goals under it have the same
   objective.
+- A month or a week says what it is for in the quarter it starts in (owner,
+  01-01-2027): the quarterly objective above it, or its objective's checkpoint
+  of that quarter and the quarterly objective it became. It is found by the
+  date and never asked. With nothing expected of that quarter, only the
+  objective of the year shows.
+- A month may also hang from a quarterly objective that comes from no
+  objective of the year. It takes its area. A week gets there through its
+  month.
 - Changing the objective of a goal moves its sub-goals and the open weeks under
   it. It is refused when the area would change while other goals hang from it,
   when leaving it would keep habits of other areas, and when a metric reads a

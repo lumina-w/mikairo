@@ -63,6 +63,7 @@ import {
   useUpdateGoal,
 } from '@/features/goals/use-goals';
 import { goalsPath, goalsViewOf, viewHolds } from '@/features/goals/goals-view';
+import { quarterNumber, useGoalQuarter } from '@/features/goals/use-goal-quarter';
 import { usePeriodRange } from '@/features/goals/use-period-range';
 import { checkpointGoalDraft } from '@/features/goals/checkpoint-goal';
 import { useObjective, useVision } from '@/features/vision/use-vision';
@@ -294,6 +295,7 @@ function GoalForm({
   const create = useCreateGoal();
   const update = useUpdateGoal();
   const range = usePeriodRange();
+  const quarterOf = useGoalQuarter();
   // A refetch while the form is open never replaces what it started from.
   const [start] = useState(given);
   const { source, editGoal, parent, subgoalOf, parentId, checkpoint } = start;
@@ -342,7 +344,7 @@ function GoalForm({
             kind: 'goal',
             horizon,
             periodStart,
-            parent: parentId,
+            parent: parentId ?? (goalDraft.quarter || null),
             ...(checkpoint ? { checkpoint: checkpoint.id } : {}),
           };
   const lastDay = periodEndOf(horizon, periodStart, weekRule);
@@ -382,6 +384,21 @@ function GoalForm({
     !(row && (row.status === 'planned' || row.status === 'active') && row.deadline >= periodStart);
   if (own && !objectives.some(({ id }) => id === own.id))
     objectives.unshift({ ...own, area: start.draft.area });
+
+  // A month can also hang from a main objective of its quarter that no objective of the year has.
+  const quarters =
+    creatingParent && !source && horizon === 'monthly'
+      ? (goals.data ?? []).filter(
+          (goal) =>
+            goal.horizon === 'quarterly' &&
+            goal.status === 'active' &&
+            !goal.objective &&
+            goal.period_start <= periodStart &&
+            goal.period_end >= periodStart,
+        )
+      : [];
+  // Once created it keeps hanging from it while it is for no objective of the year.
+  const hangsFrom = editGoal && !editGoal.objective ? quarterOf(editGoal) : undefined;
 
   const branches = useMemo(() => branchesOf(tree.data ?? []), [tree.data]);
   const area = goalDraft.area || parent?.area || '';
@@ -447,7 +464,8 @@ function GoalForm({
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
 
   const rules = {
-    needsArea: creatingParent && !parentId && !checkpoint && !subgoal && !draft.objective,
+    needsArea:
+      creatingParent && !parentId && !checkpoint && !subgoal && !draft.objective && !draft.quarter,
     // An objective of the quarter may leave it empty.
     needsCategory: asSubgoal || !quarterly,
     firstDay: started && editGoal ? editGoal.deadline : firstDay,
@@ -645,7 +663,14 @@ function GoalForm({
           setHorizon(value);
           setPeriodStart(from);
           const deadline = periodEndOf(value, from, weekRule);
-          change({ deadline });
+          // Another period can be of another quarter, which has other objectives.
+          const stays =
+            value === 'monthly' &&
+            quarters.some(
+              (goal) =>
+                goal.id === draft.quarter && goal.period_start <= from && goal.period_end >= from,
+            );
+          change({ deadline, ...(draft.quarter && !stays ? { quarter: '' } : {}) });
           changeSubgoals(() => ({ deadline }));
         }}
         // Offline the dialog already says why nothing can be saved.
@@ -665,16 +690,34 @@ function GoalForm({
           asSubgoal || quarterly || parentId
             ? undefined
             : {
-                value: draft.objective,
-                options: objectives.map(({ id, title }) => ({ value: id, label: title })),
+                value: draft.objective || draft.quarter || '',
+                options: [
+                  ...objectives.map(({ id, title }) => ({ value: id, label: title })),
+                  ...quarters.map(({ id, title, period_start: from }) => ({
+                    value: id,
+                    label: t('card.ofQuarter', { objective: title, quarter: quarterNumber(from) }),
+                  })),
+                ],
+                ...(hangsFrom
+                  ? {
+                      noneLabel: t('card.ofQuarter', {
+                        objective: hangsFrom.title,
+                        quarter: hangsFrom.quarter,
+                      }),
+                    }
+                  : {}),
                 onChange: (value) => {
-                  const picked = objectives.find(({ id }) => id === value);
+                  const quarter = quarters.find(({ id }) => id === value);
+                  const picked = quarter ?? objectives.find(({ id }) => id === value);
                   const moved = Boolean(picked && picked.area !== draft.area);
                   change({
-                    objective: value,
+                    objective: quarter ? '' : value,
+                    quarter: quarter?.id ?? '',
                     ...(picked && moved ? { area: picked.area, category: '' } : {}),
                     // Without an objective the goal takes habits of its area only.
-                    ...(editGoal || (picked && !moved) ? {} : withHabits(draft, [], false)),
+                    ...(editGoal || (picked && !quarter && !moved)
+                      ? {}
+                      : withHabits(draft, [], false)),
                   });
                   if (moved)
                     changeSubgoals((item) => ({ category: '', ...withHabits(item, [], false) }));

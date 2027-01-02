@@ -218,7 +218,7 @@
     "fullBody": "Es el máximo por periodo. Elige otro o revisa las que tienes.",
     "fullOpen": "Ver las metas",
     "objective": "Objetivo",
-    "objectiveHint": "El de tu visión al que ayuda. Decide el área.",
+    "objectiveHint": "El de tu visión al que ayuda, o uno principal del trimestre. Decide el área.",
     "noCategory": "Sin categoría",
     "areaFixed": "Área: {{area}}",
     "opensOn": "Para un objetivo, la meta de ese periodo se crea desde el {{date}}.",
@@ -400,7 +400,8 @@
       "until": "Hasta el {{date}}",
       "minimum": "En su mínimo",
       "of": "de {{total}}"
-    }
+    },
+    "ofQuarter": "Objetivo del trimestre {{quarter}}"
   },
   "description": "Lo que te comprometes a lograr este mes y esta semana.",
   "archived": {
@@ -429,7 +430,8 @@
     "make": "Hacerlo principal",
     "makeHint": "Da o quita monedas al cerrar",
     "late_one": "{{count}} tarea atrasada",
-    "late_other": "{{count}} tareas atrasadas"
+    "late_other": "{{count}} tareas atrasadas",
+    "expected": "{{objective}}: {{value}}"
   },
   "views": {
     "week": "Semana",
@@ -488,7 +490,9 @@
     "closeShort": "Cerrar",
     "recordShort": "Registrar",
     "actionOf": "{{action}}: {{goal}}",
-    "measure": "Cómo se mide {{goal}}"
+    "measure": "Cómo se mide {{goal}}",
+    "forQuarter": "Para: {{objective}} (trimestre {{quarter}})",
+    "ofQuarter": "{{objective}} (trimestre {{quarter}})"
   },
   "measure": {
     "approval": "Cómo se aprueba esta meta",

@@ -133,7 +133,7 @@ export function PlaceStep({
 }: {
   about: string | undefined;
   /** Left out when the goal above decides it. */
-  objective?: PlaceField | undefined;
+  objective?: (PlaceField & { noneLabel?: string }) | undefined;
   /** Left out when the objective or the goal above decides it. */
   area?: PlaceField | undefined;
   category: PlaceField & { required: boolean };
@@ -154,7 +154,7 @@ export function PlaceStep({
             labels={labels}
             value={objective.value || NONE}
             onValueChange={(value) => objective.onChange(cleared(value))}
-            options={[none(t('card.noObjective')), ...objective.options]}
+            options={[none(objective.noneLabel ?? t('card.noObjective')), ...objective.options]}
           />
         ) : null}
         {area ? (

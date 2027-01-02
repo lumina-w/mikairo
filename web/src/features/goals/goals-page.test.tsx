@@ -116,6 +116,17 @@ const listing = (...goals: Goal[]) =>
     http.get('/goals', () => HttpResponse.json(goals)),
   );
 
+/** A stage of the last quarter, with nothing expected of it. */
+const inQuarter: NonNullable<Goal['quarter']> = {
+  period_start: '2026-10-01',
+  goal: null,
+  checkpoint: 'stage',
+  title: null,
+  expected_value: null,
+  unit: null,
+  currency: null,
+};
+
 describe('the Goals page (flow 13)', () => {
   it('shows a goal with where it sits, what it is for and how far it is', async () => {
     listing(
@@ -135,6 +146,41 @@ describe('the Goals page (flow 13)', () => {
     expect(card).toHaveTextContent('Paso de: Correr más');
     expect(card).toHaveTextContent('20 % de avance');
     expect(card).toHaveTextContent('Atrasada');
+  });
+
+  it('says what each goal is for in its quarter', async () => {
+    const objective = { id: 'objective', title: 'Correr una maratón' };
+    const goals: [string, Partial<Goal>, string][] = [
+      [
+        'En palabras',
+        { objective, quarter: { ...inQuarter, title: 'Correr un medio maratón' } },
+        'Para: Correr un medio maratón (trimestre 4)',
+      ],
+      [
+        'En número',
+        { objective, quarter: { ...inQuarter, expected_value: 4, unit: 'times' } },
+        'Para: Correr una maratón: 4 veces (trimestre 4)',
+      ],
+      [
+        'Sin año',
+        {
+          parent: 'main',
+          parent_title: 'Correr más',
+          quarter: { ...inQuarter, checkpoint: null, goal: 'main', title: 'Correr más' },
+        },
+        'Para: Correr más (trimestre 4)',
+      ],
+      ['Sin trimestre', { objective }, 'Para: Correr una maratón'],
+      ['Suelta', {}, 'Sin objetivo'],
+    ];
+    listing(...goals.map(([title, change]) => goalNow({ id: title, title, ...change })));
+    renderAt('/goals');
+    for (const [title, , line] of goals) {
+      const card = await screen.findByRole('listitem', { name: new RegExp(title) });
+      expect(within(card).getByText(line)).toBeInTheDocument();
+      // The quarterly objective above it is named once.
+      expect(card).not.toHaveTextContent('Paso de');
+    }
   });
 
   it('heads each group with its area and category, linked to its goals', async () => {
@@ -472,6 +518,24 @@ describe('the Goals page (flow 13)', () => {
     expect(await screen.findByRole('dialog', { name: 'Editar meta' })).toBeInTheDocument();
   });
 
+  it('leads from its summary to the objective of the year and of the quarter', async () => {
+    const goal = goalNow({
+      objective: { id: 'objective', title: 'Correr una maratón' },
+      quarter: { ...inQuarter, goal: 'main', title: 'Correr más' },
+    });
+    listing(goal);
+    const { user } = renderAt('/goals');
+    await user.click(await screen.findByRole('button', { name: goal.title }));
+    const dialog = await screen.findByRole('dialog', { name: goal.title });
+    expect(within(dialog).getByRole('link', { name: /Correr una maratón/ })).toHaveAttribute(
+      'href',
+      '/vision/objectives/objective',
+    );
+    expect(
+      within(dialog).getByRole('link', { name: /Correr más.*Objetivo del trimestre 4/ }),
+    ).toHaveAttribute('href', '/goals/main');
+  });
+
   it('records a value straight from the card', async () => {
     const base = goalNow();
     listing(goalNow({ metrics: [{ ...base.metrics[0]!, kind: 'outcome', process_source: null }] }));
@@ -603,6 +667,30 @@ describe('the Goals page (flow 13)', () => {
     await user.click(within(dialog).getByRole('combobox', { name: /Categoría/ }));
     await user.click(screen.getAllByRole('option')[0]!);
     expect(within(dialog).queryByText('Elige una categoría.')).not.toBeInTheDocument();
+  });
+
+  it('offers the main objectives of the quarter to a month, and takes their area', async () => {
+    december();
+    const main = { horizon: 'quarterly', period_start: '2026-10-01' } as const;
+    listing(
+      goalNow({ ...main, id: 'main', title: 'Correr más', period_end: '2026-12-31' }),
+      goalNow({
+        ...main,
+        id: 'yearly',
+        title: 'La del año',
+        period_end: '2026-12-31',
+        objective: { id: 'objective', title: 'Correr una maratón' },
+      }),
+    );
+    const { user } = renderAt('/goals/new?horizon=monthly');
+    const dialog = await screen.findByRole('dialog', { name: 'Nueva meta' });
+    await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
+    await user.click(within(dialog).getByRole('combobox', { name: /Objetivo/ }));
+    // The one of an objective of the year comes with that objective.
+    expect(screen.queryByRole('option', { name: /La del año/ })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('option', { name: 'Correr más (trimestre 4)' }));
+    expect(within(dialog).queryByRole('combobox', { name: /Área/ })).not.toBeInTheDocument();
+    expect(within(dialog).getByText('Área: Salud')).toBeInTheDocument();
   });
 
   it('opens each step once the one before is complete', async () => {

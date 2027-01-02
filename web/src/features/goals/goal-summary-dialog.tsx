@@ -26,6 +26,7 @@ import {
   useUnarchiveGoal,
 } from '@/features/goals/use-goals';
 import { useGoalPeriod } from '@/features/goals/use-goal-period';
+import { useGoalQuarter } from '@/features/goals/use-goal-quarter';
 import { useGoalPlaces, useGoalTrail } from '@/features/goals/use-goal-places';
 import {
   type DetailAction,
@@ -63,6 +64,7 @@ export function GoalSummaryDialog({
   const goals = useAllGoals();
   const restore = useUnarchiveGoal();
   const placesOf = useGoalPlaces();
+  const quarterOf = useGoalQuarter();
   const trailOf = useGoalTrail();
   const [shown, setShown] = useState(goalId);
   const [recording, setRecording] = useState<OwnedMetric>();
@@ -125,6 +127,13 @@ export function GoalSummaryDialog({
     const { parent } = up;
     up = all.find(({ id }) => id === parent);
   }
+  const { objective } = goal;
+  const quarter = quarterOf(goal);
+  // The quarterly objective is already a row when the goal hangs from it.
+  const stage = above.some(({ id }) => id === quarter?.goal) ? undefined : quarter;
+  const stageTo = stage?.goal
+    ? `/goals/${stage.goal}`
+    : objective && `/vision/objectives/${objective.id}`;
   const steps = all.filter(({ parent }) => parent === goal.id);
   const goalRow = (item: Goal, index: number, icon: typeof Target) => (
     <ListRow
@@ -223,16 +232,16 @@ export function GoalSummaryDialog({
         <GoalState goal={goal} today={today} />
         <GoalCover goal={goal} today={today} layout="split" headingLevel={3} />
         <ListSection title={t('detail.leads')}>
-          {goal.objective ? (
+          {objective ? (
             pageRow(
               'objective',
               0,
-              goal.objective.title,
-              <Link to={`/vision/objectives/${goal.objective.id}`} onClick={onClose} />,
+              objective.title,
+              <Link to={`/vision/objectives/${objective.id}`} onClick={onClose} />,
               Telescope,
               t('detail.objective'),
             )
-          ) : (
+          ) : quarter ? null : (
             <ListRow
               as="li"
               icon={Telescope}
@@ -240,7 +249,19 @@ export function GoalSummaryDialog({
               description={t('detail.noObjectiveHint')}
             />
           )}
-          {above.map((item, index) => goalRow(item, index + 1, CornerDownRight))}
+          {stage && stageTo
+            ? pageRow(
+                'quarter',
+                objective ? 1 : 0,
+                stage.title,
+                <Link to={stageTo} onClick={onClose} />,
+                CornerDownRight,
+                t('detail.ofQuarter', { quarter: stage.quarter }),
+              )
+            : null}
+          {above.map((item, index) =>
+            goalRow(item, index + (objective ? 1 : 0) + (stage ? 1 : 0), CornerDownRight),
+          )}
         </ListSection>
         <Stack gap={1}>
           <Text as="h3" variant="label" tone="muted">

@@ -6082,6 +6082,8 @@ export interface components {
       checkpoint: string | null;
       /** @description The objective of the year it is for (R34). */
       objective: components['schemas']['GoalRef'] | null;
+      /** @description What a month or a week is for in the quarter it starts in (R34), or null when nothing says it. Always null in a quarterly goal. */
+      quarter: components['schemas']['GoalQuarter'] | null;
       /** @description SMART title, no digits (R24). */
       title: string;
       why: string;
@@ -6123,6 +6125,33 @@ export interface components {
       readonly created_at: string;
       /** Format: date-time */
       readonly updated_at: string;
+    };
+    /** @description The quarterly objective above a goal, or the quarter checkpoint of its objective of the year with the quarterly objective it became (R34). */
+    GoalQuarter: {
+      /**
+       * Format: date
+       * @description First day of the quarter.
+       */
+      period_start: string;
+      /**
+       * Format: uuid
+       * @description The quarterly objective, a goal of horizon `quarterly`.
+       */
+      goal: string | null;
+      /**
+       * Format: uuid
+       * @description The quarter checkpoint of the objective of the year.
+       */
+      checkpoint: string | null;
+      /** @description Title of the quarterly objective, or what the checkpoint expects in words. */
+      title: string | null;
+      /**
+       * Format: int64
+       * @description What a checkpoint that is not a quarterly objective expects, in `unit`.
+       */
+      expected_value: number | null;
+      unit: components['schemas']['MetricUnit'] | null;
+      currency: components['schemas']['Currency'] | null;
     };
     /** @description An objective named in a goal. */
     GoalRef: {
@@ -17540,6 +17569,7 @@ export interface operations {
            *         "parent_title": null,
            *         "checkpoint": null,
            *         "objective": null,
+           *         "quarter": null,
            *         "title": "Correr una carrera de diez kilómetros",
            *         "why": "Quiero sentirme fuerte",
            *         "verification": "El registro oficial de la carrera",
@@ -17654,6 +17684,7 @@ export interface operations {
            *       "parent_title": null,
            *       "checkpoint": null,
            *       "objective": null,
+           *       "quarter": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -17773,6 +17804,7 @@ export interface operations {
            *       "parent_title": null,
            *       "checkpoint": null,
            *       "objective": null,
+           *       "quarter": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -17894,6 +17926,7 @@ export interface operations {
            *       "parent_title": null,
            *       "checkpoint": null,
            *       "objective": null,
+           *       "quarter": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -18022,6 +18055,7 @@ export interface operations {
            *       "parent_title": null,
            *       "checkpoint": null,
            *       "objective": null,
+           *       "quarter": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -18119,6 +18153,7 @@ export interface operations {
            *       "parent_title": null,
            *       "checkpoint": null,
            *       "objective": null,
+           *       "quarter": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -18205,6 +18240,7 @@ export interface operations {
            *       "parent_title": null,
            *       "checkpoint": null,
            *       "objective": null,
+           *       "quarter": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -20542,6 +20578,7 @@ export interface operations {
            *             "due": 7,
            *             "met": 6,
            *             "at_target": 0,
+           *             "required": 7,
            *             "compliance_pct": 85.71,
            *             "total_value": 10000,
            *             "average_value": 1428.57,
@@ -20686,6 +20723,7 @@ export interface operations {
            *             "due": 7,
            *             "met": 6,
            *             "at_target": 0,
+           *             "required": 7,
            *             "compliance_pct": 85.71,
            *             "total_value": 10000,
            *             "average_value": 1428.57,
@@ -20831,6 +20869,7 @@ export interface operations {
            *             "due": 7,
            *             "met": 6,
            *             "at_target": 0,
+           *             "required": 7,
            *             "compliance_pct": 85.71,
            *             "total_value": 10000,
            *             "average_value": 1428.57,
