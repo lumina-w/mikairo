@@ -70,17 +70,17 @@ const DIALOGS: readonly [name: string, path: string, open?: (page: Page) => Prom
       await dialog.getByRole('textbox', { name: /^(Título|Title)/ }).fill('Viajar');
       await dialog.getByRole('combobox', { name: /(Área|Area)/ }).click();
       await page.getByRole('option').first().click();
-      // A phone asks the type and the image in parts of their own.
-      const phone = (page.viewportSize()?.width ?? 0) < 768;
-      if (phone) await next.click();
+      await next.click();
       await dialog.getByRole('radio', { name: /^Material/ }).check({ force: true });
       await next.click();
-      if (phone) await next.click();
+      // A phone asks the model in a part of its own.
+      if ((page.viewportSize()?.width ?? 0) < 768) await next.click();
       const add = dialog.getByRole('button', { name: /^(Añadir imagen|Add image)$/ });
       const chooser = page.waitForEvent('filechooser');
       await add.click();
       await (await chooser).setFiles('public/brands/icon-192.png');
-      await dialog.getByRole('textbox', { name: /^(Descripción|Description)/ }).waitFor();
+      // A phone asks its title and its description in the next part.
+      await dialog.getByRole('button', { name: /^(Cambiar imagen|Change image)$/ }).waitFor();
     },
   ],
   ['checkpoint', GUITAR, press(/^(Añadir objetivo de un periodo|Add an objective of a period)$/)],
@@ -267,6 +267,33 @@ for (const lang of ['es', 'en'] as const) {
       page.getByRole('list', { name: /^(Filtros activos|Active filters)$/ }).getByRole('listitem'),
     ).toHaveCount(2);
   });
+
+  for (const type of [/^Material/, /^(Experiencia o logro|Experience or achievement)/])
+    test(`every part of a new objective fits ${lang} ${type.source}`, async ({ page }) => {
+      await start(page, lang);
+      await page.goto('/vision/objectives/new?year=2027');
+      const dialog = dialogOf(page).last();
+      const submit = dialog.locator('button[type=submit]');
+      await dialog.waitFor();
+      for (let part = 1; part < 14; part += 1) {
+        const area = dialog.getByRole('combobox', { name: /(Área|Area)/ });
+        if (await area.count()) {
+          await area.click();
+          await page.getByRole('option').first().click();
+        }
+        const kind = dialog.getByRole('radio', { name: type });
+        if (await kind.count()) await kind.check({ force: true });
+        for (const field of await dialog.locator('input[required], textarea[required]').all()) {
+          const role = await field.getAttribute('type');
+          if (role !== 'radio' && !(await field.inputValue()))
+            await field.fill(role === 'number' ? '1000' : 'Viajar');
+        }
+        const step = await dialog.getByRole('group').first().getAttribute('aria-label');
+        await fitsInEveryPart(page, `new objective, ${String(step)}`);
+        if (/^(Guardar|Save)/.test((await submit.textContent()) ?? '')) return;
+        await submit.click();
+      }
+    });
 
   test(`a new savings plan fits ${lang}`, async ({ page }) => {
     await start(page, lang);

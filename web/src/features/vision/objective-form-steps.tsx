@@ -51,18 +51,32 @@ const useCounter = () => {
   return (count: number, max: number) => t('counter', { count, max });
 };
 
-/** A row of short fields: a pair shares it, and a field with no pair takes all of it. */
+/**
+ * A row of short fields, in two equal columns: one with no pair takes half of it, and all of it on a
+ * phone.
+ */
 function FieldRow({ children, keepColumns }: { children: ReactNode; keepColumns?: boolean }) {
-  return Children.toArray(children).length > 1 ? (
-    <StepDialogFields {...(keepColumns ? { keepColumns } : {})}>{children}</StepDialogFields>
-  ) : (
-    <>{children}</>
+  const count = Children.toArray(children).length;
+  if (count === 0) return null;
+  return (
+    <StepDialogFields {...(keepColumns && count > 1 ? { keepColumns } : {})}>
+      {children}
+    </StepDialogFields>
   );
 }
 
-/** The parts of the first step (title and area, type, model and image) and of the last one. */
+/** The parts of the first step (title and area, type, model, image and its words) and of the last one. */
 export type FormPart =
-  'what' | 'type' | 'model' | 'image' | 'deadline' | 'halves' | 'firstQuarters' | 'lastQuarters';
+  | 'what'
+  | 'type'
+  | 'model'
+  | 'image'
+  | 'words'
+  | 'deadline'
+  | 'priority'
+  | 'halves'
+  | 'firstQuarters'
+  | 'lastQuarters';
 
 /** What exactly the person wants: its title, area and type, the model of something bought, its image. */
 export function SpecificStep({
@@ -86,7 +100,7 @@ export function SpecificStep({
   return (
     <>
       {only.includes('what') ? (
-        <StepDialogFields>
+        <>
           <FormField
             label={t('form.title')}
             placeholder={t('form.titlePlaceholder')}
@@ -99,16 +113,18 @@ export function SpecificStep({
             value={draft.title}
             onChange={(event) => change({ title: event.target.value })}
           />
-          <SelectField
-            label={t('form.area')}
-            placeholder={t('form.areaPlaceholder')}
-            labels={{ empty: t('form.areaEmpty') }}
-            required
-            value={draft.area || undefined}
-            onValueChange={(area) => change({ area })}
-            options={areas.map(({ key, name }) => ({ value: key, label: name }))}
-          />
-        </StepDialogFields>
+          <FieldRow>
+            <SelectField
+              label={t('form.area')}
+              placeholder={t('form.areaPlaceholder')}
+              labels={{ empty: t('form.areaEmpty') }}
+              required
+              value={draft.area || undefined}
+              onValueChange={(area) => change({ area })}
+              options={areas.map(({ key, name }) => ({ value: key, label: name }))}
+            />
+          </FieldRow>
+        </>
       ) : null}
       {!only.includes('type') ? null : editing ? (
         <Text tone="muted">
@@ -140,18 +156,20 @@ export function SpecificStep({
         />
       )}
       {only.includes('model') ? (
-        <FormField
-          label={t('form.itemModel')}
-          optionalLabel={t('optionalMark')}
-          placeholder={t('form.itemModelPlaceholder')}
-          maxLength={120}
-          counterLabel={counterLabel}
-          errorMessages={{}}
-          value={draft.itemModel}
-          onChange={(event) => change({ itemModel: event.target.value })}
-        />
+        <FieldRow>
+          <FormField
+            label={t('form.itemModel')}
+            optionalLabel={t('optionalMark')}
+            placeholder={t('form.itemModelPlaceholder')}
+            maxLength={120}
+            counterLabel={counterLabel}
+            errorMessages={{}}
+            value={draft.itemModel}
+            onChange={(event) => change({ itemModel: event.target.value })}
+          />
+        </FieldRow>
       ) : null}
-      {only.includes('image') ? children : null}
+      {only.includes('image') || only.includes('words') ? children : null}
     </>
   );
 }
@@ -248,16 +266,17 @@ export function AchievableStep({ draft, change }: StepProps) {
   const { t } = useTranslation('vision');
   const counterLabel = useCounter();
   const material = draft.type === 'material';
+  const numbers = (
+    <MetricNumbers
+      metric={measureOf(draft)}
+      names={material ? ['start'] : ['start', 'minimum']}
+      labels={material ? { start: t('form.savedSoFar') } : {}}
+      onChange={(patch) => change({ measure: { ...draft.measure, ...patch }, expected: null })}
+    />
+  );
   return (
     <>
-      {draft.type === 'achievement' ? null : (
-        <MetricNumbers
-          metric={measureOf(draft)}
-          names={material ? ['start'] : ['start', 'minimum']}
-          labels={material ? { start: t('form.savedSoFar') } : {}}
-          onChange={(patch) => change({ measure: { ...draft.measure, ...patch }, expected: null })}
-        />
-      )}
+      {draft.type === 'achievement' ? null : material ? <FieldRow>{numbers}</FieldRow> : numbers}
       <FormField
         type="multiline"
         rows={3}
@@ -274,12 +293,36 @@ export function AchievableStep({ draft, change }: StepProps) {
   );
 }
 
-/** Why it matters and how much, which sets the size of its card. */
-export function RelevantStep({ draft, change }: StepProps) {
+/** How much it matters next to the others, which its card marks. */
+function PriorityField({ draft, change }: StepProps) {
   const { t } = useTranslation('vision');
   const ids = useId();
-  const counterLabel = useCounter();
   const option = (value: ObjectivePriority) => ({ value, label: t(`priority.${value}`) });
+  return (
+    <Stack gap={2}>
+      <Label id={`${ids}-priority`} required>
+        {t('form.priority')}
+      </Label>
+      <SegmentedControl
+        aria-labelledby={`${ids}-priority`}
+        value={draft.priority}
+        onValueChange={(value) => {
+          const priority = PRIORITIES.find((item) => item === value);
+          if (priority) change({ priority });
+        }}
+        options={[option('high'), option('normal'), option('low')]}
+      />
+      <Text variant="caption" tone="muted">
+        {t('form.priorityHelp')}
+      </Text>
+    </Stack>
+  );
+}
+
+/** Why it matters and how much; a form that edits asks how much next to the deadline. */
+export function RelevantStep({ draft, change, editing }: StepProps & { editing: boolean }) {
+  const { t } = useTranslation('vision');
+  const counterLabel = useCounter();
   return (
     <>
       <FormField
@@ -294,26 +337,13 @@ export function RelevantStep({ draft, change }: StepProps) {
         value={draft.why}
         onChange={(event) => change({ why: event.target.value })}
       />
-      <Stack gap={2}>
-        <Label id={`${ids}-priority`} required>
-          {t('form.priority')}
-        </Label>
-        <SegmentedControl
-          aria-labelledby={`${ids}-priority`}
-          value={draft.priority}
-          onValueChange={(value) => {
-            const priority = PRIORITIES.find((item) => item === value);
-            if (priority) change({ priority });
-          }}
-          options={[option('high'), option('normal'), option('low')]}
-        />
-        <Text variant="caption" tone="muted">
-          {t('form.priorityHelp')}
-        </Text>
-      </Stack>
+      {editing ? null : <PriorityField draft={draft} change={change} />}
     </>
   );
 }
+
+/** The rows of the periods, each one a part or a piece of one. */
+const CHECKPOINT_ROWS = ['halves', 'firstQuarters', 'lastQuarters'] as const;
 
 /** By when, and what each half-year and quarter should have reached, already split. */
 export function TimeboundStep({
@@ -358,9 +388,11 @@ export function TimeboundStep({
           />
           <DeadlineCard draft={draft} rules={rules} current={current} />
         </StepDialogFields>
-      ) : (
+      ) : null}
+      {only.includes('priority') ? <PriorityField draft={draft} change={change} /> : null}
+      {CHECKPOINT_ROWS.some((row) => only.includes(row)) ? (
         <CheckpointFields draft={draft} change={change} rules={rules} only={only} />
-      )}
+      ) : null}
     </>
   );
 }
@@ -419,8 +451,7 @@ function CheckpointFields({
   const expected = expectedOf(draft, rules);
   const stored = draftUnit(draft);
   // The half-years in the first row and the quarters under them, two by two.
-  const rows = (['halves', 'firstQuarters', 'lastQuarters'] as const)
-    .filter((row) => only.includes(row))
+  const rows = CHECKPOINT_ROWS.filter((row) => only.includes(row))
     .map((row) => ({
       row,
       periods: periodsFor(draft, rules).filter(({ number, span }) =>
@@ -430,6 +461,8 @@ function CheckpointFields({
       ),
     }))
     .filter(({ periods }) => periods.length > 0);
+  // Without a date no period is open yet.
+  if (rows.length === 0) return null;
   const write = (key: string, value: string) => change({ expected: { ...expected, [key]: value } });
   return (
     <>

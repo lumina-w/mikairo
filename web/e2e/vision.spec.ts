@@ -54,7 +54,7 @@ test.describe('plan the year (flow 21)', () => {
     await expect(page.getByRole('dialog', { name: 'Conocer el mar' })).toBeVisible();
     await expectAccessible(page);
     await page.getByRole('link', { name: 'Ver detalle completo' }).click();
-    await expect(page.getByText('Reserva confirmada')).toBeVisible();
+    await expect(page.getByText('Reserva confirmada', { exact: true })).toBeVisible();
     await expectAccessible(page);
   });
 

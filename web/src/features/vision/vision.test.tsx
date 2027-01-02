@@ -248,13 +248,14 @@ describe('the board of the vision (flow 21)', () => {
     await next();
     await write(/^Por qué importa/, 'Quiero ver el mar');
     await next();
-    // The deadline first, with what it means, and then what each period should have reached.
+    // The deadline with what it means, and then the half-years and the quarters.
     expect(within(dialog).getByRole('status')).toHaveTextContent(
       /Faltan \d+ días.*Unos 84\sUS\$ cada mes/,
     );
     await next();
-    expect(within(dialog).getByRole('spinbutton', { name: /^Cuarto trimestre/ })).toHaveValue(1000);
     await user.clear(within(dialog).getByRole('spinbutton', { name: /^Primer semestre/ }));
+    await next();
+    expect(within(dialog).getByRole('spinbutton', { name: /^Cuarto trimestre/ })).toHaveValue(1000);
     await user.click(within(dialog).getByRole('button', { name: 'Guardar objetivo' }));
     expect(await screen.findByRole('link', { name: 'Viajar a la costa' })).toBeInTheDocument();
     expect(sent).toMatchObject({
@@ -283,16 +284,21 @@ describe('the board of the vision (flow 21)', () => {
     expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument();
     expect(next()).not.toHaveAttribute('aria-disabled', 'true');
     await user.click(within(dialog).getByRole('button', { name: 'Añadir imagen' }));
-    const title = await within(dialog).findByRole('textbox', { name: /^Título/ });
+    // It takes one: the other two are added from the objective.
+    await within(dialog).findByRole('button', { name: 'Cambiar imagen' });
+    expect(within(dialog).queryByRole('button', { name: 'Añadir imagen' })).toBeNull();
+    // A phone asks its words in the next part.
+    await user.click(next());
+    const title = within(dialog).getByRole('textbox', { name: /^Título/ });
     expect(next()).toHaveAccessibleDescription('Escribe el título de la imagen.');
     await user.type(title, 'La playa');
     expect(next()).toHaveAccessibleDescription('Escribe la descripción de la imagen.');
     await user.type(within(dialog).getByRole('textbox', { name: /^Descripción/ }), 'Al amanecer');
     expect(next()).not.toHaveAttribute('aria-disabled', 'true');
-    // It takes one: the other two are added from the objective.
-    expect(within(dialog).queryByRole('button', { name: 'Añadir imagen' })).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Atrás' }));
     await user.click(within(dialog).getByRole('button', { name: 'Quitar imagen' }));
-    expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument();
+    await user.click(next());
+    expect(within(dialog).getByText('¿Cómo lo mides?')).toBeInTheDocument();
   });
 
   it('marks every field of an objective as required or optional', async () => {
@@ -313,7 +319,8 @@ describe('the board of the vision (flow 21)', () => {
       expect.arrayContaining(['Título', 'Moneda', 'Con qué cuentas (opcional)', 'Prioridad']),
     );
     expect(within(dialog).queryByText('Opcional.')).not.toBeInTheDocument();
-    // The card follows the date.
+    // Without checkpoints the priority goes with the date, and the card follows it.
+    expect(within(dialog).getByRole('radiogroup', { name: /^Prioridad/ })).toBeInTheDocument();
     expect(within(dialog).getByRole('status')).toHaveTextContent(/Faltan \d+ días/);
     await user.clear(within(dialog).getByLabelText(/^Fecha límite/));
     expect(within(dialog).getByRole('status')).toHaveTextContent('Elige una fecha');

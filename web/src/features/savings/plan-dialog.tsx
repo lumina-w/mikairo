@@ -4,9 +4,9 @@ import {
   CheckboxField,
   FormField,
   ListRow,
-  ListSection,
   SelectField,
   StepDialog,
+  StepDialogFields,
   Stack,
   Text,
   toast,
@@ -198,90 +198,94 @@ export function PlanDialog({
             value={draft.name}
             onChange={(event) => change({ name: event.target.value })}
           />
-          <FormField
-            type="number"
-            min={1}
-            step={1}
-            label={t('form.total', { currency: currency.toUpperCase() })}
-            placeholder={t('form.totalPlaceholder')}
-            required
-            errorMessages={{
-              valueMissing: t('form.problem.total'),
-              badInput: t('form.problem.total'),
-            }}
-            error={typedError(draft.total, 'total', 'totalLow')}
-            value={draft.total}
-            onChange={(event) => change({ total: event.target.value })}
-          />
-          {plan ? null : (
+          <StepDialogFields>
             <FormField
               type="number"
-              min={0}
+              min={1}
               step={1}
-              label={t('form.starting', { currency: currency.toUpperCase() })}
-              placeholder="0"
-              helper={t('form.startingHelp')}
+              label={t('form.total', { currency: currency.toUpperCase() })}
+              placeholder={t('form.totalPlaceholder')}
               required
               errorMessages={{
-                valueMissing: t('form.problem.starting'),
-                badInput: t('form.problem.starting'),
+                valueMissing: t('form.problem.total'),
+                badInput: t('form.problem.total'),
               }}
-              error={typedError(draft.starting, 'starting')}
-              value={draft.starting}
-              onChange={(event) => change({ starting: event.target.value })}
+              error={typedError(draft.total, 'total', 'totalLow')}
+              value={draft.total}
+              onChange={(event) => change({ total: event.target.value })}
             />
-          )}
+            {plan ? null : (
+              <FormField
+                type="number"
+                min={0}
+                step={1}
+                label={t('form.starting', { currency: currency.toUpperCase() })}
+                placeholder="0"
+                helper={t('form.startingHelp')}
+                required
+                errorMessages={{
+                  valueMissing: t('form.problem.starting'),
+                  badInput: t('form.problem.starting'),
+                }}
+                error={typedError(draft.starting, 'starting')}
+                value={draft.starting}
+                onChange={(event) => change({ starting: event.target.value })}
+              />
+            )}
+          </StepDialogFields>
         </>
       ) : null}
       {step === 'when' ? (
         <>
-          <FormField
-            type="date"
-            calendar={{
-              labels: t('habitForm:create.calendar', { returnObjects: true }) as never,
-              locale: i18n.language,
-              today,
-            }}
-            label={t('form.deadline')}
-            helper={t('form.deadlineHelp', { day: day(objective.deadline) })}
-            placeholder={t('form.deadlinePlaceholder')}
-            min={firstDay}
-            max={objective.deadline}
-            outOfRangeReason={t('form.problem.deadline')}
-            required
-            errorMessages={{
-              valueMissing: t('form.problem.deadline'),
-              rangeUnderflow: t('form.problem.deadline'),
-              rangeOverflow: t('form.problem.deadline'),
-            }}
-            value={draft.deadline}
-            onChange={(event) => change({ deadline: event.target.value })}
-          />
-          <SelectField
-            label={t('form.frequency')}
-            placeholder={t('form.frequency')}
-            labels={{ empty: '' }}
-            required
-            value={draft.frequency}
-            onValueChange={(value) => {
-              const frequency = FREQUENCIES.find((item) => item === value);
-              if (frequency) change({ frequency, day: dayFor(frequency, draft) });
-            }}
-            options={FREQUENCIES.map((value) => ({ value, label: t(`frequency.${value}`) }))}
-          />
-          <SelectField
-            label={t('form.day')}
-            placeholder={t('form.day')}
-            labels={{ empty: '' }}
-            required
-            value={String(draft.day)}
-            onValueChange={(value) => change({ day: Number(value) })}
-            options={(draft.frequency === 'monthly' ? MONTH_DAYS : WEEKDAYS).map((value) => ({
-              value: String(value),
-              label:
-                draft.frequency === 'monthly' ? String(value) : weekdayName(value, i18n.language),
-            }))}
-          />
+          <StepDialogFields>
+            <FormField
+              type="date"
+              calendar={{
+                labels: t('habitForm:create.calendar', { returnObjects: true }) as never,
+                locale: i18n.language,
+                today,
+              }}
+              label={t('form.deadline')}
+              helper={t('form.deadlineHelp', { day: day(objective.deadline) })}
+              placeholder={t('form.deadlinePlaceholder')}
+              min={firstDay}
+              max={objective.deadline}
+              outOfRangeReason={t('form.problem.deadline')}
+              required
+              errorMessages={{
+                valueMissing: t('form.problem.deadline'),
+                rangeUnderflow: t('form.problem.deadline'),
+                rangeOverflow: t('form.problem.deadline'),
+              }}
+              value={draft.deadline}
+              onChange={(event) => change({ deadline: event.target.value })}
+            />
+            <SelectField
+              label={t('form.frequency')}
+              placeholder={t('form.frequency')}
+              labels={{ empty: '' }}
+              required
+              value={draft.frequency}
+              onValueChange={(value) => {
+                const frequency = FREQUENCIES.find((item) => item === value);
+                if (frequency) change({ frequency, day: dayFor(frequency, draft) });
+              }}
+              options={FREQUENCIES.map((value) => ({ value, label: t(`frequency.${value}`) }))}
+            />
+            <SelectField
+              label={t('form.day')}
+              placeholder={t('form.day')}
+              labels={{ empty: '' }}
+              required
+              value={String(draft.day)}
+              onValueChange={(value) => change({ day: Number(value) })}
+              options={(draft.frequency === 'monthly' ? MONTH_DAYS : WEEKDAYS).map((value) => ({
+                value: String(value),
+                label:
+                  draft.frequency === 'monthly' ? String(value) : weekdayName(value, i18n.language),
+              }))}
+            />
+          </StepDialogFields>
           {draft.frequency === 'monthly' && draft.day > 28 ? (
             <Text variant="caption" tone="muted">
               {t('form.shortMonth')}
@@ -306,18 +310,20 @@ export function PlanDialog({
           ) : null}
           {shown && shown.checkpoints.length > 0 ? (
             <Stack gap={3}>
-              <ListSection headingLevel="h3" title={t('preview.checkpoints')}>
+              <Text as="h3" variant="eyebrow" tone="muted">
+                {t('preview.checkpoints')}
+              </Text>
+              <StepDialogFields as="ul">
                 {shown.checkpoints.map((row) => (
                   <ListRow
                     key={row.checkpoint}
                     as="li"
-                    divider
                     title={checkpointName(row)}
                     description={t('checkpoints.now', { amount: money(row.expected_value ?? 0) })}
                     value={money(row.proposed_value)}
                   />
                 ))}
-              </ListSection>
+              </StepDialogFields>
               <CheckboxField
                 checked={fill}
                 onChange={(event) => setFill(event.target.checked)}

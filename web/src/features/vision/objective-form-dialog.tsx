@@ -184,34 +184,37 @@ function ObjectiveForm({
         : t(`goals:${ORDER_COPY[measure.direction]}`);
     return t(`goals:${METRIC_COPY[first]}`);
   };
-  // A phone asks the first step in parts, so nothing scrolls; the wide card joins the short ones.
+  // The parts of each step, so nothing scrolls; the wide card joins the short ones.
   const material = draft.type === 'material';
   const partsOf = (item: ObjectiveStep): readonly (readonly FormPart[])[] =>
     item === 'specific'
       ? [
-          ...(wide || objective
-            ? [['what', 'type'] as const]
-            : [['what'] as const, ['type'] as const]),
-          // With its image the model takes more than the height of a phone.
+          ...(objective ? [['what', 'type'] as const] : [['what'] as const]),
           ...(material && !objective && wide
-            ? [['model', 'image'] as const]
+            ? [['type', 'model'] as const]
             : [
+                ...(objective ? [] : [['type'] as const]),
                 ...(material ? [['model'] as const] : []),
-                ...(objective ? [] : [['image'] as const]),
               ]),
+          ...(objective
+            ? []
+            : wide
+              ? [['image', 'words'] as const]
+              : // Its words are asked on a phone once it is chosen.
+                [['image'] as const, ...(image ? [['words'] as const] : [])]),
         ]
       : item === 'timebound' && !objective
-        ? // The long answers of an achievement take more parts than numbers.
-          draft.type === 'achievement'
-          ? [
-              ['deadline'],
-              ['halves'],
-              ...(wide
-                ? [['firstQuarters', 'lastQuarters'] as const]
-                : [['firstQuarters'] as const, ['lastQuarters'] as const]),
-            ]
-          : [['deadline'], ['halves', 'firstQuarters', 'lastQuarters']]
-        : [['deadline']];
+        ? // A phone shows less at once, and the long answers of an achievement even less.
+          draft.type === 'achievement' && !wide
+          ? [['deadline'], ['halves'], ['firstQuarters'], ['lastQuarters']]
+          : wide
+            ? [
+                ['deadline', 'halves'],
+                ['firstQuarters', 'lastQuarters'],
+              ]
+            : [['deadline'], ['halves'], ['firstQuarters', 'lastQuarters']]
+        : // Without checkpoints the date would be alone, so the priority goes with it.
+          [['deadline', 'priority']];
   const parts = partsOf(step);
   const only = parts[part] ?? [];
   const position = steps.indexOf(step);
@@ -220,7 +223,7 @@ function ObjectiveForm({
   // A part before the last one asks only for what it holds, and the last one for the whole step.
   const asked = (problem: ObjectiveProblem) =>
     part === parts.length - 1 || !PROBLEM_PARTS[problem] || only.includes(PROBLEM_PARTS[problem]);
-  const here = missing(step, asked, only.includes('image'));
+  const here = missing(step, asked, only.includes('words'));
   const goBack = () => {
     if (part > 0) setPlace({ step, part: part - 1 });
     else if (previous) setPlace({ step: previous, part: partsOf(previous).length - 1 });
@@ -255,30 +258,32 @@ function ObjectiveForm({
       );
   };
 
-  const pictures = objective ? null : (
+  const picture = (
+    <ImagesField
+      layout="single"
+      label={t('images.preview')}
+      optionalLabel={t('optionalMark')}
+      addLabel={t('images.add')}
+      changeLabel={t('cover.changeImage')}
+      images={image ? [{ id: image.url, src: image.url, removeLabel: t('cover.removeImage') }] : []}
+      onAdd={images.pick}
+      onRemove={() => images.drafts.forEach((draft) => images.remove(draft.url))}
+      {...(image ? {} : { help: t('images.formHelp') })}
+      {...(images.unreadable ? { error: t('images.unreadable') } : {})}
+      {...(images.reading
+        ? { loading: true as const, loadingReason: t('images.reading') }
+        : { loading: false as const })}
+    />
+  );
+  const imageWords = image ? (
+    <Stack gap={4}>
+      <ImageWordsFields words={words} onChange={setWords} rows={2} />
+    </Stack>
+  ) : null;
+  const pictures = (
     <StepDialogFields>
-      <ImagesField
-        layout="single"
-        label={t('images.preview')}
-        optionalLabel={t('optionalMark')}
-        addLabel={t('images.add')}
-        changeLabel={t('cover.changeImage')}
-        images={
-          image ? [{ id: image.url, src: image.url, removeLabel: t('cover.removeImage') }] : []
-        }
-        onAdd={images.pick}
-        onRemove={() => images.drafts.forEach((draft) => images.remove(draft.url))}
-        {...(image ? {} : { help: t('images.formHelp') })}
-        {...(images.unreadable ? { error: t('images.unreadable') } : {})}
-        {...(images.reading
-          ? { loading: true as const, loadingReason: t('images.reading') }
-          : { loading: false as const })}
-      />
-      {image ? (
-        <Stack gap={4}>
-          <ImageWordsFields words={words} onChange={setWords} rows={2} />
-        </Stack>
-      ) : null}
+      {only.includes('image') ? picture : null}
+      {only.includes('words') ? imageWords : null}
     </StepDialogFields>
   );
   // What it has now only says how much is left while it is counted in the same unit.
@@ -296,7 +301,7 @@ function ObjectiveForm({
     ),
     measurable: () => <MeasurableStep {...common} habits={habits} />,
     achievable: () => <AchievableStep {...common} />,
-    relevant: () => <RelevantStep {...common} />,
+    relevant: () => <RelevantStep {...common} editing={Boolean(objective)} />,
     timebound: () => <TimeboundStep {...common} only={only} rules={rules} current={current} />,
   };
 
@@ -359,7 +364,10 @@ function ObjectiveForm({
         )
       }
     >
-      <Text variant="heading3">{t(`form.questions.${step}`)}</Text>
+      {/* The types ask a question of their own, and with both the model would not fit under them. */}
+      {only.includes('type') && !objective ? null : (
+        <Text variant="heading3">{t(`form.questions.${step}`)}</Text>
+      )}
       {fields[step]()}
     </StepDialog>
   );

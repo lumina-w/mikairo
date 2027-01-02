@@ -43,11 +43,11 @@ values are recorded.
 
    | Step | Question | Fields |
    |---|---|---|
-   | Specific | What exactly do you want? | Title, area, type, model, images |
+   | Specific | What exactly do you want? | Title and area; type, with the model of something bought; its cover image |
    | Measurable | How do you measure it? | Unit, target, how it is verified |
    | Achievable | Where do you start? | Starting value, minimum and what you count on (new) |
-   | Relevant | Why does it matter? | Why, priority |
-   | Time-bound | When do you want it? | Deadline, with the days left and the pace it takes, such as "about 200,000 each month", and the checkpoints, already split |
+   | Relevant | Why does it matter? | Why, priority (next to the deadline when it is edited) |
+   | Time-bound | When do you want it? | Deadline, with the days left and the pace it takes, such as "about 200,000 each month", and the half-years; then the quarters, already split |
 
 4. **Ground it.** From an open quarter of the objective: a habit, a goal, tasks,
    a routine or savings. They are created there and live in their own module.
