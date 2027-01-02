@@ -13,11 +13,8 @@ import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
-import {
-  GoalMetricSummary,
-  metricsOf,
-  type OwnedMetric,
-} from '@/features/goals/goal-metric-summary';
+import { GoalMetricSummary } from '@/features/goals/goal-metric-summary';
+import { metricsOf, type OwnedMetric } from '@/features/goals/owned-metrics';
 import { GoalCover, GoalState } from '@/features/goals/goal-overview';
 import { inClosingWindow } from '@/features/goals/goal-periods';
 import { recordable } from '@/features/goals/goal-standing';

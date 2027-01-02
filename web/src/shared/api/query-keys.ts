@@ -43,6 +43,7 @@ export const queryKeys = {
     detail: (id: string) => ['goals', 'detail', id] as const,
     locks: () => ['goals', 'locks'] as const,
     readings: (metricId: string) => ['goals', 'readings', metricId] as const,
+    history: (metricId: string) => ['goals', 'history', metricId] as const,
   },
   vision: {
     all: ['vision'] as const,

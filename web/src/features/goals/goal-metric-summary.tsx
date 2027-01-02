@@ -5,15 +5,9 @@ import { Link as RouterLink } from 'react-router';
 import { useMetricAmount } from '@/features/goals/goal-metric-format';
 import { recordable } from '@/features/goals/goal-standing';
 import { MetricTrend } from '@/features/goals/goal-metric-trend';
-import type { Goal, GoalMetric, Subgoal } from '@/features/goals/use-goals';
+import { metricsOf, type OwnedMetric } from '@/features/goals/owned-metrics';
+import type { Goal, GoalMetric } from '@/features/goals/use-goals';
 import type { LocalDate } from '@/shared/lib/dates';
-
-/** A metric with the goal or the part it belongs to. */
-export type OwnedMetric = { metric: GoalMetric; owner: Goal | Subgoal };
-
-/** Every metric of a goal and, after them, the ones of its parts. */
-export const metricsOf = (goal: Goal): OwnedMetric[] =>
-  [goal, ...goal.subgoals].flatMap((owner) => owner.metrics.map((metric) => ({ metric, owner })));
 
 /** Where a metric stands in words: its value, its target and whether it reached its minimum. */
 function useMetricSentence(today: LocalDate) {

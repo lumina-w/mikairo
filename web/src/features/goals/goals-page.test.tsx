@@ -493,7 +493,7 @@ describe('the Goals page (flow 13)', () => {
     const row = screen.getByRole('button', { name: 'Leer más' }).closest('li')!;
     for (const text of ['En curso', 'Atrasada', '20 % de avance', '50 % esperado', /Páginas: 40/])
       expect(row).toHaveTextContent(text);
-    expect(row).not.toHaveTextContent('Ser lector');
+    expect(row).toHaveTextContent('Para: Ser lector');
     await user.click(within(row).getByRole('button', { name: 'Registrar avance: Leer más' }));
     expect(await screen.findByRole('dialog', { name: /^Añadir un valor/ })).toBeInTheDocument();
   });
