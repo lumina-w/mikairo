@@ -22,7 +22,10 @@ where it could be read, against GitHub.
 <!-- toc -->
 - [1. Where the product stands](#1-where-the-product-stands)
 - [2. On the branch, before the pull request](#2-on-the-branch-before-the-pull-request)
+  - [Sessions: what the owner asked for and is not finished (01-01-2027)](#sessions-what-the-owner-asked-for-and-is-not-finished-01-01-2027)
+  - [Stopwatch](#stopwatch)
   - [Vision](#vision)
+  - [Other pages](#other-pages)
   - [Shop](#shop)
 - [3. After the merge into dev](#3-after-the-merge-into-dev)
 - [4. Release of the MVP](#4-release-of-the-mvp)
@@ -92,7 +95,7 @@ already built or tested:
 | Goals | In progress; its new page, its form, the redesigned goal detail and the changes approved on 01-01-2027 are on the branch or listed below, not tested |
 | Habits | In progress: the page, the detail and the create and edit dialogs were redesigned and approved on 01-01-2027; written outside the repository, not tested |
 | Sessions | Not reviewed |
-| Stopwatch | Not reviewed |
+| Stopwatch | In progress: reviewed on 01-01-2027 and everything approved built, not tested; the owner still has to try it ([Stopwatch](#stopwatch)) |
 | Reports | In progress: reviewed on 01-01-2027 and its changes built, not tested; the owner still has to try it |
 | Shop | In progress: second redesign of 01-01-2027 on the branch, not tested; the owner still has to try it ([Shop](#shop)) |
 | Profile | Not reviewed |
@@ -170,6 +173,44 @@ the lock.
   `features/sessions` and `app/layout/session-runner.test.tsx` (its two lint errors,
   found by Vision, were lines 74 and 96 of an earlier version: check them), end-to-end
   and a look at 1280 and 360 px.
+
+### Stopwatch
+
+Everything the owner approved up to 01-01-2027 is written and pushed, and none of
+it was ever run: the owner stopped the tests, and nobody has seen the page in a
+browser. Flow 09; the lock is in `web/docs/frontend-architecture.md`, "Focus lock".
+
+- [x] `web`: **log time** with the habit in a searchable dropdown, timing from the
+  first step, and the size of the form dialogs (`register-time-dialog.tsx`).
+- [x] `web`: **page** with the summary of the day, the section menu, "Times of
+  today" with the filter button, the month of a monthly habit and a notice when a
+  delete fails; and the **History** tab, as the one of Sessions
+  (`time-history.tsx`).
+- [x] `api`: **leaving without saving costs 2 coins** (R18, `b8c6f50a`):
+  `FOCUS_LEAVE_COINS`, reason `focus_left`, session status `abandoned`.
+- [x] `web`: **window and lock** of a running stopwatch (`ac7237e0`, `9161e5a6`,
+  `app/layout/timer-lock-store.ts`), with the tabs Stopwatch and Today and rules.
+  Sessions plugs its dialog into it: see its heading.
+- [x] `web`: a dollar amount was stored as if it were cents; fixed in `3c73ebf5`.
+  Logs saved before keep the wrong amount: a timed log of a habit in dollars has to
+  be corrected by hand.
+- [ ] `web`, `api`: **never run**:
+  - `web`: types, lint, build and the budget of the first load, which now carries
+    the lock; the unit tests of `features/stopwatch`, `features/today`,
+    `app/layout` and the header account; `stopwatch.spec.ts` and the "log time"
+    case of `dialogs.no-scroll.spec.ts`.
+  - `api`: the tests of focus, tracking, gamification and sync, the contract test,
+    mypy, Ruff, Black and the coverage gate. Migrations `focus` 0005 and
+    `gamification` 0006 change choices only.
+  - By hand, on a phone and a computer, in both themes and languages: start from
+    the page and from Today, reload, go back, log out, leave before and after the
+    first minute, offline, and with the run started on another device.
+- [ ] `web`: known limits of the lock:
+  - After a reload the page can be used for an instant, until the window loads.
+  - Logging out offline with a run open can lose the discard and its charge.
+  - A reminder that falls during a run is not shown later if its time passed.
+  - No test checks that the milestones and the habit reminders wait.
+- [ ] **Owner:** try the page, the window and the lock.
 
 ### Vision
 
@@ -675,26 +716,6 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
     is tested. Update flow 07, `web/docs/frontend-architecture.md` and this file.
   - Then types, lint, unit tests, docs rules and the end-to-end specs of Habits,
     and look at every screen on a computer and at 360 px.
-- [ ] `ui`, `web`: **test the new Stopwatch page** (flow 09), pushed without its
-  tests by owner decision (30-12-2026). The code of what the owner approved is
-  written; to call it done:
-  - Run types and lint of `web` again: each found an error in this work, fixed
-    and not run since.
-  - Run the tests of `features/stopwatch` and `features/today`. The only run, on
-    an earlier version, gave 205 passed and 2 failed: one in
-    `habit-detail-dialog.test.tsx` (Today) and one not identified, which may be
-    of the Stopwatch.
-  - Run `stopwatch.spec.ts` and the "log time" cases of
-    `dialogs.no-scroll.spec.ts`, never run, and the build.
-  - Build `ui/dist`, restart the web container and look at the page, never seen
-    in a browser: phone and computer, Cards and List, both themes and languages.
-  - Run the new tests, written on 31-12-2026 and never run: a second run on the
-    same day adds to the first, a yes or no habit stays blocked once logged, and
-    it logs a yes without asking for an amount; and the stop sheet says what the
-    day already has.
-  - Run the two tests of "Today's times" in the history format, written on
-    1-1-2027 and never run: ten on a page, the filter by source, a row that opens
-    the logs of its habit, and the text without times.
 - [ ] `repo`: with everything on the branch, run the end-to-end tests, the
   coverage gate, the builds and a code review.
 - [ ] **Owner:** try the board of the vision and the dragging of tasks on a
