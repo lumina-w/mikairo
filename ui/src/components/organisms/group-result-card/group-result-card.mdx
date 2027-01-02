@@ -23,10 +23,11 @@ GroupResultCard renders four other components of the library: a [Card](?path=/do
 
 ## Anatomy
 
-1. **Result:** a [StatusPill](?path=/docs/atoms-statuspill--docs) with `resultLabel`: `success` with a check for `approved`, `gold` with a trophy for `approved_target` and `warning` with an alert for `failed`.
+1. **Result:** a [StatusPill](?path=/docs/atoms-statuspill--docs) with `resultLabel`: `success` with a check for `approved`, `gold` with a trophy for `approved_target` and `danger` with a cross for `failed`, or `warning` with an hourglass while the period is open.
 2. **Title and description:** `title` as a heading (`h2`, or `h3` with `headingLevel={3}`) in the `heading3` style that names the card, and an optional `description` in `fg-muted`.
-3. **Figures:** six [KpiCards](?path=/docs/molecules-kpicard--docs), each with its label and an optional detail line: compliance and average as percentages, habits approved, best streak in days, freezes used and coins earned on the `coins` surface. Figures are formatted with `Intl.NumberFormat` in `locale`.
-4. **Content:** optional `children` under the figures, such as a note on habits not evaluated.
+3. **Compliance bar:** with `minimumPct`, the compliance in the colour of the result with a mark at the share the group needs. It repeats the figure below, so it is hidden from assistive technology.
+4. **Figures:** six [KpiCards](?path=/docs/molecules-kpicard--docs), each with its label and an optional detail line: compliance and average as percentages, habits approved, best streak in days, freezes used and coins earned on the `coins` surface. Figures are formatted with `Intl.NumberFormat` in `locale`.
+5. **Content:** optional `children` under the figures, such as a note on habits not evaluated.
 
 <ThemePreview of={GroupResultCardStories.Playground} layout="light" />
 
@@ -80,7 +81,7 @@ GroupResultCard renders four other components of the library: a [Card](?path=/do
 
 ### Failed
 
-`result="failed"`: the met occurrences stayed below 90 % of the due ones. The pill is `warning`, never `danger`: a group result changes nothing.
+`result="failed"`: the met occurrences stayed below 90 % of the due ones. The pill and the bar are `danger` once the period closed. While it runs, pass `period="open"`: they are `warning`, since the group can still reach its minimum, and `resultLabel` says so in words.
 
 **When to use:** a group under its required occurrences.
 
@@ -94,9 +95,33 @@ GroupResultCard renders four other components of the library: a [Card](?path=/do
     {
       part: 'Pill',
       component: 'Atoms/StatusPill',
-      token: '--mk-color-warning-subtle',
-      value: 'tone warning, alert',
+      token: '--mk-color-danger-subtle',
+      value: 'tone danger, cross',
     },
+    { part: 'Bar', token: '--mk-color-danger', utility: 'bg-danger' },
+  ]}
+/>
+
+### In progress
+
+`result="failed"` with `period="open"`: under the minimum in a period that still runs.
+
+**When to use:** the live preview of the open week, month or quarter.
+
+**When not to use:** a closed period; its group failed.
+
+<ThemePreview of={GroupResultCardStories.InProgress} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-warning-subtle',
+      value: 'tone warning, hourglass',
+    },
+    { part: 'Bar', token: '--mk-color-warning', utility: 'bg-warning' },
   ]}
 />
 
@@ -260,6 +285,8 @@ The card keeps three columns and fills its column of the report.
 <PropsTable of={GroupResultCardStories} />
 
 `title`, `result`, `resultLabel`, `locale` and every figure with its label are required: `compliancePct` and `complianceLabel`, `averagePct` and `averageLabel`, `habitsApproved` and `habitsLabel`, `bestStreak` and `bestStreakLabel`, `freezesUsed` and `freezesLabel`, `coins` and `coinsLabel`. Percentages go from 0 to 100, as the API's `compliance_pct` and `average_pct`. The counts the figures do not show (`due`, `met`, `required`, `at_target`, `habits`, `habits_not_evaluated`) reach the person through the detail lines the product writes.
+
+`period` is `closed` by default and only changes a `failed` group. `minimumPct` adds the compliance bar with its mark; say the needed occurrences in `complianceDetail` too.
 
 `resultInfo`, `complianceInfo` and `averageInfo` each add an info button that opens its explanation in a [Popover](?path=/docs/atoms-popover--docs): the first beside the result, the others in their figure.
 

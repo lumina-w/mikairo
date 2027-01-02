@@ -52,9 +52,9 @@ function Compliance({ label }: { label: Label }) {
         value={horizon}
         onValueChange={(value) => setHorizon(value as ReportHorizon)}
         options={[
-          { value: 'week', label: t('report:tabs.week') },
-          { value: 'month', label: t('report:tabs.month') },
-          { value: 'quarter', label: t('report:tabs.quarter') },
+          { value: 'week', label: t('report:horizon.week') },
+          { value: 'month', label: t('report:horizon.month') },
+          { value: 'quarter', label: t('report:horizon.quarter') },
         ]}
       />
       {report.isPending ? (
@@ -64,7 +64,11 @@ function Compliance({ label }: { label: Label }) {
       ) : report.isError ? (
         <Text tone="muted">{t('labels.complianceFailed')}</Text>
       ) : group?.result ? (
-        <GroupSummary group={{ ...group, result: group.result }} title={t('labels.compliance')} />
+        <GroupSummary
+          group={{ ...group, result: group.result }}
+          inProgress={report.data.in_progress}
+          title={t('labels.compliance')}
+        />
       ) : (
         <Text tone="muted">{t('report:summary.nothingDue')}</Text>
       )}

@@ -106,6 +106,27 @@ describe('the label page (R23)', () => {
     expect(asked).toEqual({ habits: 'casa', sessions: 'casa' });
   });
 
+  it('says that a label under the minimum is in progress, not failed, while the period is open', async () => {
+    server.use(
+      http.get('/reports/{horizon}/current', () => {
+        const report = example<Report>('getCurrentReport');
+        const [group] = report.payload.groups;
+        if (!group) throw new Error('The contract has no example group');
+        const groups = [
+          { ...group, kind: 'label' as const, key: 'casa', result: 'failed' as const },
+        ];
+        return HttpResponse.json({
+          ...report,
+          in_progress: true,
+          payload: { ...report.payload, groups },
+        });
+      }),
+    );
+    renderAt('/labels/casa');
+    expect(await screen.findByText('En curso')).toBeInTheDocument();
+    expect(screen.queryByText('No aprobado')).not.toBeInTheDocument();
+  });
+
   it('reads every page of its sessions and shows ten at a time', async () => {
     const all = Array.from({ length: 12 }, (_, index) => ({
       ...session,

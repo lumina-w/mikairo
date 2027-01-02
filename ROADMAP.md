@@ -391,13 +391,15 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
       `features/labels`, `i18n` and `e2e/reports.spec.ts` of `web`.
     - Look at the three cards in a row at 768 px, the 12 points of the trend on a
       phone, and the filter window with its organizing part at 360x640.
-    - The owner was asked whether the target keeps its dark green bar and gold
-      pill, and has not answered.
+    - The target keeps its dark green bar and gold pill (owner, 01-01-2027).
     - To decide: a monthly habit due 10 times or more has no minimum marked in a
       monthly report, since `ReportHabit` does not say whether it asks for some
       times on any day. It needs a new field in the contract.
     - `GroupResultCard`, now only in the page of a label, draws not approved in
-      amber: red once the period closed is a change of the library.
+      red once the period closed and in amber while it runs, with a bar and the
+      90% mark (approved on 01-01-2027). That page only reads open periods today,
+      so it shows "En curso" in amber. Never run nor seen:
+      `group-result-card.test.tsx`, `label-page.test.tsx`, types, lint and build.
   - Look at the page on a computer and a phone. Only a first version of the
     weekly and quarterly Summary was seen, on a computer: Habits, Areas, Time,
     the trend, the year and its vision were never seen on screen.

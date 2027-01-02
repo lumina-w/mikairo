@@ -1,5 +1,6 @@
 import { GroupResultCard, Stack, Text } from '@mikairo/ui';
 import { useTranslation } from 'react-i18next';
+import { resultKey } from '@/features/reports/report-organize';
 import type { components } from '@/shared/api/schema.gen';
 
 type ReportGroup = components['schemas']['ReportGroup'];
@@ -8,6 +9,7 @@ type ReportGroup = components['schemas']['ReportGroup'];
 export function GroupSummary({
   group,
   title,
+  inProgress,
   coins = group.coins,
   freezesUsed = group.freezes_used,
 }: {
@@ -25,10 +27,13 @@ export function GroupSummary({
     | 'best_streak'
   > & { result: NonNullable<ReportGroup['result']> };
   title: string;
+  /** Whether the period still runs, so a group under the minimum has not failed yet. */
+  inProgress: boolean;
   coins?: number;
   freezesUsed?: number;
 }) {
   const { t, i18n } = useTranslation('report');
+  const shown = resultKey(group.result, inProgress);
   const infoOf = (figure: 'average' | 'compliance') => ({
     label: t(`summary.guide.${figure}.title`),
     content: <Text variant="bodySm">{t(`summary.guide.${figure}.text`)}</Text>,
@@ -40,19 +45,23 @@ export function GroupSummary({
       title={title}
       description={t('summary.description')}
       result={group.result}
+      period={inProgress ? 'open' : 'closed'}
+      minimumPct={90}
       resultInfo={{
         label: t('summary.guide.result.title'),
         content: (
           <Stack gap={2}>
-            {(['approved', 'approved_target', 'failed'] as const).map((result) => (
-              <Text key={result} variant="bodySm">
-                {t(`summary.guide.result.${result}`)}
-              </Text>
-            ))}
+            {(['approved', 'approved_target', inProgress ? 'pending' : 'failed'] as const).map(
+              (result) => (
+                <Text key={result} variant="bodySm">
+                  {t(`summary.guide.result.${result}`)}
+                </Text>
+              ),
+            )}
           </Stack>
         ),
       }}
-      resultLabel={t(`result.${group.result}`)}
+      resultLabel={t(`result.${shown}`)}
       complianceInfo={infoOf('compliance')}
       complianceLabel={t('summary.compliance')}
       compliancePct={group.compliance_pct ?? 0}

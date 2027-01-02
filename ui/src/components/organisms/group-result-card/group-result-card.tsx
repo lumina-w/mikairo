@@ -1,8 +1,9 @@
 import {
-  CircleAlert,
   CircleCheck,
+  CircleX,
   Coins,
   Flame,
+  Hourglass,
   ListChecks,
   type LucideIcon,
   Percent,
@@ -16,9 +17,13 @@ import { StatusPill, type StatusPillTone } from '@/components/atoms/status-pill/
 import { Text } from '@/components/atoms/text/text';
 import { KpiCard } from '@/components/molecules/kpi-card/kpi-card';
 import { InfoPopover, type InfoPopoverProps } from '@/lib/info-popover';
+import { MarkedBar, type MarkedBarTone } from '@/lib/marked-bar';
 
 /** The group's result by the R29 rule, as the API's `GroupResult.result`. */
 export type GroupResultCardResult = 'approved' | 'approved_target' | 'failed';
+
+/** Whether the period is over, so a group under its minimum can no longer reach it. */
+export type GroupResultCardPeriod = 'closed' | 'open';
 
 export type GroupResultCardHeadingLevel = 2 | 3;
 
@@ -79,6 +84,17 @@ export interface GroupResultCardProps {
   headingLevel?: GroupResultCardHeadingLevel;
   /** The BCP 47 locale of the figures, such as `es-CO`. */
   locale: string;
+  /**
+   * The compliance the group needs, from 0 to 100, such as 90: the compliance also shows as a bar in
+   * the colour of the result, with a mark there. Say it in words in `complianceDetail`, since the bar
+   * is hidden from assistive technology.
+   */
+  minimumPct?: number;
+  /**
+   * `open` while the period runs: a group still under its minimum is `warning`, not `danger`, and
+   * `resultLabel` says so in words, such as "In progress". `closed` by default.
+   */
+  period?: GroupResultCardPeriod;
   /** The group's result. */
   result: GroupResultCardResult;
   /** Explains what each result means: an info button beside the result opens it. */
@@ -89,10 +105,14 @@ export interface GroupResultCardProps {
   title: string;
 }
 
-const resultStyles: Record<GroupResultCardResult, { icon: LucideIcon; tone: StatusPillTone }> = {
-  approved: { icon: CircleCheck, tone: 'success' },
-  approved_target: { icon: Trophy, tone: 'gold' },
-  failed: { icon: CircleAlert, tone: 'warning' },
+const resultStyles: Record<
+  GroupResultCardResult | 'pending',
+  { bar: MarkedBarTone; icon: LucideIcon; tone: StatusPillTone }
+> = {
+  approved: { bar: 'success', icon: CircleCheck, tone: 'success' },
+  approved_target: { bar: 'achievement', icon: Trophy, tone: 'gold' },
+  failed: { bar: 'danger', icon: CircleX, tone: 'danger' },
+  pending: { bar: 'warning', icon: Hourglass, tone: 'warning' },
 };
 
 const percentFormat: Intl.NumberFormatOptions = { style: 'percent', maximumFractionDigits: 0 };
@@ -133,13 +153,16 @@ export function GroupResultCard({
   habitsLabel,
   headingLevel = 2,
   locale,
+  minimumPct,
+  period = 'closed',
   result,
   resultInfo,
   resultLabel,
   title,
 }: GroupResultCardProps) {
   const titleId = useId();
-  const { icon, tone } = resultStyles[result];
+  const { bar, icon, tone } =
+    resultStyles[result === 'failed' && period === 'open' ? 'pending' : result];
 
   return (
     <Card as="section" aria-labelledby={titleId} padding="md" className={className}>
@@ -160,6 +183,15 @@ export function GroupResultCard({
             </Text>
           )}
         </header>
+        {minimumPct !== undefined && (
+          <MarkedBar
+            aria-hidden="true"
+            data-part="compliance-bar"
+            mark={minimumPct}
+            tone={bar}
+            value={count(compliancePct)}
+          />
+        )}
         <div className="@container">
           <div data-part="figures" className="grid grid-cols-2 gap-3 @lg:grid-cols-3">
             <KpiCard

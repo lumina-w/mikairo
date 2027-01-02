@@ -44,11 +44,44 @@ describe('GroupResultCard', () => {
   it.each([
     ['approved', 'Approved', 'success'],
     ['approved_target', 'Approved at target', 'gold'],
-    ['failed', 'Failed', 'warning'],
+    ['failed', 'Failed', 'danger'],
   ] as const)('shows the %s result in words and tone', (result, label, tone) => {
     const { container } = render(<GroupResultCard {...base} result={result} resultLabel={label} />);
     expect(screen.getByText(label).closest('[data-tone]')).toHaveAttribute('data-tone', tone);
     expect(container.querySelector('[data-result]')).toHaveAttribute('data-result', result);
+  });
+
+  it('warns instead of failing while the period is open, in the pill and in the bar', () => {
+    const { container, rerender } = render(
+      <GroupResultCard {...base} result="failed" resultLabel="Failed" minimumPct={90} />,
+    );
+    const bar = () => container.querySelector('[data-part="compliance-bar"]');
+    expect(bar()).toHaveAttribute('data-tone', 'danger');
+    rerender(
+      <GroupResultCard
+        {...base}
+        result="failed"
+        resultLabel="In progress"
+        period="open"
+        minimumPct={90}
+      />,
+    );
+    expect(bar()).toHaveAttribute('data-tone', 'warning');
+    expect(screen.getByText('In progress').closest('[data-tone]')).toHaveAttribute(
+      'data-tone',
+      'warning',
+    );
+    rerender(<GroupResultCard {...base} period="open" minimumPct={90} />);
+    expect(bar()).toHaveAttribute('data-tone', 'success');
+  });
+
+  it('marks the minimum on the compliance bar, hidden from assistive technology, or draws none', () => {
+    const { container, rerender } = render(<GroupResultCard {...base} minimumPct={90} />);
+    const bar = container.querySelector('[data-part="compliance-bar"]');
+    expect(bar).toHaveAttribute('aria-hidden', 'true');
+    expect(bar?.querySelector('[data-part="mark"]')).toHaveStyle({ left: '90%' });
+    rerender(<GroupResultCard {...base} />);
+    expect(container.querySelector('[data-part="compliance-bar"]')).not.toBeInTheDocument();
   });
 
   it('shows the six figures, each next to its label, formatted in the locale (WCAG 1.3.1, 2.4.6)', () => {

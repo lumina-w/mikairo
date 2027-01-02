@@ -24,6 +24,7 @@ const meta = {
     compliancePct: 90,
     complianceLabel: 'Compliance',
     complianceDetail: '27 of 30 due, 27 required',
+    minimumPct: 90,
     averagePct: 84,
     averageLabel: 'Average',
     averageDetail: 'Information only',
@@ -101,6 +102,22 @@ export const Failed: Story = {
   args: {
     result: 'failed',
     resultLabel: 'Failed',
+    compliancePct: 70,
+    complianceDetail: '21 of 30 due, 27 required',
+    averagePct: 74,
+    habitsApproved: 2,
+    bestStreak: 4,
+    freezesUsed: 0,
+    coins: 35,
+  },
+};
+
+export const InProgress: Story = {
+  tags: ['!dev'],
+  args: {
+    result: 'failed',
+    resultLabel: 'In progress',
+    period: 'open',
     compliancePct: 70,
     complianceDetail: '21 of 30 due, 27 required',
     averagePct: 74,
