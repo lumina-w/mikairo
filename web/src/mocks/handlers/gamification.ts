@@ -28,6 +28,7 @@ const KIND_OF: Record<S['CoinTransaction']['reason'], S['TransactionKind']> = {
   habit_partial: 'habits',
   habit_target: 'habits',
   habit_failed: 'habits',
+  focus_left: 'habits',
   goal_approved: 'goals',
   goal_failed: 'goals',
   freeze_purchase: 'purchases',

@@ -209,6 +209,11 @@
     "horizon": {
       "title": "Bono de horizonte",
       "body": "Un horizonte de implementación aprobado te da un protector, o {{coins}} monedas si ya tienes {{max}}."
+    },
+    "leave": {
+      "title": "Salir sin guardar descuenta",
+      "body_one": "Si sales de un cronómetro o de una sesión de enfoque y confirmas que pierdes el tiempo, se descuenta {{count}} moneda, salvo en el primer minuto. Cerrar la app o bloquear el teléfono no descuenta. Tu saldo nunca baja de 0.",
+      "body_other": "Si sales de un cronómetro o de una sesión de enfoque y confirmas que pierdes el tiempo, se descuentan {{count}} monedas, salvo en el primer minuto. Cerrar la app o bloquear el teléfono no descuenta. Tu saldo nunca baja de 0."
     }
   },
   "filter": {
@@ -241,6 +246,7 @@
     "habit_partial": "Resultado parcial",
     "habit_target": "Objetivo cumplido",
     "habit_failed": "Sin cumplir",
+    "focus_left": "Salida sin guardar",
     "horizon_bonus": "Bono de horizonte",
     "freeze_purchase": "Compra",
     "goal_lock_repurchase": "Desbloqueo",
@@ -253,6 +259,7 @@
     "habit_partial": "El periodo cerró por encima del mínimo, sin llegar al objetivo. Suma el doble que el mínimo.",
     "habit_target": "El periodo cerró con el objetivo cumplido, el resultado que más monedas suma.",
     "habit_failed": "El periodo cerró sin llegar al mínimo. Descuenta el doble de lo que suma el mínimo, sin bajar tu saldo de 0.",
+    "focus_left": "Saliste de un cronómetro o de una sesión de enfoque sin guardar el tiempo. El descuento nunca baja tu saldo de 0.",
     "horizon_bonus": "Se aprobó un horizonte de implementación. Como ya tenías el máximo de protectores, el bono llegó en monedas.",
     "freeze_purchase": "Compraste un protector para cubrir un día en que no alcances a cumplir un hábito.",
     "goal_lock_repurchase": "Pagaste la penalización pendiente de una meta mensual o de un objetivo principal, y puedes volver a crear los de ese tipo.",

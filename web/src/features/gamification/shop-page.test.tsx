@@ -153,6 +153,17 @@ describe('the Shop (flow 19)', () => {
     await user.click(screen.getByRole('radio', { name: 'Reglas' }));
     expect(screen.getByText('Tu saldo nunca baja de 0')).toBeInTheDocument();
     expect(screen.getByText('Llegan al cerrar el periodo')).toBeInTheDocument();
+    expect(screen.getByText('Salir sin guardar descuenta')).toBeInTheDocument();
+    expect(
+      screen.getByText(/se descuentan 2 monedas, salvo en el primer minuto/),
+    ).toBeInTheDocument();
+  });
+
+  it('takes the coins of leaving without saving from the wallet', async () => {
+    wallet = { ...wallet, focus_leave_coins: 1 };
+    const { user } = renderShop('/shop?tab=earn');
+    await user.click(await screen.findByRole('radio', { name: 'Reglas' }));
+    expect(screen.getByText(/se descuenta 1 moneda, salvo/)).toBeInTheDocument();
   });
 
   it('pages the history and names what moved the coins', async () => {
@@ -183,6 +194,21 @@ describe('the Shop (flow 19)', () => {
     expect(dialog).toHaveTextContent(/sábado, 19 dic/);
     expect(dialog).toHaveTextContent(/Saldo antes104/);
     expect(dialog).toHaveTextContent(/Saldo después100/);
+    expect(within(dialog).getByRole('button', { name: 'Ver el hábito' })).toBeInTheDocument();
+  });
+
+  it('names the habit left without saving, with the day it was recorded', async () => {
+    await db.habits.put({ id: READ, title: 'Leer' } as S['Habit']);
+    serveHistory([tx(1, { reason: 'focus_left', habit: READ, amount: -2 })]);
+    const { user } = renderShop('/shop?tab=history');
+    const row = await screen.findByRole('button', { name: /Leer/ });
+    expect(row.closest('li')).toHaveTextContent(/Salida sin guardar · .*20 dic.* · Saldo: 100/);
+    await user.click(row);
+    const dialog = await screen.findByRole('dialog', { name: 'Leer' });
+    expect(dialog).toHaveTextContent(
+      'Saliste de un cronómetro o de una sesión de enfoque sin guardar el tiempo.',
+    );
+    expect(within(dialog).queryByText('Inicio del periodo')).not.toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Ver el hábito' })).toBeInTheDocument();
   });
 

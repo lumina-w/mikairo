@@ -59,7 +59,8 @@ test.describe('shop and streak freeze', () => {
     await expect(page.getByText('Submeta aprobada')).toBeVisible();
     await expectAccessible(page);
     await page.getByRole('radio', { name: 'Reglas' }).click();
-    await expect(page.getByText('Tu saldo nunca baja de 0')).toBeVisible();
+    await expect(page.getByText('Tu saldo nunca baja de 0', { exact: true })).toBeVisible();
+    await expect(page.getByText('Salir sin guardar descuenta')).toBeVisible();
     await expectAccessible(page);
 
     await page.getByRole('tab', { name: 'Historial' }).click();

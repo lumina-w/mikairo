@@ -15,6 +15,7 @@ import {
   CircleX,
   ListChecks,
   ListX,
+  LogOut,
   PencilLine,
   ShieldCheck,
   Target,
@@ -171,6 +172,11 @@ function CoinRules({ wallet }: { wallet: Wallet }) {
               coins: wallet.horizon_bonus_coins,
               max: wallet.streak_freeze_max_available,
             }),
+          },
+          {
+            icon: LogOut,
+            title: t('rules.leave.title'),
+            description: t('rules.leave.body', { count: wallet.focus_leave_coins }),
           },
         ]}
       />

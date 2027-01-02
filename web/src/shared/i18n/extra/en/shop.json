@@ -209,6 +209,11 @@
     "horizon": {
       "title": "Horizon bonus",
       "body": "An approved implementation horizon gives you a shield, or {{coins}} coins when you already hold {{max}}."
+    },
+    "leave": {
+      "title": "Leaving without saving takes coins",
+      "body_one": "If you leave a stopwatch or a focus session and confirm that you lose the time, {{count}} coin is taken, except in the first minute. Closing the app or locking the phone takes nothing. Your balance never goes below 0.",
+      "body_other": "If you leave a stopwatch or a focus session and confirm that you lose the time, {{count}} coins are taken, except in the first minute. Closing the app or locking the phone takes nothing. Your balance never goes below 0."
     }
   },
   "filter": {
@@ -241,6 +246,7 @@
     "habit_partial": "Partial result",
     "habit_target": "Target met",
     "habit_failed": "Missed",
+    "focus_left": "Left without saving",
     "horizon_bonus": "Horizon bonus",
     "freeze_purchase": "Purchase",
     "goal_lock_repurchase": "Unlock",
@@ -253,6 +259,7 @@
     "habit_partial": "The period closed past the minimum, without reaching the target. It earns twice the minimum.",
     "habit_target": "The period closed with the target met, the result that earns the most coins.",
     "habit_failed": "The period closed below the minimum. It takes twice what the minimum earns, and never leaves your balance below 0.",
+    "focus_left": "You left a stopwatch or a focus session without saving the time. What it takes never leaves your balance below 0.",
     "horizon_bonus": "An implementation horizon was approved. You already held the most shields, so the bonus came in coins.",
     "freeze_purchase": "You bought a shield to cover a day when you cannot meet a habit.",
     "goal_lock_repurchase": "You paid the pending penalty of a monthly goal or a main objective, and can create new ones of that kind again.",
