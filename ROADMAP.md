@@ -623,9 +623,12 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
     `f640b75e`, and the other two go on top of the commit of Calendar
     (`follows_calendar`, migration `habits/0015`). `mikairo-habits-patch-2026-12-31`
     is the first version, kept only until this one is on the branch.
-  - **Order:** api of Vision, Calendar, then Habits, around the single build of
-    `ui/dist`. Merge each file three-way with the branch, never copy it over:
-    `habitList.json` and `habitForm.json` have changes of other sessions.
+  - **Order:** build of `ui/dist`, Vision, Calendar, then Habits. From the root of
+    the repository, run `apply.py` of that folder, which merges the three drafts
+    with the branch and only reports; with `--write` it writes them and deletes the
+    three files nothing uses. Then `docs.py --write` updates flow 07, the web docs
+    and the guide. On 01-01-2027 both worked on a copy with the draft of Calendar.
+    The owner wants it pushed without tests (01-01-2027).
   - **On the branch:** `HabitCard` and `HabitLogRow` without the day
     (`71ad9eda`), the histories in pages (`899814ea`) and `labelHidden` of
     `SearchField` (`f640b75e`). Never run.
@@ -659,8 +662,7 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
     arrows and the filter button, compliance against the period before, total,
     times at the ideal, a chart with axis, minimum and ideal, a day map and the
     best weekdays. History is one list, a row per period, that opens its logs.
-  - **Detail, left:** apply `docs-changes.md` and delete `use-history-filter.tsx`.
-    `detail/` also has the final `habit-summary-dialog.tsx` (with Reactivate) and
+  - **Detail, left:** nothing to write. `detail/` also has the final `habit-summary-dialog.tsx` (with Reactivate) and
     the filter button in the page of a label and the session plans. Starting
     files `label-page.tsx` and `router.tsx` had changes of other sessions. The
     detail dialog of Today has to look the same as now. On screen: the row of tabs
