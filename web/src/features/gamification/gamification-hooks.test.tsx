@@ -10,8 +10,7 @@ import {
   type AppNotification,
 } from '@/features/notifications/use-notifications';
 import type { components } from '@/shared/api/schema.gen';
-import { db, wipeLocalData } from '@/shared/offline/db';
-import { example } from '@/mocks/examples';
+import { wipeLocalData } from '@/shared/offline/db';
 import { gamificationDb } from '@/mocks/handlers/gamification';
 import { setupMockServer } from '@/test/msw';
 import {

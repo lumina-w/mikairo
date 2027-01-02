@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { ProtectableDay } from '@/features/gamification/protect-day-dialog';
 import type { ShopFormat } from '@/features/gamification/shop-format';
 import { type FreezeOption, useFreezeDay } from '@/features/gamification/use-gamification';
+import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 
 const PAGE_SIZE = 5;
 
@@ -109,7 +110,7 @@ export function ProtectToday({
                         periodStart: day.date,
                       })
                     }
-                    {...(blockedReason ? { disabled: true, disabledReason: blockedReason } : {})}
+                    {...blockedBy(blockedReason)}
                   >
                     {t('freeze.protect')}
                   </Button>

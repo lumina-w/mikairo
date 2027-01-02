@@ -189,7 +189,11 @@ export function ShopEarn({ wallet, format }: { wallet: Wallet; format: ShopForma
     <Stack gap={4}>
       <SegmentedControl
         aria-label={t('earn.sections.label')}
-        options={SECTIONS.map((value) => ({ value, label: t(`earn.sections.${value}`) }))}
+        options={[
+          { value: 'habits', label: t('earn.sections.habits') },
+          { value: 'goals', label: t('earn.sections.goals') },
+          { value: 'rules', label: t('earn.sections.rules') },
+        ]}
         value={section}
         onValueChange={(value) => setSection(SECTIONS.find((item) => item === value) ?? section)}
       />

@@ -20,6 +20,7 @@ import type { ShopFormat } from '@/features/gamification/shop-format';
 import type { GoalHorizon } from '@/features/gamification/use-gamification';
 import type { Wallet } from '@/features/gamification/use-wallet';
 import type { GoalLock } from '@/features/goals/use-goals';
+import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import { DESKTOP_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
 
 const HORIZON_ORDER: GoalHorizon[] = ['monthly', 'quarterly', 'weekly'];
@@ -196,7 +197,7 @@ export function ShopStore({
                       icon={LockOpen}
                       aria-label={t(`locks.unlockNamed.${row.horizon}`)}
                       onClick={() => onUnlock(row.horizon, row.price)}
-                      {...(reason ? { disabled: true, disabledReason: reason } : {})}
+                      {...blockedBy(reason)}
                     >
                       {t('locks.unlock')}
                     </Button>
