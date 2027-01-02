@@ -38,3 +38,11 @@ export function useUpcomingEvents(day: LocalDate, enabled: boolean) {
     refetchInterval: 15 * MINUTE,
   });
 }
+
+/** The events of a week, today and the days already gone included. */
+export function useWeekEvents(
+  { start, end }: { start: LocalDate; end: LocalDate },
+  enabled: boolean,
+) {
+  return useQuery({ ...eventsOf(start, end), enabled, refetchInterval: 15 * MINUTE });
+}

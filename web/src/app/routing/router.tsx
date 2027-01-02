@@ -178,6 +178,10 @@ export const routes: RouteObject[] = [
                         ...page(() => import('@/features/sessions/sessions-page'), 'SessionsPage', [
                           'sessions',
                           'settings',
+                          // `today` for its dialogs and `goals` for the plan of a habit in them.
+                          'today',
+                          'goals',
+                          'habitDetail',
                         ]),
                       },
                       {

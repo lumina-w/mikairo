@@ -8,6 +8,7 @@ import {
   RadioCardGroup,
   Stack,
   Stepper,
+  StepDialogFields,
   Text,
 } from '@mikairo/ui';
 import { ListPlus } from 'lucide-react';
@@ -73,18 +74,18 @@ export interface SessionSetup {
  * What a session needs before it starts (flow 16, step 2): the timer, already set to the default
  * preset of Settings, and the plan, which opens with the items the previous session left pending,
  * marked moved (decision 4). Starting works offline (decision 6); online the session is attached
- * to the startable block. The setup page and the dialog of Today draw the same parts.
+ * to the startable block. The setup page and the dialog draw the same parts.
  */
 export function useSessionSetup({
   habitId,
   habitTitle,
-  shortTimer = false,
+  inDialog = false,
 }: {
   /** Empty until a habit is chosen. */
   habitId: string;
   habitTitle: string;
-  /** Shows the chosen timer in a line, with the choice behind a button. */
-  shortTimer?: boolean;
+  /** In the dialog: the chosen timer in a line, with the choice behind a button. */
+  inDialog?: boolean;
 }): SessionSetup {
   const { t, i18n } = useTranslation(['sessions', 'common']);
   const locale = i18n.language;
@@ -104,7 +105,7 @@ export function useSessionSetup({
   const [draft, setDraft] = useState<{ habit: string; entries: DraftEntry[] } | null>(null);
   const [picking, setPicking] = useState(false);
   const [starting, setStarting] = useState(false);
-  const [choosing, setChoosing] = useState(!shortTimer);
+  const [choosing, setChoosing] = useState(!inDialog);
 
   // The moved items come from the device's own copy of the previous session (decision 4).
   useEffect(() => {
@@ -167,6 +168,8 @@ export function useSessionSetup({
       />
     </Stack>
   );
+
+  const ownFields = [field('work_minutes'), field('break_minutes'), field('cycles')];
 
   const start = async () => {
     setStarting(true);
@@ -238,11 +241,13 @@ export function useSessionSetup({
           ]}
         />
         {chosen === CUSTOM ? (
-          <Stack direction="horizontal" gap={4} wrap>
-            {field('work_minutes')}
-            {field('break_minutes')}
-            {field('cycles')}
-          </Stack>
+          inDialog ? (
+            <StepDialogFields>{ownFields}</StepDialogFields>
+          ) : (
+            <Stack direction="horizontal" gap={4} wrap>
+              {ownFields}
+            </Stack>
+          )
         ) : null}
       </Stack>
     ) : (
@@ -259,7 +264,12 @@ export function useSessionSetup({
     ),
     plan: (
       <Stack as="section" gap={3} aria-labelledby="setup-plan">
-        <Text as="h2" variant="heading3" id="setup-plan">
+        <Text
+          {...(inDialog
+            ? { as: 'h3' as const, variant: 'label' as const }
+            : { as: 'h2' as const, variant: 'heading3' as const })}
+          id="setup-plan"
+        >
           {t('setup.plan')}
         </Text>
         <Text tone="muted">

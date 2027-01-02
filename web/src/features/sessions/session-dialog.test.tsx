@@ -80,13 +80,18 @@ beforeEach(async () => {
   );
 });
 
-describe('a focus session over Today (flow 16)', { timeout: 20000 }, () => {
+describe('a focus session over the page (flow 16)', { timeout: 20000 }, () => {
   it('goes from its preparation, on the default timer, to its summary', async () => {
     const { user, onClose } = open();
     expect(await screen.findByText('Paso 1 de 3: Preparar')).toBeInTheDocument();
     expect(await screen.findByText('Temporizador: 50/10')).toBeInTheDocument();
     await user.click(await startButton());
     expect(await screen.findByText('Paso 2 de 3: Enfoque')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Abrir en su página' })).toHaveAttribute(
+      'href',
+      '/sessions/active',
+    );
+    expect(screen.queryByRole('link', { name: 'Ver plan completo' })).not.toBeInTheDocument();
     expect(useSessionStore.getState().active).toMatchObject({
       habitId: write.id,
       presetId: long.id,
@@ -134,7 +139,7 @@ describe('a focus session over Today (flow 16)', { timeout: 20000 }, () => {
   it('keeps the session running when closed and shows it when it opens again', async () => {
     const first = open();
     await first.user.click(await startButton());
-    await first.user.click(await screen.findByRole('button', { name: 'Seguir en Hoy' }));
+    await first.user.click(await screen.findByRole('button', { name: 'Dejarla en marcha' }));
     expect(first.onClose).toHaveBeenCalled();
     first.unmount();
     const running = useSessionStore.getState().active;

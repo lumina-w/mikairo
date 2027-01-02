@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { useHistoryFilter } from '@/features/habits/habit-detail/use-history-filter';
+import { isClosed } from '@/features/sessions/session-blocks';
 import { usePages } from '@/shared/hooks/use-pages';
 import { db } from '@/shared/offline/db';
 
@@ -12,7 +13,7 @@ const PAGE_ROWS = 10;
 /** How much of each closed session's plan got done, from the device's own plan rows. */
 async function pastSessions(habitId: string) {
   const sessions = (await db.focus_sessions.where('habit').equals(habitId).toArray())
-    .filter((session) => !session.is_deleted && session.status !== 'in_progress')
+    .filter(isClosed)
     .sort((a, b) => b.started_at.localeCompare(a.started_at));
   return Promise.all(
     sessions.map(async (session) => {

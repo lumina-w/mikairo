@@ -17,7 +17,8 @@ export const PLAN_LIMIT = 20;
 
 /**
  * The items the previous closed session of the habit left pending, which open the next plan
- * marked moved (decision 4), as long as the backlog item is still live and not done.
+ * marked moved (decision 4), as long as the backlog item is still live and not done. One left
+ * without saving counts too: it loses its time, not its pending items (decision 8).
  */
 export async function movedFromPrevious(habitId: string): Promise<DraftEntry[]> {
   const sessions = await db.focus_sessions.where('habit').equals(habitId).toArray();

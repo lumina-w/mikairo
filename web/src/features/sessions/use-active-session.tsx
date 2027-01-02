@@ -49,7 +49,7 @@ export interface ActiveSessionView {
 /**
  * The running session (flow 16): the timer from timestamps (R16) and its plan, ticked as the work
  * gets done, with items added from the backlog or, online, written new (R27, R30). Null while none
- * runs. Its own page and the dialog of Today draw the same parts.
+ * runs. Its own page and the dialog draw the same parts.
  */
 export function useActiveSession({
   size,

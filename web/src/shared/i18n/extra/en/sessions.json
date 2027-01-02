@@ -16,15 +16,11 @@
   "blockClosed": "The {{habit}} block ended. The session closed with the time up to its end.",
   "list": {
     "connecting": "Connecting to Google Calendar…",
-    "prepare": "Prepare session",
     "offlineStart": "Offline: the session joins its block when it syncs.",
     "noBlock": "No block is in progress or starts in the next 5 minutes.",
     "dismiss": "Dismiss",
     "openRunning": "Go to the session",
     "runningBody": "A {{habit}} session is running. Finish it before starting another.",
-    "now": "Now",
-    "nothingNow": "No habit has a block in progress or starting in the next 5 minutes.",
-    "live": "In progress",
     "others": "Upcoming",
     "status": {
       "completed": "Completed",
@@ -33,7 +29,6 @@
     },
     "planPercent": "Plan at {{percent}}%",
     "noPlan": "No plan",
-    "next": "Next block: {{when}}",
     "noNext_one": "No blocks in the next day.",
     "noNext_other": "No blocks in the next {{count}} days.",
     "nextUnknown": "Its next block could not be read.",
@@ -42,7 +37,9 @@
     "loading": "Reading your calendar",
     "failedTitle": "We could not read your blocks",
     "failed": "Check your connection and try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "withoutNext": "No upcoming blocks",
+    "yourHabits": "Your habits"
   },
   "setup": {
     "title": "Prepare session",
@@ -126,7 +123,8 @@
     "note": "Session note",
     "notePlaceholder": "What went well? What would you change?",
     "saveNote": "Save note",
-    "noteSaved": "Note saved."
+    "noteSaved": "Note saved.",
+    "optional": "(optional)"
   },
   "noHabitsTitle": "No calendar habits yet",
   "noHabitsAction": "Create habit",
@@ -147,11 +145,11 @@
     "next": "Next",
     "back": "Back",
     "keepsRunning": "You can close this window: the session keeps running.",
-    "stay": "Stay on Today",
-    "done": "Done"
+    "stay": "Keep it running",
+    "done": "Done",
+    "openPage": "Open in its page"
   },
   "blocks": {
-    "title": "Blocks",
     "sessions": "Sessions done",
     "none": "Your habits have no blocks today.",
     "planned_one": "{{count}} min planned",
@@ -162,13 +160,32 @@
       "live": "In progress",
       "missed": "No session",
       "pending": "Pending"
+    },
+    "progress_one": "{{done}} of {{count}} block",
+    "progress_other": "{{done}} of {{count}} blocks",
+    "start": "Start session",
+    "actionOf": "{{action}}: {{title}}",
+    "loose": "Other sessions of today",
+    "time": "Time",
+    "habits_one": "Habit",
+    "habits_other": "Habits",
+    "sessionAt": "Session at {{time}}",
+    "chip": {
+      "soon": "Starts at {{when}}",
+      "later": "Starts {{when}}",
+      "ended": "Already over",
+      "running": "Another session is running"
+    },
+    "reason": {
+      "soon": "You can start it at {{when}}, from 5 minutes before.",
+      "later": "You can start it on {{when}}, from 5 minutes before.",
+      "ended": "This block is already over."
     }
   },
   "past": {
     "title": "History",
     "filter": "Status",
     "all": "All",
-    "noOptions": "No options",
     "status": {
       "completed": "Completed",
       "interrupted": "Interrupted"
@@ -187,6 +204,46 @@
       "next": "Next page",
       "first": "You are on the first page",
       "last": "You are on the last page"
+    },
+    "openSummary": "See full summary",
+    "started": "Started"
+  },
+  "tabs": "Sessions views",
+  "tabsInvalid": "Check this view",
+  "views": {
+    "sessions": "Sessions",
+    "past": "History"
+  },
+  "week": {
+    "title": "This week",
+    "done_one": "{{done}} of {{count}} session",
+    "done_other": "{{done}} of {{count}} sessions",
+    "missed_one": "{{count}} block without a session",
+    "missed_other": "{{count}} blocks without a session",
+    "noneMissed": "No block has gone without a session",
+    "time": "Focused time",
+    "of": "{{focused}} of {{planned}}",
+    "focused": "Focused",
+    "planned": "Planned",
+    "detail": "See detail",
+    "noBlocks": "No blocks",
+    "openHabit": "See the habit",
+    "empty": "Your habits have no blocks this week.",
+    "offline": "Offline: the summary of the week shows once your calendar can be read.",
+    "failed": "We could not read the blocks of the week, so we do not show an incomplete summary.",
+    "charts": {
+      "habit": {
+        "title": "By habit",
+        "label": "Focused and planned time of the week, by habit",
+        "name": "Habit",
+        "detail": "See detail by habit"
+      },
+      "day": {
+        "title": "By day",
+        "label": "Focused and planned time of the week, by day",
+        "name": "Day",
+        "detail": "See detail by day"
+      }
     }
   }
 }

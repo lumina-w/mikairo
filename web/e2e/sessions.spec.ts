@@ -7,11 +7,19 @@ test.describe('focus sessions (flow 16)', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Sesiones' })).toBeVisible({
       timeout: 30_000,
     });
-    const prepare = page.getByRole('button', { name: 'Preparar sesión' }).first();
-    await expect(prepare).toBeVisible({ timeout: 30_000 });
+    // The block in progress comes first, and its session opens over the page.
+    const start = page.getByRole('button', { name: /^Iniciar sesión: / }).first();
+    await expect(start).toBeVisible({ timeout: 30_000 });
     await expectAccessible(page);
 
-    await prepare.click();
+    await start.click();
+    const session = page.getByRole('dialog').filter({ hasText: 'Paso 1 de 3: Preparar' });
+    await expect(session).toBeVisible({ timeout: 30_000 });
+    await expect(page).toHaveURL(/\/sessions$/);
+    await expectAccessible(page);
+
+    // The dialog leads to its page, where the rest of the session goes on.
+    await session.getByRole('link', { name: 'Abrir en su página' }).click();
     await expect(page).toHaveURL(/\/sessions\/setup\?habit=/);
     await expect(page.getByRole('heading', { level: 1, name: 'Preparar sesión' })).toBeVisible();
     await page.getByRole('button', { name: 'Añadir del backlog' }).click();

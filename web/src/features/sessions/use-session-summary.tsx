@@ -26,7 +26,7 @@ export interface SessionSummaryView {
 /**
  * A closed session (flow 16, step 7): focused time, cycles, plan progress, the items left pending
  * (they move to the habit's next session) and an optional note, saved offline. Null until it is
- * read. Its own page and the dialog of Today draw the same parts.
+ * read. Its own page and the dialog draw the same parts.
  */
 export function useSessionSummary(id: string): SessionSummaryView | null {
   const { t, i18n } = useTranslation(['sessions', 'common']);
@@ -105,6 +105,7 @@ export function useSessionSummary(id: string): SessionSummaryView | null {
         type="multiline"
         rows={3}
         label={t('summary.note')}
+        optionalLabel={t('summary.optional')}
         placeholder={t('summary.notePlaceholder')}
         maxLength={NOTE_MAX}
         counterLabel={(count, max) => t('plan.counter', { length: count, max })}

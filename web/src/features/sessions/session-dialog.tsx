@@ -1,6 +1,7 @@
 import {
   Banner,
   Button,
+  Link,
   RadioCardGroup,
   Skeleton,
   SkeletonRegion,
@@ -8,10 +9,11 @@ import {
   StepDialog,
   Text,
 } from '@mikairo/ui';
-import { CalendarCheck, Check, ChevronRight, Play } from 'lucide-react';
+import { Check, ChevronRight, Play, Timer } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { Link as RouterLink } from 'react-router';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import { useSessionStore } from '@/features/sessions/session-store';
 import { useActiveSession } from '@/features/sessions/use-active-session';
@@ -24,7 +26,7 @@ type Step = 'focus' | 'habit' | 'prepare' | 'summary';
  * A focus session over the current screen, from its preparation to its summary (flow 16). The
  * session store says which step it is on: closing the dialog leaves the session going, opening it
  * again shows it as it is, and one that ends on its own (its cycles or its block are over) shows
- * its summary.
+ * its summary. Every step but the first leads to its page.
  */
 export function SessionDialog({
   habits,
@@ -50,7 +52,7 @@ export function SessionDialog({
   }, [restored, restore]);
 
   const habitTitle = habits.find((habit) => habit.id === habitId)?.title ?? '';
-  const setup = useSessionSetup({ habitId, habitTitle, shortTimer: true });
+  const setup = useSessionSetup({ habitId, habitTitle, inDialog: true });
   // A larger one leaves its own buttons in another part of the dialog at 1280 by 720.
   const active = useActiveSession({ size: 'md' });
   const summary = useSessionSummary(sessionId);
@@ -70,6 +72,16 @@ export function SessionDialog({
     </SkeletonRegion>
   );
 
+  const pageLink = (to: string) => (
+    <Stack direction="horizontal">
+      <Link asChild variant="standalone">
+        <RouterLink to={to} onClick={onClose}>
+          {t('dialog.openPage')}
+        </RouterLink>
+      </Link>
+    </Stack>
+  );
+
   const waiting = setup.ready && restored ? undefined : t('dialog.loading');
   const views: Record<
     Step,
@@ -79,6 +91,7 @@ export function SessionDialog({
       content: (
         <RadioCardGroup
           legend={t('dialog.whichHabit')}
+          columns={2}
           value={answer}
           onValueChange={setAnswer}
           options={habits.map((habit) => ({ value: habit.id, label: habit.title }))}
@@ -103,6 +116,7 @@ export function SessionDialog({
         <>
           {setup.timer}
           {setup.plan}
+          {pageLink(`/sessions/setup?habit=${habitId}`)}
         </>
       ),
       action: (
@@ -134,10 +148,11 @@ export function SessionDialog({
             </Text>
           </Stack>
           {active?.plan}
+          {pageLink('/sessions/active')}
         </>
       ),
       action: (
-        <Button type="submit" variant="secondary" icon={CalendarCheck}>
+        <Button type="submit" variant="secondary" icon={Timer}>
           {t('dialog.stay')}
         </Button>
       ),
@@ -148,6 +163,7 @@ export function SessionDialog({
         <>
           {summary.figures}
           {summary.pending}
+          {pageLink(`/sessions/${sessionId}/summary`)}
           {summary.noteField}
         </>
       ) : (

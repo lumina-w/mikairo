@@ -5,6 +5,13 @@ import type { components } from '@/shared/api/schema.gen';
 export type CalendarEvent = components['schemas']['CalendarEventInstance'];
 type FocusSession = components['schemas']['FocusSession'];
 
+/** A session that kept its time: one still running or left without saving counts nowhere. */
+export const isClosed = ({
+  is_deleted: deleted,
+  status,
+}: Pick<FocusSession, 'is_deleted' | 'status'>): boolean =>
+  !deleted && (status === 'completed' || status === 'interrupted');
+
 /** A calendar event that feeds at least one active habit, in the shape of the blocks of Today. */
 export type SessionBlock = Today['calendar_blocks'][number];
 
@@ -66,14 +73,14 @@ export function nextBlock(
   return blocks.find((block) => block.habits.includes(habitId) && Date.parse(block.start_at) > now);
 }
 
-/** The state of a block of today and its minutes, focused against planned (R17). */
+/** The state of a block and its minutes, focused against planned (R17). */
 export function blockProgress(
   block: SessionBlock,
   sessions: readonly FocusSession[],
   now: number,
 ): { state: BlockState; focused: number; planned: number } {
   const seconds = sessions
-    .filter((session) => !session.is_deleted && session.event_instance === block.instance)
+    .filter((session) => isClosed(session) && session.event_instance === block.instance)
     .reduce((total, session) => total + session.focused_seconds, 0);
   const focused = Math.floor(seconds / 60);
   const [start, end] = [Date.parse(block.start_at), Date.parse(block.end_at)];

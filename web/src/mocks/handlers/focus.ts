@@ -1,17 +1,21 @@
 import { HttpResponse } from 'msw';
 import { mockDb } from '@/mocks/handlers/habits';
 import { http } from '@/mocks/http';
+import { todayIn } from '@/shared/lib/dates';
 
 const MINUTE = 60_000;
+/** The time zone of the mocked account. */
+const mockZone = 'America/Bogota';
 
 /**
  * The startable block of a calendar habit (flow 16): the mock puts one in progress for every
  * linked calendar habit, from 10 minutes ago to 50 minutes from now, so a session can start.
  */
 export const focusHandlers = [
-  // Today, one block after another with the first in progress; after today, one a habit tomorrow.
+  // Today, one block after another with the first in progress, also in a range that holds today;
+  // after today, one a habit tomorrow.
   http.get('/calendar/events', ({ query }) => {
-    const later = query.get('from') !== query.get('to');
+    const later = (query.get('from') ?? '') > todayIn(mockZone);
     const base = Date.now() + (later ? 24 * 60 * MINUTE : 0);
     const linked = mockDb.habits.filter(
       (item) =>

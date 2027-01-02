@@ -1,30 +1,31 @@
-import { ListRow, ListSection, Pagination, SelectField, Stack } from '@mikairo/ui';
+import { ListRow, ListSection, Pagination, Stack } from '@mikairo/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink } from 'react-router';
 import type { components } from '@/shared/api/schema.gen';
+import { HistoryFilter } from '@/shared/filters/history-filter';
 import { formatInstant } from '@/shared/lib/dates';
 
 type FocusSession = components['schemas']['FocusSession'];
 
 const PAGE_SIZE = 10;
-const ALL = 'all';
 const STATUSES = ['completed', 'interrupted'] as const;
 type ClosedStatus = (typeof STATUSES)[number];
 
 /**
  * The sessions of the days before today (flow 16), as every history of the app: rows, the latest
- * first, ten a page, with one filter. A row opens the summary of its session.
+ * first, ten a page, with one filter. A row opens its session.
  */
 export function SessionHistory({
   sessions,
   titleOf,
   timeZone,
+  onOpen,
 }: {
   /** The closed sessions, the latest first. */
   sessions: readonly FocusSession[];
   titleOf: (habitId: string) => string;
   timeZone: string;
+  onOpen: (session: FocusSession) => void;
 }) {
   const { t, i18n } = useTranslation('sessions');
   const locale = i18n.language;
@@ -37,22 +38,16 @@ export function SessionHistory({
 
   return (
     <Stack gap={4}>
-      {sessions.length > 0 ? (
-        <SelectField
-          label={t('past.filter')}
-          placeholder={t('past.all')}
-          labels={{ empty: t('past.noOptions') }}
-          options={[
-            { value: ALL, label: t('past.all') },
-            ...STATUSES.map((value) => ({ value, label: t(`past.status.${value}`) })),
-          ]}
-          value={status ?? ALL}
-          onValueChange={(value) => {
-            setStatus(STATUSES.find((item) => item === value));
-            setAsked(1);
-          }}
-        />
-      ) : null}
+      <HistoryFilter
+        label={t('past.filter')}
+        allLabel={t('past.all')}
+        options={STATUSES.map((value) => ({ value, label: t(`past.status.${value}`) }))}
+        value={status}
+        onChange={(value) => {
+          setStatus(value);
+          setAsked(1);
+        }}
+      />
       <ListSection
         title={t('past.title')}
         {...(shown.length > 0 ? { footer: t('past.count', { count: shown.length }) } : {})}
@@ -81,10 +76,8 @@ export function SessionHistory({
                   : t('past.plan', { percent: Math.round(session.plan_progress_pct) }),
               ].join(' · ')}
               value={t('past.minutes', { minutes: Math.floor(session.focused_seconds / 60) })}
-              asChild
-            >
-              <RouterLink to={`/sessions/${session.id}/summary`} />
-            </ListRow>
+              onClick={() => onOpen(session)}
+            />
           ))
         )}
       </ListSection>

@@ -16,15 +16,11 @@
   "blockClosed": "El bloque de {{habit}} terminó. La sesión se cerró con el tiempo hasta su final.",
   "list": {
     "connecting": "Conectando con Google Calendar…",
-    "prepare": "Preparar sesión",
     "offlineStart": "Sin conexión: la sesión se asociará a su bloque al sincronizar.",
     "noBlock": "No hay un bloque en curso ni que empiece en los próximos 5 minutos.",
     "dismiss": "Cerrar aviso",
     "openRunning": "Ir a la sesión",
     "runningBody": "Tienes una sesión de {{habit}} en curso. Termínala antes de empezar otra.",
-    "now": "Ahora",
-    "nothingNow": "Ningún hábito tiene un bloque en curso ni que empiece en los próximos 5 minutos.",
-    "live": "En curso",
     "others": "Próximos",
     "status": {
       "completed": "Completada",
@@ -33,7 +29,6 @@
     },
     "planPercent": "Plan al {{percent}} %",
     "noPlan": "Sin plan",
-    "next": "Próximo bloque: {{when}}",
     "noNext_one": "Sin bloques en el próximo día.",
     "noNext_other": "Sin bloques en los próximos {{count}} días.",
     "nextUnknown": "No se pudo leer su próximo bloque.",
@@ -42,7 +37,9 @@
     "loading": "Leyendo tu calendario",
     "failedTitle": "No pudimos leer tus bloques",
     "failed": "Revisa tu conexión e inténtalo de nuevo.",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "withoutNext": "Sin bloques próximos",
+    "yourHabits": "Tus hábitos"
   },
   "setup": {
     "title": "Preparar sesión",
@@ -126,7 +123,8 @@
     "note": "Nota de la sesión",
     "notePlaceholder": "¿Qué salió bien? ¿Qué cambiarías?",
     "saveNote": "Guardar nota",
-    "noteSaved": "Nota guardada."
+    "noteSaved": "Nota guardada.",
+    "optional": "(opcional)"
   },
   "noHabitsTitle": "Aún no tienes hábitos de calendario",
   "noHabitsAction": "Crear hábito",
@@ -147,11 +145,11 @@
     "next": "Siguiente",
     "back": "Atrás",
     "keepsRunning": "Puedes cerrar esta ventana: la sesión sigue en marcha.",
-    "stay": "Seguir en Hoy",
-    "done": "Listo"
+    "stay": "Dejarla en marcha",
+    "done": "Listo",
+    "openPage": "Abrir en su página"
   },
   "blocks": {
-    "title": "Bloques",
     "sessions": "Sesiones hechas",
     "none": "Hoy no tienes bloques de tus hábitos.",
     "planned_one": "{{count}} min planeado",
@@ -162,13 +160,32 @@
       "live": "En curso",
       "missed": "Sin sesión",
       "pending": "Pendiente"
+    },
+    "progress_one": "{{done}} de {{count}} bloque",
+    "progress_other": "{{done}} de {{count}} bloques",
+    "start": "Iniciar sesión",
+    "actionOf": "{{action}}: {{title}}",
+    "loose": "Otras sesiones de hoy",
+    "time": "Tiempo",
+    "habits_one": "Hábito",
+    "habits_other": "Hábitos",
+    "sessionAt": "Sesión de las {{time}}",
+    "chip": {
+      "soon": "Empieza a las {{when}}",
+      "later": "Empieza el {{when}}",
+      "ended": "Ya terminó",
+      "running": "Hay otra sesión en curso"
+    },
+    "reason": {
+      "soon": "Podrás iniciarla a las {{when}}, desde 5 minutos antes.",
+      "later": "Podrás iniciarla el {{when}}, desde 5 minutos antes.",
+      "ended": "Este bloque ya terminó."
     }
   },
   "past": {
     "title": "Historial",
     "filter": "Estado",
     "all": "Todas",
-    "noOptions": "Sin opciones",
     "status": {
       "completed": "Completadas",
       "interrupted": "Interrumpidas"
@@ -187,6 +204,46 @@
       "next": "Página siguiente",
       "first": "Estás en la primera página",
       "last": "Estás en la última página"
+    },
+    "openSummary": "Ver resumen completo",
+    "started": "Empezó"
+  },
+  "tabs": "Vistas de sesiones",
+  "tabsInvalid": "Revisa esta vista",
+  "views": {
+    "sessions": "Sesiones",
+    "past": "Historial"
+  },
+  "week": {
+    "title": "Esta semana",
+    "done_one": "{{done}} de {{count}} sesión",
+    "done_other": "{{done}} de {{count}} sesiones",
+    "missed_one": "{{count}} bloque sin sesión",
+    "missed_other": "{{count}} bloques sin sesión",
+    "noneMissed": "Ningún bloque se ha quedado sin sesión",
+    "time": "Tiempo enfocado",
+    "of": "{{focused}} de {{planned}}",
+    "focused": "Enfocado",
+    "planned": "Planeado",
+    "detail": "Ver detalle",
+    "noBlocks": "Sin bloques",
+    "openHabit": "Ver el hábito",
+    "empty": "Esta semana no tienes bloques de tus hábitos.",
+    "offline": "Sin conexión: el resumen de la semana aparece cuando se pueda leer tu calendario.",
+    "failed": "No pudimos leer los bloques de la semana, así que no mostramos un resumen incompleto.",
+    "charts": {
+      "habit": {
+        "title": "Por hábito",
+        "label": "Tiempo enfocado y planeado de la semana, por hábito",
+        "name": "Hábito",
+        "detail": "Ver detalle por hábito"
+      },
+      "day": {
+        "title": "Por día",
+        "label": "Tiempo enfocado y planeado de la semana, por día",
+        "name": "Día",
+        "detail": "Ver detalle por día"
+      }
     }
   }
 }

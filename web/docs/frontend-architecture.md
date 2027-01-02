@@ -190,7 +190,7 @@ as movements, notices or closed goals, has the same format:
 Models: `goals/goal-history.tsx`, `notifications/notifications-dialog.tsx` in a
 dialog and, for the values of a metric, `goals/goal-metric-block.tsx`.
 
-Still with the dropdown, to change to `HistoryFilter`: Sessions, the results,
+Still with the dropdown, to change to `HistoryFilter`: the results,
 logs and sessions of a habit and the sessions of a label (`habits/habit-detail/use-history-filter.tsx`).
 
 ## State management

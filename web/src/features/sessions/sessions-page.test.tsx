@@ -6,16 +6,19 @@ import {
   blockProgress,
   blocksOf,
   type CalendarEvent,
+  isClosed,
   nextBlock,
   startableBlock,
 } from '@/features/sessions/session-blocks';
 import { useSessionStore } from '@/features/sessions/session-store';
+import { sessionWeek } from '@/features/sessions/session-week';
 import { SessionsPage } from '@/features/sessions/sessions-page';
 import { useFollowBlock } from '@/features/sessions/use-follow-block';
 import { example } from '@/mocks/examples';
 import { http } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
 import type { components } from '@/shared/api/schema.gen';
+import { addDaysLocal, todayIn } from '@/shared/lib/dates';
 import { db, wipeLocalData } from '@/shared/offline/db';
 import { expectNoAxeViolations } from '@/test/axe';
 import { setupMockServer } from '@/test/msw';
@@ -79,14 +82,25 @@ async function addHabit(id: string, title: string, changes: Partial<Habit> = {})
   });
 }
 
-/** What the calendar answers for today and for the days after. */
-function calendar(today: CalendarEvent[], later: CalendarEvent[] = []) {
+/** The calendar: each request takes the events of its days. */
+function calendar(events: CalendarEvent[]) {
   server.use(
     http.get('/calendar/events', ({ query }) =>
-      HttpResponse.json(query.get('from') === query.get('to') ? today : later),
+      HttpResponse.json(
+        events.filter((item) => {
+          const day = todayIn('America/Bogota', new Date(item.start_at));
+          return day >= (query.get('from') ?? '') && day <= (query.get('to') ?? '');
+        }),
+      ),
     ),
   );
 }
+
+/** Noon of today or of another day, so no block of a test crosses midnight. */
+const noon = (days = 0) =>
+  Date.parse(`${addDaysLocal(todayIn('America/Bogota'), days)}T12:00:00-05:00`);
+
+const PAST = '/sessions?view=past';
 
 const section = async (name: string) => within(await screen.findByRole('region', { name }));
 
@@ -145,30 +159,148 @@ describe('the blocks of the sessions (R15, R17)', () => {
   });
 });
 
+describe('the week of the sessions (R17)', () => {
+  const now = Date.UTC(2026, 11, 30, 15, 0);
+  const DAY = 24 * 60 * MINUTE;
+  const week = (events: CalendarEvent[], sessions: FocusSession[], habitStart = '2026-01-01') =>
+    sessionWeek({
+      blocks: blocksOf(events, [WRITE, STUDY], now),
+      sessions,
+      habits: [
+        { id: WRITE, start_date: habitStart },
+        { id: STUDY, start_date: '2026-01-01' },
+      ],
+      start: '2026-12-28',
+      end: '2027-01-03',
+      timeZone: 'America/Bogota',
+      now,
+    });
+
+  it('counts a block once, and keeps the real time of one worked past its plan', () => {
+    const result = week(
+      [
+        event('a', WRITE, now - DAY, 60),
+        event('b', WRITE, now - 2 * DAY, 60),
+        event('c', STUDY, now + DAY, 30),
+      ],
+      [
+        session('a', 50 * 60, now - DAY),
+        { ...session('a', 40 * 60, now - DAY), id: 'second' },
+        { ...session('b', 0, now - 2 * DAY), status: 'in_progress' },
+      ],
+    );
+    expect(result).toMatchObject({
+      done: 1,
+      missed: 1,
+      focusedMinutes: 90,
+      scheduledMinutes: 150,
+      byHabit: [
+        { id: WRITE, focusedMinutes: 90, scheduledMinutes: 120 },
+        { id: STUDY, focusedMinutes: 0, scheduledMinutes: 30 },
+      ],
+      byDay: [
+        { id: '2026-12-28', focusedMinutes: 0, scheduledMinutes: 60 },
+        { id: '2026-12-29', focusedMinutes: 90, scheduledMinutes: 60 },
+        { id: '2026-12-31', focusedMinutes: 0, scheduledMinutes: 30 },
+      ],
+    });
+  });
+
+  it('takes a block whose only session was left without saving as one without a session', () => {
+    const left: FocusSession = { ...session('a', 50 * 60, now - DAY), status: 'abandoned' };
+    const events = [event('a', WRITE, now - DAY, 60)];
+    expect(isClosed(left)).toBe(false);
+    expect(blockProgress(blocksOf(events, [WRITE], now)[0]!, [left], now)).toEqual({
+      state: 'missed',
+      focused: 0,
+      planned: 60,
+    });
+    expect(week(events, [left])).toMatchObject({ done: 0, missed: 1, focusedMinutes: 0 });
+  });
+
+  it('leaves out other weeks and the blocks from before the habit', () => {
+    const result = week(
+      [event('old', WRITE, now - 2 * DAY, 60), event('far', WRITE, now + 9 * DAY, 60)],
+      [session('far', 600, now - 9 * DAY)],
+      '2026-12-30',
+    );
+    expect(result).toMatchObject({ blocks: [], done: 0, missed: 0, byHabit: [], byDay: [] });
+  });
+});
+
 describe('the Sessions page (flow 16)', { timeout: 20000 }, () => {
-  it('shows what starts now, the block of today and when the next one is', async () => {
+  const startOf = (block: string) => `Iniciar sesión: Bloque ${block}`;
+
+  it('shows the week, the block of today and the next one, each with its button', async () => {
     await addHabit(WRITE, 'Escribir');
     await addHabit(STUDY, 'Estudiar');
-    const now = Date.now();
-    calendar(
-      [event('live', WRITE, now - 10 * MINUTE, 60)],
-      [event('later', STUDY, now + 26 * 60 * MINUTE, 30)],
-    );
+    calendar([
+      event('live', WRITE, Date.now() - 10 * MINUTE, 60),
+      event('later', STUDY, noon(8), 30),
+    ]);
     renderUi(<SessionsPage />, { route: '/sessions' });
-    const live = await section('Ahora');
-    expect(live.getByText('Bloque live')).toBeInTheDocument();
-    expect(live.getByRole('button', { name: 'Preparar sesión' })).not.toHaveAttribute(
+    const today = await section('Hoy');
+    expect(today.getByText('0 de 1 bloque')).toBeInTheDocument();
+    expect(today.getByText(/0 de 60 min/)).toBeInTheDocument();
+    expect(today.getByText('En curso')).toBeInTheDocument();
+    expect(today.getByRole('button', { name: startOf('live') })).not.toHaveAttribute(
       'aria-disabled',
       'true',
     );
-    const today = await section('Hoy');
-    expect(today.getByText(/0 de 60 min/)).toBeInTheDocument();
-    expect(today.getByText('En curso')).toBeInTheDocument();
     const next = await section('Próximos');
-    expect(next.getByText('Estudiar')).toBeInTheDocument();
-    expect(next.getByText(/^Próximo bloque: /)).toBeInTheDocument();
-    expect(next.queryByText('Escribir')).not.toBeInTheDocument();
+    expect(next.getByRole('button', { name: startOf('later') })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(next.getByText(/^Empieza el /)).toBeInTheDocument();
+    expect((await section('Esta semana')).getByText('0 de 1 sesión')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Por hábito' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Por día' })).toBeInTheDocument();
     await expectNoAxeViolations(document.body);
+  });
+
+  it('opens a block, with the reason of its button and the plan of its habit', async () => {
+    await addHabit(STUDY, 'Estudiar');
+    calendar([event('later', STUDY, noon(8), 30)]);
+    const { user } = renderUi(<SessionsPage />, { route: '/sessions' });
+    const next = await section('Próximos');
+    await user.click(next.getByRole('button', { name: /^Bloque later/ }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Bloque later' }));
+    expect(dialog.getByText('Pendiente')).toBeInTheDocument();
+    expect(dialog.getByRole('button', { name: 'Iniciar sesión' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(dialog.getByRole('link', { name: 'Abrir el plan' })).toHaveAttribute(
+      'href',
+      `/habits/${STUDY}?tab=plan`,
+    );
+  });
+
+  it('starts a session in its dialog, without leaving the page', async () => {
+    await addHabit(WRITE, 'Escribir');
+    calendar([event('live', WRITE, Date.now() - 10 * MINUTE, 60)]);
+    const { user } = renderUi(<SessionsPage />, { route: '/sessions' });
+    const today = await section('Hoy');
+    await user.click(today.getByRole('button', { name: startOf('live') }));
+    expect(await screen.findByText('Paso 1 de 3: Preparar')).toBeInTheDocument();
+  });
+
+  it('lists the blocks of the week behind a chart', async () => {
+    await addHabit(WRITE, 'Escribir');
+    calendar([event('live', WRITE, Date.now() - 10 * MINUTE, 60)]);
+    const { user } = renderUi(<SessionsPage />, { route: '/sessions' });
+    await user.click(await screen.findByRole('button', { name: 'Ver detalle por hábito' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Por hábito' }));
+    expect(dialog.getByText('Bloque live')).toBeInTheDocument();
+    expect(dialog.getByRole('link', { name: /Ver el hábito/ })).toHaveAttribute(
+      'href',
+      `/habits/${WRITE}`,
+    );
+    expect(dialog.getByRole('link', { name: 'Ver en el calendario' })).toHaveAttribute(
+      'href',
+      '/calendar',
+    );
   });
 
   it('names the block in the way instead of saying there is none', async () => {
@@ -180,11 +312,16 @@ describe('the Sessions page (flow 16)', { timeout: 20000 }, () => {
       event('second', STUDY, now - 10 * MINUTE, 60),
     ]);
     renderUi(<SessionsPage />, { route: '/sessions' });
-    const live = await section('Ahora');
-    // On the card, and as the reason of the disabled button.
-    expect(live.getAllByText(/se cruza con "Bloque first"/)[0]).toBeVisible();
-    const buttons = live.getAllByRole('button', { name: 'Preparar sesión' });
-    expect(buttons.filter((each) => each.getAttribute('aria-disabled') === 'true')).toHaveLength(1);
+    const today = await section('Hoy');
+    expect(today.getAllByText(/se cruza con "Bloque first"/)[0]).toBeVisible();
+    expect(today.getByRole('button', { name: startOf('second') })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(today.getByRole('button', { name: startOf('first') })).not.toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 
   it('says the calendar could not be read, and reads it again', async () => {
@@ -199,23 +336,35 @@ describe('the Sessions page (flow 16)', { timeout: 20000 }, () => {
     );
     const { user } = renderUi(<SessionsPage />, { route: '/sessions' });
     const retry = await screen.findByRole('button', { name: 'Reintentar' }, { timeout: 15000 });
-    expect(screen.queryByRole('region', { name: 'Próximos' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Hoy' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Por hábito' })).not.toBeInTheDocument();
     fails = false;
     await user.click(retry);
-    const next = await section('Próximos');
-    expect(next.getByText('Sin bloques en los próximos 60 días.')).toBeInTheDocument();
+    expect(await screen.findByText('Sin bloques en los próximos 60 días.')).toBeInTheDocument();
   });
 
-  it('keeps the name of an archived habit and offers to fix a broken link', async () => {
-    await addHabit(WRITE, 'Escribir', { status: 'archived' });
+  it('offers to fix a broken link', async () => {
     await addHabit(STUDY, 'Estudiar', { calendar_link_broken: true });
-    await db.focus_sessions.put(session(null, 600));
     calendar([]);
     renderUi(<SessionsPage />, { route: '/sessions' });
-    expect(await screen.findByRole('link', { name: /Escribir/ })).toBeInTheDocument();
     expect(
       await screen.findByRole('button', { name: 'Vincular a otra serie' }),
     ).toBeInTheDocument();
+  });
+
+  it('keeps a session of today without a block in sight, with the name of its habit', async () => {
+    await addHabit(WRITE, 'Escribir', { status: 'archived' });
+    await addHabit(STUDY, 'Estudiar');
+    await db.focus_sessions.put(session(null, 600));
+    calendar([]);
+    const { user } = renderUi(<SessionsPage />, { route: '/sessions' });
+    const loose = await section('Otras sesiones de hoy');
+    await user.click(loose.getByRole('button', { name: /Escribir/ }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Escribir' }));
+    expect(dialog.getByRole('link', { name: 'Ver resumen completo' })).toHaveAttribute(
+      'href',
+      '/sessions/session-null/summary',
+    );
   });
 });
 
@@ -225,6 +374,16 @@ describe('the history of sessions (flow 16)', { timeout: 20000 }, () => {
     ...session(`past-${index}`, 1500, Date.now() - (index + 2) * DAY),
     ...changes,
   });
+  type User = ReturnType<typeof renderUi>['user'];
+
+  async function onlyInterrupted(user: User) {
+    await user.click(screen.getByRole('button', { name: /^Filtrar/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Filtrar' });
+    await user.click(within(dialog).getByRole('combobox', { name: /^Estado/ }));
+    await user.click(await screen.findByRole('option', { name: 'Interrumpidas' }));
+    await user.keyboard('{Escape}');
+    await user.click(within(dialog).getByRole('button', { name: 'Aplicar' }));
+  }
 
   it('pages the sessions of earlier days and filters them by status', async () => {
     await addHabit(WRITE, 'Escribir');
@@ -233,49 +392,58 @@ describe('the history of sessions (flow 16)', { timeout: 20000 }, () => {
       past(11, { status: 'interrupted' }),
       past(12, { status: 'in_progress', ended_at: null }),
       past(13, { is_deleted: true }),
+      past(14, { status: 'abandoned', focused_seconds: 0 }),
     ]);
     calendar([]);
     const { user } = renderUi(<SessionsPage />, { route: '/sessions' });
+    await user.click(await screen.findByRole('tab', { name: 'Historial' }));
     const history = await section('Historial');
-    expect(history.getAllByRole('link')).toHaveLength(10);
+    expect(history.getAllByRole('button')).toHaveLength(10);
     expect(history.getByText('12 sesiones')).toBeInTheDocument();
-    expect(history.getAllByRole('link')[0]).toHaveAttribute(
+    await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
+    expect(history.getAllByRole('button')).toHaveLength(2);
+    await onlyInterrupted(user);
+    expect(history.getAllByRole('button')).toHaveLength(1);
+    await expectNoAxeViolations(document.body);
+  });
+
+  it('opens a session, which leads to its full summary', async () => {
+    await addHabit(WRITE, 'Escribir');
+    await db.focus_sessions.put(past(0, { note: 'Buen avance' }));
+    calendar([]);
+    const { user } = renderUi(<SessionsPage />, { route: PAST });
+    await user.click((await section('Historial')).getByRole('button', { name: /Escribir/ }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Escribir' }));
+    expect(await dialog.findByText('Buen avance')).toBeInTheDocument();
+    expect(dialog.getByRole('link', { name: 'Ver resumen completo' })).toHaveAttribute(
       'href',
       '/sessions/session-past-0/summary',
     );
-    await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
-    expect(history.getAllByRole('link')).toHaveLength(2);
-    await user.click(screen.getByRole('combobox', { name: 'Estado' }));
-    await user.click(await screen.findByRole('option', { name: 'Interrumpidas' }));
-    expect(history.getAllByRole('link')).toHaveLength(1);
-    await expectNoAxeViolations(document.body);
   });
 
   it('says when no session has the picked status', async () => {
     await addHabit(WRITE, 'Escribir');
     await db.focus_sessions.put(past(0));
     calendar([]);
-    const { user } = renderUi(<SessionsPage />, { route: '/sessions' });
+    const { user } = renderUi(<SessionsPage />, { route: PAST });
     const history = await section('Historial');
-    await user.click(screen.getByRole('combobox', { name: 'Estado' }));
-    await user.click(await screen.findByRole('option', { name: 'Interrumpidas' }));
+    await onlyInterrupted(user);
     expect(history.getByText('No hay sesiones con ese estado.')).toBeInTheDocument();
   });
 
-  it('stays when the calendar cannot be read', async () => {
-    await addHabit(WRITE, 'Escribir');
+  it('stays without calendar habits and when the calendar cannot be read', async () => {
+    await addHabit(WRITE, 'Escribir', { status: 'archived' });
     await db.focus_sessions.put(past(0));
     server.use(
       http.get('/calendar/events', ({ response }) =>
         response.untyped(HttpResponse.json({ code: 'server_error' }, { status: 500 })),
       ),
     );
-    renderUi(<SessionsPage />, { route: '/sessions' });
-    await screen.findByRole('button', { name: 'Reintentar' }, { timeout: 15000 });
-    expect((await section('Historial')).getByRole('link', { name: /Escribir/ })).toBeVisible();
+    renderUi(<SessionsPage />, { route: PAST });
+    expect((await section('Historial')).getByRole('button', { name: /Escribir/ })).toBeVisible();
   });
 
-  it('leaves the running session out of the ones done today', async () => {
+  it('opens the running session in its dialog and leaves it out of the ones done', async () => {
     await addHabit(WRITE, 'Escribir');
     await useSessionStore.getState().start({
       habitId: WRITE,
@@ -285,11 +453,12 @@ describe('the history of sessions (flow 16)', { timeout: 20000 }, () => {
       eventInstance: null,
     });
     calendar([]);
-    renderUi(<SessionsPage />, { route: '/sessions' });
-    expect(await screen.findByRole('button', { name: 'Ir a la sesión' })).toBeInTheDocument();
-    await section('Historial');
-    expect(screen.queryByText('Sesiones hechas')).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Escribir/ })).not.toBeInTheDocument();
+    const { user } = renderUi(<SessionsPage />, { route: '/sessions' });
+    const open = await screen.findByRole('button', { name: 'Ir a la sesión' });
+    await section('Hoy');
+    expect(screen.queryByText('Otras sesiones de hoy')).not.toBeInTheDocument();
+    await user.click(open);
+    expect(await screen.findByText('Paso 2 de 3: Enfoque')).toBeInTheDocument();
   });
 });
 
