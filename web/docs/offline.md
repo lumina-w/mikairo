@@ -55,8 +55,9 @@ Code: `src/shared/offline/`.
   `conflict` keeps the server version (last write wins) and records the local
   one; `rejected` records the code. A row the server will never take is
   dropped locally: `not_found`, and `habit_archived` (a log or session of an
-  archived habit); the sync report keeps the local copy and explains the
-  reason.
+  archived habit). So is a log created on the device for a day that already has
+  one (`day_already_logged`); a log the server already had keeps its row. The
+  sync report keeps the local copy and explains the reason.
 - Pull: from the stored cursor until `has_more` is false; rows with a pending
   outbox entry wait for their push; `410 sync_cursor_expired` restarts without
   a cursor. An entity this build has no table for (the API is deployed first)

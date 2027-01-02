@@ -345,8 +345,8 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
     optional last; a step that does not fit is split and one almost empty is
     joined, asking the owner first. A dialog without steps is 640 px wide
     (`size="lg"`) and as tall as its content.
-    - Done in `StepDialog`, without its `compact` prop, and its token.
-    - To write: this rule in `web/docs/frontend-architecture.md`.
+    - Done in `StepDialog`, without its `compact` prop, its token, and the rule in
+      `web/docs/frontend-architecture.md`.
     - To do, each session its own form: Habits, Goals, Vision (objective, savings
       plan, tasks), Stopwatch (log time) and Sessions. `compact` leaves
       `habit-dialog-frame.tsx`, `habit-form-dialog.tsx`,
@@ -364,12 +364,9 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
   - The ten corrections of the review (approved): list columns at 1280 px, whole
     week in the header, badge of the bell, singular units, "Keep mine", filters
     kept between days, tasks read from the day on screen, names of the streak and
-    coins links and the theme without repeated tokens. Done but for one.
-    To write: in `web/src/shared/offline/sync-engine.ts`, a log created offline
-    that the server rejects with `day_already_logged` also deletes its local row
-    (entity `habit_log`, op `upsert`, created on the device), with two tests, in
-    flow 08 and in `web/docs/offline.md`.
-  - To write: the filters of Today in flows 22 and 24.
+    coins links and the theme without repeated tokens. Done.
+    With them, a log created offline that the server rejects with
+    `day_already_logged` leaves the device (`sync-engine.ts`, two tests).
   - In the test turn of Today: types, lint, the unit tests, and `today`, `tasks`,
     `savings`, `soft-changes`, `breadcrumbs` and `dialogs.no-scroll` of `e2e/`.
     Look first at the header at 360 and 390 px, the list at 1280 and 1440 px and

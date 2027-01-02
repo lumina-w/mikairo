@@ -125,7 +125,9 @@ pull of logs.
 - A log is written to Dexie with its outbox entry and patches the cached
   Today view at once ("Sin sincronizar" until pushed).
 - A rejected push item is dropped locally when the server will never take
-  it (`not_found`, `habit_archived`) and explained in the sync report.
+  it (`not_found`, `habit_archived`) and explained in the sync report. So is a
+  log created on the device for a day that already has one
+  (`day_already_logged`): the log the server kept is the one that shows.
 
 ### The habit card (owner, 30-12-2026)
 

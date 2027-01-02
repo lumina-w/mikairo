@@ -94,6 +94,22 @@ and none is centred (owner, 31-12-2026). `Dialog`, `ConfirmDialog`, `StepDialog`
 and `BottomSheet` of `ui` do it by themselves, and so do the menus and lists of
 `Popover`; a page never sets it.
 
+Every dialog that creates or edits has one format (owner, 01-01-2027):
+
+- **With steps** (`StepDialog`): 640 px wide and 560 px high, fixed on every
+  step from 768 px; on a phone, a sheet in one column as tall as its step. The
+  title, the steps and the buttons never move, and nothing scrolls on a computer.
+- **Without steps** (`Dialog` with `size="lg"`): 640 px wide and as tall as its
+  content.
+- **Editing** uses the same dialog as creating.
+- **Fields:** short ones in pairs (`StepDialogFields`), and a lone one takes half
+  the row. Only names, long texts and search take the full row.
+- **Order:** the required ones first, with the asterisk; the optional ones last.
+- **Option cards:** two columns, all of one height; only the 7, 30 and 90 days
+  of a habit go in three.
+- **Steps that do not fit:** a step too tall is split and one almost empty is
+  joined with another, asking the owner first.
+
 A summary dialog:
 
 - shows what matters where it opens, not the whole detail;

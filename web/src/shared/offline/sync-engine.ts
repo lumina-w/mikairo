@@ -172,6 +172,15 @@ async function applyResult(
       // Rows the server will never take leave the device: a missing parent, or an archived
       // habit (`habit_archived`, R8). The report keeps the local copy.
       if (DROPPED_ON_REJECT.has(result.code ?? '')) await table.delete(entry.id);
+      // A log written on this device for a day that already has one (a yes or no habit answered on
+      // two devices) never existed for the server; the one it kept arrives with the pull (flow 08).
+      if (
+        entry.entity === 'habit_log' &&
+        entry.op === 'upsert' &&
+        entry.created &&
+        result.code === 'day_already_logged'
+      )
+        await table.delete(entry.id);
       // A refused run (another one open, a closed run, a habit that cannot take it) never
       // existed for the server: the device drops it and the log its stop wrote; the open run of
       // another device arrives with the next pull.

@@ -148,7 +148,11 @@ and movements join the sync pull; `savings_movement` joins the push.
   movements in one list, newest first, ten a page, with a filter once there are
   withdrawals, also offline (owner, 31-12-2026: every history looks the same).
 - **Today:** the section "Savings", by area and objective, with the amount,
-  "Contribute" and how many plans are up to date.
+  "Contribute" and how many plans are up to date. With 2 plans or more, "Filter
+  and organize" (flow 08, "Sections") offers:
+  - filters: area and status (to contribute, up to date);
+  - group by: area and objective (the default), objective, status, none;
+  - sort by: contribution date (the default), name, progress (highest first).
 - **States:** no plan, not started, on time, ahead, behind, complete, past its
   deadline, offline (only recording) and closed (read only), also once the year
   of the objective ended.

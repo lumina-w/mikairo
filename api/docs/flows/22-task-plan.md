@@ -127,7 +127,15 @@ A tick made offline before the period closed and synced later is accepted.
 - **Goal detail:** the Plan tab shows for every goal: tasks first, then the
   backlogs of its calendar habits.
 - **Today:** the section "Tasks" under the habits, by area and objective or
-  goal, late ones first. The day's habit counter does not include them.
+  goal, late ones first. The day's habit counter does not include them. With 2
+  tasks or more, "Filter and organize" (flow 08, "Sections") offers:
+  - filters: area, date (late, of the day, no date) and status (to do, done);
+  - group by: area and objective or goal (the default), objective or goal, date,
+    none;
+  - sort by: date (the default), name.
+
+  The date is read from the day on screen: on another day its tasks are of that
+  day, never late.
 - **Goal form:** the source "Tasks done" in the metric editor.
 - **States:** empty, all done, late, offline (only ticking), closed (read
   only, with "Move pending tasks").

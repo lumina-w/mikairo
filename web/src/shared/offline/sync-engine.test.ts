@@ -39,6 +39,32 @@ function log(id: string, overrides: Partial<HabitLog> = {}): HabitLog {
   };
 }
 
+/** The server refuses the only log pushed with `code` and has nothing new to pull. */
+function refuseLog(id: string, code: string) {
+  server.use(
+    http.post(`${base}/sync/push`, () =>
+      HttpResponse.json({
+        results: [
+          {
+            index: 0,
+            entity: 'habit_log',
+            id,
+            status: 'rejected',
+            code,
+            errors: null,
+            clock_skew: false,
+            server_version: null,
+          },
+        ],
+        cursor: 'c1',
+      }),
+    ),
+    http.get(`${base}/sync/pull`, () =>
+      HttpResponse.json({ changes: [], next_cursor: 'p1', has_more: false }),
+    ),
+  );
+}
+
 beforeEach(async () => {
   await wipeLocalData();
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
@@ -215,6 +241,32 @@ describe('sync engine', () => {
     expect(await db.habit_logs.get('paused')).toBeUndefined();
     expect(await db.sync_rejections.toArray()).toMatchObject([
       { id: 'paused', status: 'rejected', code: 'habit_archived' },
+    ]);
+  });
+
+  it('drops a log created on the device for a day that already has one (flow 08)', async () => {
+    await writeLocal('habit_log', 'upsert', log('second'));
+    refuseLog('second', 'day_already_logged');
+    await runSync();
+    expect(await pendingCount()).toBe(0);
+    expect(await db.habit_logs.get('second')).toBeUndefined();
+    expect(await db.sync_rejections.toArray()).toMatchObject([
+      { id: 'second', status: 'rejected', code: 'day_already_logged', local: { value: 500 } },
+    ]);
+  });
+
+  it.each([
+    { name: 'refused for another reason', code: 'validation_error', synced: false },
+    { name: 'the server already had', code: 'day_already_logged', synced: true },
+  ])('keeps the row of a log $name (flow 08)', async ({ code, synced }) => {
+    if (synced) await db.habit_logs.put({ ...log('kept'), change_seq: 4 });
+    await writeLocal('habit_log', 'upsert', log('kept', { value: 250 }));
+    refuseLog('kept', code);
+    await runSync();
+    expect(await pendingCount()).toBe(0);
+    expect((await db.habit_logs.get('kept'))?.value).toBe(250);
+    expect(await db.sync_rejections.toArray()).toMatchObject([
+      { id: 'kept', status: 'rejected', code },
     ]);
   });
 
