@@ -407,9 +407,11 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
     - Look at the three cards in a row at 768 px, the 12 points of the trend on a
       phone, and the filter window with its organizing part at 360x640.
     - The target keeps its dark green bar and gold pill (owner, 01-01-2027).
-    - To decide: a monthly habit due 10 times or more has no minimum marked in a
-      monthly report, since `ReportHabit` does not say whether it asks for some
-      times on any day. It needs a new field in the contract.
+    - Every habit carries the times it needs (`ReportHabit.required`, approved on
+      01-01-2027), so each one has its minimum marked. Never run: the `reports`
+      and contract tests, mypy, ruff, `pnpm run web:types` (the types and the
+      examples of the mocks were edited by hand) and `report-organize.test.ts`.
+      Reports stored before it show no mark until they are rebuilt.
     - `GroupResultCard`, now only in the page of a label, draws not approved in
       red once the period closed and in amber while it runs, with a bar and the
       90% mark (approved on 01-01-2027). That page only reads open periods today,

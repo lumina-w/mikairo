@@ -129,10 +129,37 @@ class TestContent:
         monthly_line = line(report, monthly)
         assert monthly_line["source"] == "days"
         assert (monthly_line["due"], monthly_line["met"]) == (2, 1)
-        assert monthly_line["result"] == "failed"
-        assert line(report, quarterly)["result"] == "not_evaluated"
+        assert monthly_line["result"] == "failed" and monthly_line["required"] == 2
+        quarterly_line = line(report, quarterly)
+        assert quarterly_line["result"] == "not_evaluated" and quarterly_line["required"] is None
         summary = report.payload["summary"]
         assert summary["due"] == 2 and summary["habits_not_evaluated"] == 1
+
+    def test_each_habit_carries_what_its_own_rule_needs(self, user, bogota):
+        """R3: 90% in a month, every time when it asks for X days, closed or open."""
+        first = date(2026, 11, 1)
+        daily = make_habit(bogota, first)
+        times = make_habit(
+            bogota, first, frequency="monthly", monthly_mode="any_day", times_per_period=20
+        )
+        for n in range(27):
+            log(daily, first + timedelta(days=n), 1500)
+        for n in range(19):
+            log(times, first + timedelta(days=n), 1500)
+        live = preview(user, "month", datetime(2026, 11, 30, 15, 0, tzinfo=UTC))
+        for habit in (daily, times):
+            evaluate_habit(habit, MONTH_CLOSED)
+        closed = generate(user, "month", first, MONTH_CLOSED)
+        for report in (live, closed):
+            assert (line(report, daily)["due"], line(report, daily)["required"]) == (30, 27)
+            assert (line(report, times)["due"], line(report, times)["required"]) == (20, 20)
+            assert line(report, daily)["result"] == "approved_target"
+            assert line(report, times)["result"] == "failed"
+
+    def test_a_week_needs_every_time(self, user, habits):
+        water, _quit = habits
+        for report in (generate(user, "week", WEEK, NOW), preview(user, "week", NOW)):
+            assert line(report, water)["required"] == line(report, water)["due"] == 7
 
     def test_breakdown_weeks_follow_their_fourth_day(self, bogota):
         weeks = weeks_of(bogota, date(2026, 11, 1), date(2026, 11, 30))
@@ -181,6 +208,8 @@ class TestContent:
                 assert line(year, habit)[field] == sum(part[field] for part in parts)
         # 3 days of September and the 92 of the last quarter.
         assert (line(year, water)["due"], line(year, water)["met"]) == (95, 20)
+        # A year pools its quarters with 90%: 86 of 95.
+        assert line(year, water)["required"] == 86
         assert line(year, water)["result"] == "failed" and len(line(year, water)["days"]) == 95
         assert len(year.payload["heatmap"]) == 365
         links = year.payload["breakdown"]
@@ -455,6 +484,15 @@ class TestApi:
         read = auth_client.post("/api/v1/reports/week/2026-11-02/read").json()
         again = auth_client.post("/api/v1/reports/week/2026-11-02/read").json()
         assert read["read_at"] is not None and again["read_at"] == read["read_at"]
+
+    def test_a_report_stored_without_required_answers_null(self, auth_client, user, habits):
+        report = generate(user, "week", WEEK, NOW)
+        for stored in report.payload["habits"]:
+            del stored["required"]
+        report.save()
+        lines = auth_client.get("/api/v1/reports/week/2026-11-02").json()["payload"]["habits"]
+        assert [item["required"] for item in lines] == [None, None]
+        assert {item["result"] for item in lines} == {"failed", "approved_target"}
 
     def test_validation(self, auth_client, user, habits):
         response = auth_client.get("/api/v1/reports")

@@ -106,6 +106,8 @@ class ReportHabitSerializer(serializers.Serializer):
     due = _count()
     met = _count()
     at_target = _count()
+    # Null in the reports stored before the field existed: they lack the key.
+    required = _count(allow_null=True)  # type: ignore[assignment]
     compliance_pct = _pct(allow_null=True)
     total_value = _count(max_value=BIG)
     average_value = serializers.FloatField(min_value=0, allow_null=True)

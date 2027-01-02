@@ -76,7 +76,7 @@ from the habits it selects.
 
 | Section | Content |
 |---|---|
-| Habits | Each habit of the period (decision 2): its result (`approved_target`, `approved`, `failed`, or "not evaluated" for a habit whose frequency is longer than the report), compliance percentage, due, met and target occurrences, total and average in its unit, best streak, freeze used, and its tree branch, goal and label |
+| Habits | Each habit of the period (decision 2): its result (`approved_target`, `approved`, `failed`, or "not evaluated" for a habit whose frequency is longer than the report), compliance percentage, due, met and target occurrences, those it needs to be approved (`required`), total and average in its unit, best streak, freeze used, and its tree branch, goal and label |
 | Branches | The group result of every area, category and subcategory with habits in the period, in tree order, with their average percentage |
 | Heatmap | Each day of the period with the share of due day occurrences met (levels 0 to 4 from the rounded percentage, R3) |
 | Time | Per calendar habit and per group: focused minutes against the scheduled minutes of its series (R17, R29) |
@@ -157,10 +157,9 @@ day of a week of the user (R12) or of a calendar month, quarter or year.
   in groups that open and close, and the extra unit),
   **Areas** (compliance of each area with its branches) and **Time** (focused
   against scheduled, and session plans). Every part recomputes for the filters.
-- The minimum marked on a habit follows R3: every time for the result of a week,
-  90% rounded up elsewhere. The payload does not say whether a monthly habit asks
-  for some times on any day, which needs them all, so a monthly habit due 10 times
-  or more carries no mark in a monthly report.
+- The minimum marked on a habit is its `required`, which the server computes with
+  the rule that judged it (R3). A habit not evaluated has no mark, nor has a
+  report saved before that field existed, on the server or on the device.
 - The name of a habit or a goal opens its summary dialog over the report. Goals
   are plain rows, the newest first, 10 a page. The result, the compliance and
   the average each have an info button that explains them (owner, 01-01-2027).
@@ -192,6 +191,11 @@ day of a week of the user (R12) or of a calendar month, quarter or year.
   results inside the period); the live preview evaluates the plans of the
   open period with day results up to yesterday. The same `group` function
   pools the summary and every stored group (R29).
+- `required` of a habit comes from the due occurrences of its evaluation and
+  the rule of its configuration in that period (`evaluation.rule_of`): all of
+  them, or 90% rounded up; a result pooled from days or from the quarters of a
+  year always takes 90%. Reports stored before 01-01-2027 lack it and answer
+  `null` until something rebuilds them; no migration fills it.
 - A habit whose horizon has no result and no day results in the period
   (archived, ended or not started) is left out; only a habit whose
   frequency has neither horizon is listed as `not_evaluated`.

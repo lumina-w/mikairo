@@ -1,5 +1,5 @@
 import { HttpResponse } from 'msw';
-import { groupOf, pooledState, type ReportHabit } from '@/features/reports/r29-group';
+import { groupOf, pooledState, requiredFor, type ReportHabit } from '@/features/reports/r29-group';
 import { heatLevel } from '@/features/reports/report-view';
 import { reportEndOf, reportStartOf, shiftReport } from '@/features/reports/report-periods';
 import { isReportHorizon as isHorizon } from '@/features/reports/use-reports';
@@ -74,6 +74,7 @@ function line(
     due,
     met,
     at_target: atTarget,
+    required: requiredFor(due),
     result: result ?? 'failed',
     compliance_pct: due ? Math.round((met * 10000) / due) / 100 : null,
     best_streak: missEvery - 1,
@@ -166,6 +167,7 @@ function linesOf(horizon: Horizon, start: string, end: string): ReportHabit[] {
       due: 0,
       met: 0,
       at_target: 0,
+      required: null,
       compliance_pct: null,
       days: [],
       coins: 0,

@@ -657,7 +657,7 @@ export function ReportBody({
         result: 'not_evaluated',
         resultLabel: t('result.not_evaluated'),
       };
-    const needed = neededOf(line, report.horizon);
+    const needed = neededOf(line);
     return {
       ...shared,
       ...freeze,

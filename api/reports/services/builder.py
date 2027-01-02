@@ -46,6 +46,7 @@ class Result:
     due: int
     met: int
     at_target: int
+    required: int
     total: int
     protected: bool = False
 
@@ -196,19 +197,22 @@ def _archived_through(ranges: list[tuple[date, date | None]], start: date, end: 
 def _stored(
     user: Any, habits: list[Habit], horizon: str, start: date, end: date
 ) -> tuple[dict[Any, Result], dict[Any, list[Result]]]:
+    from tracking.services.evaluation import rule_of
+
     own: dict[Any, Result] = {}
     days: dict[Any, list[Result]] = defaultdict(list)
     rows = PeriodResult.objects.filter(user=user, habit__in=habits).filter(
         Q(horizon=horizon, period_end=end, period_start__gte=start)
         | Q(horizon=DAY, period_start__range=(start, end))
     )
-    for r in rows.order_by("period_start"):
+    for r in rows.select_related("config_version").order_by("period_start"):
         result = Result(
             r.period_start,
             r.state,
             r.due_occurrences,
             r.met_occurrences,
             r.target_occurrences,
+            scoring.required_for(rule_of(r.horizon, r.config_version), r.due_occurrences),
             r.total_value,
             r.protected_by_freeze,
         )
@@ -222,7 +226,7 @@ def _stored(
 def _live(
     habits: list[Habit], horizon: str, start: date, end: date, today: date
 ) -> tuple[dict[Any, Result], dict[Any, list[Result]]]:
-    from tracking.services.evaluation import plan_for
+    from tracking.services.evaluation import plan_for, rule_of
 
     own: dict[Any, Result] = {}
     days: dict[Any, list[Result]] = defaultdict(list)
@@ -237,6 +241,7 @@ def _live(
                     outcome.due,
                     outcome.met,
                     outcome.at_target,
+                    scoring.required_for(rule_of(horizon, outcome.version), outcome.due),
                     outcome.total_value,
                 )
         if DAY in plan.horizons():
@@ -251,6 +256,7 @@ def _live(
                             1,
                             outcome.met,
                             outcome.at_target,
+                            1,
                             outcome.total_value,
                         )
                     )
@@ -288,6 +294,7 @@ def _year(
                 due,
                 met,
                 at_target,
+                scoring.required_for(scoring.NINETY_PERCENT, due),
                 sum(r.total for r in results),
                 any(r.protected for r in results),
             )
@@ -425,10 +432,11 @@ def _extra(
 
 
 def _line(habit: Habit, own: Result | None, days: list[Result]) -> dict[str, Any]:
+    required: int | None
     if own is not None:
         source, result = "horizon", own.state
         due, met, at_target, total = own.due, own.met, own.at_target, own.total
-        protected = own.protected
+        required, protected = own.required, own.protected
     elif days:
         source = "days"
         due = len(days)
@@ -436,10 +444,12 @@ def _line(habit: Habit, own: Result | None, days: list[Result]) -> dict[str, Any
         at_target = sum(d.at_target for d in days)
         total = sum(d.total for d in days)
         result = pooled_state(due, met, at_target) or NOT_EVALUATED
+        required = scoring.required_for(scoring.NINETY_PERCENT, due)
         protected = any(d.protected for d in days)
     else:
         source, result = None, NOT_EVALUATED
         due = met = at_target = total = 0
+        required = None
         protected = False
     sub = habit.subcategory
     return {
@@ -459,6 +469,7 @@ def _line(habit: Habit, own: Result | None, days: list[Result]) -> dict[str, Any
         "due": due,
         "met": met,
         "at_target": at_target,
+        "required": required,
         "compliance_pct": _pct(met, due),
         "total_value": total,
         "average_value": _round(Decimal(total) / due) if due else None,

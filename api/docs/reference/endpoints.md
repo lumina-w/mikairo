@@ -357,7 +357,7 @@ user, instants from the device.
 |---|---|---|---|---|
 | GET | `/reports?horizon=` | cursor | Closed reports of `week`, `month`, `quarter` or `year`, newest first, with the R29 summary of all habits (`validation_error` without a horizon, `invalid_cursor` for a malformed cursor) | R11, R29 |
 | GET | `/reports/{horizon}/current` | | Live report of the open period, built on request and never stored (`in_progress: true`, `id: null`) | R11, R29 |
-| GET | `/reports/{horizon}/{period_start}` | | One report: habit lines, groups, heatmap, goals, coins and breakdown; `validation_error` when `period_start` does not start a period of the horizon, `not_found` when there is no report | R11, R29 |
+| GET | `/reports/{horizon}/{period_start}` | | One report: habit lines (each with the occurrences it needs, `required`, `null` in reports stored before 01-01-2027), groups, heatmap, goals, coins and breakdown; `validation_error` when `period_start` does not start a period of the horizon, `not_found` when there is no report | R11, R29 |
 | POST | `/reports/{horizon}/{period_start}/read` | | Mark read (idempotent) | R11 |
 
 The device pools any filter from the habit lines with the R29 rule (flow 17).

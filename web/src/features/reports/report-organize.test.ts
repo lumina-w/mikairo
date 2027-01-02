@@ -55,20 +55,17 @@ describe('how a report is organized', () => {
     ]);
   });
 
-  it('asks for every time in a week and for 90% in longer reports and pooled days (R3)', () => {
-    const own = { source: 'horizon', frequency: 'daily' } as const;
-    expect(neededOf({ ...own, due: 20 }, 'week')).toBe(20);
-    expect(neededOf({ ...own, due: 31 }, 'month')).toBe(28);
-    expect(neededOf({ ...own, due: 90 }, 'quarter')).toBe(81);
-    expect(neededOf({ source: 'days', frequency: 'monthly', due: 20 }, 'week')).toBe(18);
+  it('takes the times a habit needs from the report', () => {
+    expect(neededOf(line({ due: 20, required: 20 }))).toBe(20);
+    expect(neededOf(line({ due: 31, required: 28 }))).toBe(28);
   });
 
-  it('marks no minimum where the report does not say which rule the month follows', () => {
-    const monthly = { source: 'horizon', frequency: 'monthly' } as const;
-    expect(neededOf({ ...monthly, due: 20 }, 'month')).toBeNull();
-    // Up to nine times, both rules ask for all of them.
-    expect(neededOf({ ...monthly, due: 9 }, 'month')).toBe(9);
-    expect(neededOf({ source: null, frequency: 'quarterly', due: 0 }, 'week')).toBeNull();
+  it('marks no minimum when nothing was due or the report was saved without it', () => {
+    expect(neededOf(line({ due: 0, required: null }))).toBeNull();
+    expect(neededOf(line({ due: 20, required: null }))).toBeNull();
+    const old: Partial<ReportHabit> = line({ due: 20 });
+    delete old.required;
+    expect(neededOf(old as ReportHabit)).toBeNull();
   });
 
   it('calls a habit under its minimum failed only once the period closed', () => {

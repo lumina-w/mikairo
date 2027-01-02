@@ -1,8 +1,5 @@
-import { requiredFor, type ReportHabit } from '@/features/reports/r29-group';
+import type { ReportHabit } from '@/features/reports/r29-group';
 import type { ReportSection } from '@/features/reports/report-view';
-import type { components } from '@/shared/api/schema.gen';
-
-type ReportHorizon = components['schemas']['ReportHorizon'];
 
 /** How each part of a report can be organized; the first value is how it starts. */
 export const ORGANIZE_OPTIONS = {
@@ -91,20 +88,11 @@ export function habitsByPolarity(
 }
 
 /**
- * The occurrences a habit needs to be approved (R3): all of them for the result of a week, 90%
- * rounded up elsewhere. The report does not say whether a monthly habit asks for some times on any
- * day, which needs them all, so `null` when that would change the number.
+ * The occurrences a habit needs to be approved, as the server judged it; `null` without a minimum to
+ * mark: not evaluated, or a report saved, there or on the device, before it carried them.
  */
-export function neededOf(
-  line: Pick<ReportHabit, 'due' | 'frequency' | 'source'>,
-  horizon: ReportHorizon,
-): number | null {
-  if (line.source === null || line.due <= 0) return null;
-  const own = line.source === 'horizon';
-  if (own && horizon === 'week') return line.due;
-  const needed = requiredFor(line.due);
-  const unknown = own && horizon === 'month' && line.frequency === 'monthly';
-  return unknown && needed !== line.due ? null : needed;
+export function neededOf(line: Pick<ReportHabit, 'due' | 'required'>): number | null {
+  return line.due > 0 ? (line.required ?? null) : null;
 }
 
 /** How a result reads: under the minimum is not a failure while the period runs. */

@@ -7619,6 +7619,8 @@ export interface components {
       due: number;
       met: number;
       at_target: number;
+      /** @description Occurrences the habit needs to be approved (R3): every due one, or 90% of them rounded up, by the rule that judged it. Null when it is not evaluated, and in a report stored before this field existed. */
+      required: number | null;
       compliance_pct: number | null;
       /** @description In the habit's base unit. */
       total_value: number;

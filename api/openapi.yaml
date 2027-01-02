@@ -12335,6 +12335,7 @@ paths:
                     due: 7
                     met: 6
                     at_target: 0
+                    required: 7
                     compliance_pct: 85.71
                     total_value: 10000
                     average_value: 1428.57
@@ -12478,6 +12479,7 @@ paths:
                     due: 7
                     met: 6
                     at_target: 0
+                    required: 7
                     compliance_pct: 85.71
                     total_value: 10000
                     average_value: 1428.57
@@ -12624,6 +12626,7 @@ paths:
                     due: 7
                     met: 6
                     at_target: 0
+                    required: 7
                     compliance_pct: 85.71
                     total_value: 10000
                     average_value: 1428.57
@@ -22177,6 +22180,7 @@ components:
       - due
       - met
       - at_target
+      - required
       - compliance_pct
       - total_value
       - average_value
@@ -22241,6 +22245,13 @@ components:
         at_target:
           type: integer
           minimum: 0
+        required:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: 'Occurrences the habit needs to be approved (R3): every due one, or 90% of them rounded up, by the
+            rule that judged it. Null when it is not evaluated, and in a report stored before this field existed.'
         compliance_pct:
           type:
           - number
