@@ -30,8 +30,9 @@ async function expectWhole(panel: Locator) {
     .toBeLessThanOrEqual(0);
   const box = await panel.boundingBox();
   const height = panel.page().viewportSize()?.height ?? 0;
-  expect(box!.y).toBeGreaterThanOrEqual(0);
-  expect(box!.y + box!.height).toBeLessThanOrEqual(height);
+  if (!box) throw new Error('The panel has no box');
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(height);
 }
 
 test.describe('calendar, Week and Month tabs', () => {

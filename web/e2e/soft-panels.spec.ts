@@ -14,7 +14,8 @@ test('a menu that is leaving takes no press, focus or room, and opens again half
   await page.evaluate(() =>
     document.documentElement.style.setProperty('--mk-motion-duration-sheet', '20000ms'),
   );
-  const box = (await menu.boundingBox())!;
+  const box = await menu.boundingBox();
+  if (!box) throw new Error('The menu has no box');
   const size = () =>
     page.evaluate(() => [
       document.documentElement.scrollHeight,
@@ -33,10 +34,10 @@ test('a menu that is leaving takes no press, focus or room, and opens again half
   // What is under the copy, and under its scrim on a phone, answers.
   const reached = await page.evaluate(
     (points) =>
-      points.map(([x, y]) => document.elementFromPoint(x!, y!)?.closest('[data-leaving]') ?? null),
+      points.map(({ x, y }) => document.elementFromPoint(x, y)?.closest('[data-leaving]') ?? null),
     [
-      [box.x + box.width / 2, box.y + box.height / 2],
-      [10, 10],
+      { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+      { x: 10, y: 10 },
     ],
   );
   expect(reached).toEqual([null, null]);
