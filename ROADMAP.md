@@ -94,7 +94,7 @@ already built or tested:
 | Sessions | Not reviewed |
 | Stopwatch | Not reviewed |
 | Reports | In progress: reviewed on 01-01-2027 and its changes built, not tested; the owner still has to try it |
-| Shop | In progress: second redesign of 01-01-2027 on the branch, not tested; what is left is under [Shop](#shop) |
+| Shop | In progress: second redesign of 01-01-2027 on the branch, not tested; the owner still has to try it ([Shop](#shop)) |
 | Profile | Not reviewed |
 | Settings | Not reviewed |
 | Notifications | Not reviewed |
@@ -147,45 +147,13 @@ the lock.
 - [x] `web`: history of earlier days, device notice 5 minutes before the block ends
   and the running session out of "Sesiones hechas". Written, never run: see "test the
   new Sessions page" above. The redesign replaces the layout and the dropdown filter.
-- [ ] `web`: **redesign of `/sessions`** (approved), not started. Files:
-  `features/sessions/*`, `sessions.json` (es, en), flow 16 and the guide pages
-  `sessions/start` and `sessions/timer`.
-  - Two tabs, `Tabs` as in Goals and Shop, the tab in the address: "Sesiones" and
-    "Historial".
-  - "Sesiones", on top: "Esta semana", only the week of the account (month and
-    quarter stay in Reports): a ring with the sessions done of the scheduled ones,
-    the focused time of the planned one, and the blocks that ended without a session.
-    The blocks come from `GET /calendar/events` (30 days back), the sessions from Dexie.
-  - Under it two charts side by side, `PlannedVsLogged`, by habit and by day. Its bars
-    cannot be pressed: each card has a "Ver detalle" button that opens a dialog with the
-    blocks of the week and their state, with a link to the habit or to Calendar.
-  - "Hoy" joins "Ahora", "Bloques" and "Sesiones hechas": one `CalendarBlockCard` per
-    block, two columns on a computer and one on a phone, the live one first, with its
-    state and its minutes.
-  - "Próximos": short cards in two columns, 4 and "Ver más".
-  - Every block card, of today or upcoming, always has "Iniciar sesión", as in
-    `today/today-blocks.tsx`. Outside its time the button is disabled and says why
-    (starts at, already over, overlaps with another).
-  - Everything opens in a dialog with a link to its page, as `DetailDialog` and
-    `BlockDetailDialog` of Today: a block (hour, state, minutes, sessions, plan, same
-    button; link to the plan of the habit), start and the running session
-    (`SessionDialog`; link to its page), and a past session (time, cycles, plan,
-    pending, note; link to its full summary).
-  - Keep the cases of today: calendar not connected, broken link, offline, calendar
-    unreadable, habits not measured in time, no habits.
-  - "Historial": only closed sessions of the days before today, rows, latest first, 10
-    a page, footer count, one text when empty and another when the filter finds
-    nothing; `HistoryFilter` (Completadas, Interrumpidas) as in
-    `goals/goal-history.tsx`, in place of the dropdown of `session-history.tsx`. The
-    History tab of Stopwatch (`4150e2b7`) is its twin: both must look the same.
-- [ ] `web`: **session dialog at the standard of forms** (approved), not started:
-  `session-dialog.tsx` and `use-session-setup.tsx`. 640 by 560 px fixed from 768 px up,
-  the bottom sheet on a phone; the same four steps. Habit: cards in two columns of the
-  same height. Prepare: the timer in a row and the plan under it; presets in two
-  columns, own times in pairs (focus and break, cycles in half a row). Focus: the clock
-  and the plan under it. Summary: figures, pending, and the note last, full width. A
-  long plan splits in parts, never scrolls. Waits for the `StepDialog` change of the
-  session of Today.
+- [x] `web`: **redesign of `/sessions`** (approved): tabs Sesiones and Historial, the
+  week with its two charts, the blocks of today and the next ones with "Iniciar
+  sesión" always there, and everything in a dialog with a link to its page (flow 16).
+  Written, never run.
+- [x] `web`: **session dialog at the standard of forms** (approved): habits and own
+  times in two columns, an optional note last, and a link to the page of each step.
+  Written, never run.
 - [ ] `web`: **plug the session dialog into the focus lock** (approved by the owner in
   the chat of Stopwatch), not started here. Stopwatch builds the API (coin reason,
   charge, a session state that keeps no time), the shared lock in `web/src/app` and
@@ -265,17 +233,20 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
   types, lint or build.
   - **On the branch, only `ui`**: `0b493001` (grey circles on `bg-track`),
     `669fa9a4` (`DetailTable` in columns, `Dialog` `2xl`, `TrendLine` with empty
-    periods) and `78cc5dfc` (`WeekTable` by weeks).
+    periods), `78cc5dfc` (`WeekTable` by weeks) and `55d9ffec` (`CalendarGrid`
+    without its old list view). Until the drafts go in, the page of Calendar still
+    passes the removed props: its types fail and "Ver como lista" does nothing.
   - **Outside the repository**: one folder per draft, each with `draft/` (the new
     files at their paths) and `base/` (what they started from). Copy, only on the
-    owner's computer: `.git/calendar-drafts/drafts-2027-01-01.tgz`. They wait
+    owner's computer: `.git/calendar-drafts/drafts-2027-01-01.tgz`, with
+    `apply.sh` (`check` tries the merge in a copy, `apply` does it). They wait
     because `web` needs `ui/dist` built again and `api` needs its migration:
     half applied, they break the local app. Merge each file three ways, never
     copy it over: the form of habits, `habitForm.json`, `openapi.yaml`,
     `endpoints.md`, `business-rules.md` and `features/today` have changed since.
-  - **When**: once the owner says that every page is approved. Vision builds
-    `ui/dist` once for all. Order: the `api` of Vision, Calendar, then Habits,
-    which writes its form and its detail page on top of `due-days`.
+  - **When**: right after the only build of `ui/dist`, approved by the owner. Order:
+    the build, Vision, Calendar with its migration on the local database, then
+    Habits, which writes its form and its detail page on top of `due-days`.
   - In this order:
     1. `web-merged` (`week-heat`, `share-dialog` and `trend-gaps` in one): the
        seven days of the week always show a figure and a colour (this undoes the
@@ -286,7 +257,7 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
        `features/calendar/day-detail.tsx`.
     2. `month-list`: "Calendario | Lista", with a list by weeks that open.
        `GET /calendar/month` gets `weeks`, and `values` and `weeks` per habit, with
-       no migration. `CalendarGrid` loses its old list view (`ui`, one more build).
+       no migration.
        Also the colours of the bars by weekday and by area, with
        `BarList period` (`0785b045`): red under the minimum in a month that is
        over, yellow while it runs.
@@ -318,6 +289,50 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
     `today-page.test.tsx` and, of `e2e/`, `today`, `tasks` and `savings`. Look at
     both windows at 360x640. The groups left closed on a device open once again,
     since their keys now say how the section is grouped.
+- [ ] `web`, `ui`, `api`: **finish what the owner asked for in Today**
+  (01-01-2027). Everything below that is written is pushed, and none of
+  it ran: no types, lint, tests, build or end-to-end, only Prettier.
+  - **One size for every create and edit dialog with steps** (approved): 640 px
+    wide and 560 px high, fixed on every step from 768 px; a sheet in one column
+    on a phone. Title, steps and buttons never move, with no scroll on a computer.
+    Short fields in pairs, a lone one in half the row; the full row only for
+    names, long texts and search; option cards in two columns of one height (the
+    7, 30 and 90 days of a habit in three); required first with the asterisk,
+    optional last; a step that does not fit is split and one almost empty is
+    joined, asking the owner first. A dialog without steps is 640 px wide
+    (`size="lg"`) and as tall as its content.
+    - Done in `StepDialog`, without its `compact` prop, and its token.
+    - Written in `web/docs/frontend-architecture.md`, "Pages and dialogs".
+    - To do, each session its own form: Habits, Goals, Vision (objective, savings
+      plan, tasks), Stopwatch (log time) and Sessions. `compact` leaves
+      `habit-dialog-frame.tsx`, `habit-form-dialog.tsx`,
+      `register-time-dialog.tsx` and `objective-form-dialog.tsx` right before the
+      build, or the types of `web` fail after it.
+    - To measure on screen: that the tallest step of each form fits in 560 px.
+  - **Info popovers** of one standard width, 480 px (`info-popover.tsx`,
+    `habit-kind.tsx`); the tables of Calendar keep their own. Done; look at them on
+    a phone and check that none scrolls sideways.
+  - **Lists as wide as their input**, also date, time and number (`b748dcbf`).
+    Done; look at every kind after the build.
+  - **Areas and categories are text only**, the dots go on the habits
+    (`e206b10a`), and habits are no longer grouped by type, only filtered
+    (`a358bd97`, `e89fc529`).
+  - The ten corrections of the review (approved): list columns at 1280 px, whole
+    week in the header, badge of the bell, singular units, "Keep mine", filters
+    kept between days, tasks read from the day on screen, names of the streak and
+    coins links and the theme without repeated tokens. All written. In
+    `web/src/shared/offline/sync-engine.ts`, a log created offline that the server
+    rejects with `day_already_logged` also deletes its local row; its tests in
+    `sync-engine.test.ts` were never run.
+  - The filters of Today are written in flows 22 and 24.
+  - In the test turn of Today: types, lint, the unit tests, and `today`, `tasks`,
+    `savings`, `soft-changes`, `breadcrumbs` and `dialogs.no-scroll` of `e2e/`.
+    Look first at the header at 360 and 390 px, the list at 1280 and 1440 px and
+    the casts of `keep-mine.ts`.
+  - To finish: the review on screen, about a quarter done (light, Spanish). Left:
+    most dialogs, dark, English, other days, keyboard, zoom, animations, the new
+    filters and performance. Not checked against the backend: Google blocks, focus
+    sessions, connecting Google and the deployed servers.
 - [ ] `web`, `ui`, `api`: **finish what the owner asked for in Today**
   (01-01-2027). Everything below is pushed unless it says "to write", and none of
   it ran: no types, lint, tests, build or end-to-end, only Prettier.
@@ -687,7 +702,7 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
 ### Shop
 
 Flow 19. All the work is on `feature/app-improvements`, pushed without its
-tests. One rule of Reglas waits for the commit of Stopwatch.
+tests. Nothing waits for another session.
 
 **What the owner asked (01-01-2027).** The first redesign (three tabs) is
 better than the old page, but the page still scrolls too much: the habits that
@@ -723,43 +738,50 @@ explanation of a shield and the pages of the History stay.
   not change.
 - Only components of `@mikairo/ui`, no style of its own and no API change.
 
-**Done, not run:** the three tabs and the top cards, with their texts in `es`
-and `en`, the unit tests, `gamification.spec.ts` and the two pages of the
-guide. Files, in `web/src/features/gamification/`: `shop-page.tsx`,
-`shop-store.tsx`, `protect-today.tsx` (new, the list), `shop-earn.tsx`,
-`shop-history.tsx` and `shop-page.test.tsx`; and
-`web/src/shared/i18n/extra/{es,en}/shop.json`. The mocks did not need a change.
+**Done:**
+
+- The top cards and the three tabs, the filter button of the History, the rule
+  "Salir sin guardar descuenta" with its amount from `focus_leave_coins`, and
+  the words of `focus_left` in the History.
+- Texts in `es` and `en`, mocks, unit tests and `gamification.spec.ts`.
+- Flow 19 (decision 13) and the two pages of the guide, `coins.mdx` and
+  `streak-shield.mdx`.
+- Files: in `web/src/features/gamification/`, `shop-page.tsx`,
+  `shop-store.tsx`, `protect-today.tsx` (the list), `shop-earn.tsx`,
+  `shop-history.tsx` and `shop-page.test.tsx`; and
+  `web/src/shared/i18n/extra/{es,en}/shop.json`.
 
 **Left:**
 
-- [ ] `web`: the approved rule for Reglas in `shop-earn.tsx`. It waits for the
-  commit of Stopwatch with the field `focus_leave_coins` of `GET /wallet`; the
-  amount comes from that field. Title: "Salir sin guardar descuenta". Text: "Si
-  sales de un cronómetro o de una sesión de enfoque y confirmas que pierdes el
-  tiempo, se descuentan 2 monedas, salvo en el primer minuto. Cerrar la app o
-  bloquear el teléfono no descuenta. Tu saldo nunca baja de 0." Its movement
-  (`focus_left`) goes in the kind "Hábitos" of the History and needs its words
-  in `reason` and `why` of `shop.json` and its kind in the mocks.
-- [ ] `api`: `api/docs/flows/19-shop.md` still describes the first redesign:
-  the status line, "Web" and a new owner decision 13. It waits for Stopwatch to
-  commit its own changes to that file, decision 12 among them.
-- [ ] `web`: no test of the Shop has ever run on this version or the one
-  before. Run the types, lint, unit tests and build, and of `e2e/`,
-  `gamification.spec.ts` and the four dialogs of the Shop in
-  `dialogs.no-scroll.spec.ts`, on a computer and a phone.
-- [ ] `web`: look at the page in a browser, never done: long labels such as
-  "Submeta no cumplida" may be cut in a card on a phone of 360 px, and the list
-  gets shorter when a search finds fewer than five habits.
-- [ ] `api`: run the gamification tests (the history of freezes is new), the
-  vision, plans, categories and integrations tests, the contract test and the
-  coverage gate. `test_pending_operations` of `core/tests/test_contract.py`
-  failed in a run of Vision for `GET /store/streak-freezes/events`, maybe
-  because it loaded before the endpoint was saved: run it again.
-- [ ] `docs`, `ui`: run their checks, builds and `docs_check.py`; the shield
-  pages of the guide and `FreezeCard` and `StreakShieldSlots` of `ui` changed.
-- [ ] `repo`: this clone has no git hooks installed (`pnpm run setup`), so
-  nothing checks the format or the commit messages before a push.
 - [ ] **Owner:** try the three tabs with real data, on a computer and a phone.
+  Two doubts to look at, since nobody has seen the page in a browser: "Submeta
+  no cumplida" may be cut in its card on a phone of 360 px, and the list gets
+  shorter when a search finds fewer than five habits, so what is under it
+  moves.
+
+**Never run** on this version. These checks wait for a decision of the owner,
+not for a turn:
+
+- [ ] `web` types: `pnpm --filter web run typecheck`. Vision saw five errors in
+  the Shop; they were fixed in `6bf48a43` and the types were not run again.
+- [ ] `web` lint, unit tests and build: `pnpm --filter web run lint`, `test`
+  and `build`.
+- [ ] `web` end to end, on a computer and a phone: `pnpm --filter web run
+  test:e2e` with `gamification.spec.ts` and the four dialogs of the Shop in
+  `dialogs.no-scroll.spec.ts`.
+- [ ] `api` tests of `gamification` and the contract test:
+  `pnpm --filter api run test` and `pnpm run api:openapi:check`.
+  `test_pending_operations` of `core/tests/test_contract.py` failed once, in a
+  run of Vision, for `GET /store/streak-freezes/events`.
+- [ ] `api` types and coverage: `pnpm --filter api run typecheck` and
+  `test:coverage`.
+- [ ] `docs`: `docs_check.py --enforce`, and `pnpm --filter docs run lint` and
+  `build` for the guide.
+- [ ] `ui`: its checks, since `FreezeCard` and `StreakShieldSlots` changed with
+  the first redesign: `pnpm --filter @mikairo/ui run test`.
+
+This clone has no git hooks installed (`pnpm run setup`), so nothing checks the
+format or the commit messages before a push.
 
 ## 3. After the merge into dev
 
