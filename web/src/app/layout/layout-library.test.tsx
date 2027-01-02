@@ -70,7 +70,10 @@ describe('header', () => {
   it('names the coins with the figure it shows (WCAG 2.5.3)', async () => {
     server.use(
       http.get('/wallet', () =>
-        HttpResponse.json({ ...example<object>('getWallet'), balance: 10_402 }),
+        HttpResponse.json({
+          ...example<components['schemas']['Wallet']>('getWallet'),
+          balance: 10_402,
+        }),
       ),
     );
     renderUi(<Header onSyncClick={() => undefined} />, { route: '/today' });

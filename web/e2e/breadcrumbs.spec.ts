@@ -47,7 +47,8 @@ test.describe('where a page is (navigation.md, "Breadcrumbs")', () => {
         if (!text || !icon) return [];
         text.textContent = last;
         const lines = [...text.getClientRects()];
-        const line = lines[lines.length - 1]!;
+        const line = lines.at(-1);
+        if (!line) return [];
         const box = icon.getBoundingClientRect();
         const middle = (box.top + box.bottom) / 2;
         const beside = middle > line.top && middle < line.bottom && box.right <= line.right + 1;

@@ -1,4 +1,4 @@
-import { createElement } from 'react';
+import { createElement, isValidElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { nestGroups } from '@/features/today/organize/nested-groups';
 import type { OrganizedGroup } from '@/features/today/organize/organize';
@@ -55,8 +55,10 @@ describe('nestGroups', () => {
   });
 
   it('puts the headings of the items one level under the name of their group', () => {
-    const typeOf = (groups: OrganizedGroup<string>[]) =>
-      nest(groups)[0]?.subgroups[0]?.items[0]?.type;
+    const typeOf = (groups: OrganizedGroup<string>[]) => {
+      const item = nest(groups)[0]?.subgroups[0]?.items[0];
+      return isValidElement(item) ? item.type : undefined;
+    };
     expect(typeOf([group(['health'], 'a')])).toBe('h4');
     expect(typeOf([group([], 'a')])).toBe('h3');
   });

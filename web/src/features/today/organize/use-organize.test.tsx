@@ -100,12 +100,11 @@ describe('useOrganize', () => {
       await user.click(apply());
     };
     const memory = createOrganizeMemory();
-    const page = (on: boolean, kept: boolean) =>
-      kept ? (
-        <OrganizeMemoryContext value={memory}>{on ? <Section /> : null}</OrganizeMemoryContext>
-      ) : on ? (
-        <Section />
-      ) : null;
+    const page = (on: boolean, kept: boolean) => (
+      <OrganizeMemoryContext value={kept ? memory : null}>
+        {on ? <Section /> : null}
+      </OrganizeMemoryContext>
+    );
     for (const kept of [true, false]) {
       const { rerender, unmount } = renderUi(page(true, kept));
       await pick();
