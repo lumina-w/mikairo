@@ -6356,6 +6356,8 @@ export interface components {
       /** @description 5 means the last. */
       nth_week: number | null;
       month_days: number[] | null;
+      /** @description Due on the days its series has an event (R14), with `frequency` `daily` and no chosen days. Calendar habits only; never sent by the client. */
+      follows_calendar: boolean;
       /** Format: date */
       effective_from: string;
     };
@@ -6431,6 +6433,8 @@ export interface components {
       /** @description 5 means the last. */
       nth_week: number | null;
       month_days: number[] | null;
+      /** @description Due on the days its series has an event (R14), with `frequency` `daily` and no chosen days. Calendar habits only; never sent by the client. */
+      readonly follows_calendar: boolean;
       recurrence_end: components['schemas']['RecurrenceEnd'];
       /** Format: date */
       end_date: string | null;
@@ -6451,7 +6455,7 @@ export interface components {
       /** Format: date-time */
       readonly updated_at: string;
     };
-    /** @description Flow 06 (`api/docs/flows/06-create-a-habit.md`). Positive habit: minimum > 0 and target >= minimum. Habit to quit: the minimum is the limit (>= 0) and 0 <= target <= limit. `yes_no` takes 1 (0 to quit), and only a habit to build is `calendar`. A serving makes minimum and target whole multiples of it. */
+    /** @description Flow 06 (`api/docs/flows/06-create-a-habit.md`). Positive habit: minimum > 0 and target >= minimum. Habit to quit: the minimum is the limit (>= 0) and 0 <= target <= limit. `yes_no` takes 1 (0 to quit), and only a habit to build is `calendar`. A serving makes minimum and target whole multiples of it. `frequency` is required for a free habit; a `calendar` one is due on the days of its series (R14), so its frequency and schedule fields are ignored. */
     HabitCreate: {
       /**
        * Format: uuid
@@ -6485,7 +6489,7 @@ export interface components {
       target: number;
       serving?: number | null;
       moments?: components['schemas']['Moment'][] | null;
-      frequency: components['schemas']['Frequency'];
+      frequency?: components['schemas']['Frequency'];
       schedule_days?: components['schemas']['IsoWeekday'][] | null;
       /** @description Weekly, at most one per chosen weekday; monthly with `any_day`, 1 to 28 (flow 23). */
       times_per_period?: number | null;
@@ -6513,7 +6517,7 @@ export interface components {
       sort_order?: number;
       reminders?: components['schemas']['ReminderInput'][];
     };
-    /** @description Flow 07. Subcategory, unit, currency, link type, repeatable and serving never change (R26). Minimum, target and the frequency fields apply from the next period (`scheduled_config`, R6). A positive habit lowers its minimum or target only from its next horizon; a habit to quit never raises its limit or target (`limit_cannot_increase`). `horizon_days` applies from the next horizon. */
+    /** @description Flow 07. Subcategory, unit, currency, link type, repeatable and serving never change (R26). Minimum, target and the frequency fields apply from the next period (`scheduled_config`, R6). A positive habit lowers its minimum or target only from its next horizon; a habit to quit never raises its limit or target (`limit_cannot_increase`). `horizon_days` applies from the next horizon. The frequency fields of a calendar habit are ignored (R14). */
     HabitUpdate: {
       /** Format: uuid */
       label?: string | null;
@@ -6755,6 +6759,8 @@ export interface components {
       moments: components['schemas']['Moment'][] | null;
       /** @description The times of a weekly or monthly habit, for its frequency in words. */
       times_per_period: number | null;
+      /** @description Whether it is due on the days with an event of its series (R14). */
+      follows_calendar: boolean;
       /**
        * Format: date
        * @description First day the habit accepts logs (R1).
@@ -6906,6 +6912,8 @@ export interface components {
         protected: number;
         completion_rate: number | null;
       }[];
+      /** @description The weeks with a day in this month, in order, with their own bounds, which may be in another month. */
+      weeks: components['schemas']['WeekInfo'][];
       /** @description The status of each habit on each day, so the client filters and groups them. */
       habits: {
         habit: components['schemas']['HabitSummary'];
@@ -6915,11 +6923,30 @@ export interface components {
         statuses: components['schemas']['DayStatus'][];
         /** @description One result per day of the month, in the order of `statuses`. */
         times_results: components['schemas']['TimesResult'][];
+        /** @description The amount logged on each day of the month, in the order of `statuses`. */
+        values: number[];
         /** @description The times asked for in the counted periods that closed in this month, and those met; 0 of 0 with none. */
         closed_times: {
           met: number;
           closed: number;
         };
+        /** @description How the habit goes in each week, in the order of the `weeks` of the month, only with the days of this month. */
+        weeks: {
+          /** @description Whether the habit has an occurrence in the days of this month of the week, as in `GET /week`. */
+          occurs: boolean;
+          due_days: number;
+          met_days: number;
+          /** @description The counted period that ends in these days, else the one they are part of, as in `GET /week`; in a week that goes on in the next month, only with the times met up to the last day of this one. */
+          times: {
+            met: number;
+            required: number;
+          };
+          /** @description The times asked for in the counted periods that closed in these days, and those met; those of every week add up to the ones of the month. */
+          closed_times: {
+            met: number;
+            closed: number;
+          };
+        }[];
       }[];
     };
     DateSpan: {
@@ -7185,6 +7212,10 @@ export interface components {
         /** Format: date-time */
         end_at: string;
       } | null;
+      /** @description Weekdays of its known events from today on, all-day and cancelled ones aside. */
+      weekdays: components['schemas']['IsoWeekday'][];
+      /** @description The next days a habit linked to it is due (R14). */
+      next_days: string[];
       linked_habits: string[];
       /**
        * Format: uuid
@@ -10153,6 +10184,7 @@ export interface operations {
            *           "monthly_mode": null,
            *           "nth_week": null,
            *           "month_days": null,
+           *           "follows_calendar": false,
            *           "recurrence_end": "never",
            *           "end_date": null,
            *           "end_count": null,
@@ -10222,6 +10254,7 @@ export interface operations {
            *           "monthly_mode": null,
            *           "nth_week": null,
            *           "month_days": null,
+           *           "follows_calendar": true,
            *           "recurrence_end": "never",
            *           "end_date": null,
            *           "end_count": null,
@@ -10348,6 +10381,7 @@ export interface operations {
            *       "monthly_mode": null,
            *       "nth_week": null,
            *       "month_days": null,
+           *       "follows_calendar": false,
            *       "recurrence_end": "never",
            *       "end_date": null,
            *       "end_count": null,
@@ -10441,6 +10475,7 @@ export interface operations {
            *       "monthly_mode": null,
            *       "nth_week": null,
            *       "month_days": null,
+           *       "follows_calendar": false,
            *       "recurrence_end": "never",
            *       "end_date": null,
            *       "end_count": null,
@@ -10569,6 +10604,7 @@ export interface operations {
            *       "monthly_mode": null,
            *       "nth_week": null,
            *       "month_days": null,
+           *       "follows_calendar": false,
            *       "recurrence_end": "never",
            *       "end_date": null,
            *       "end_count": null,
@@ -10608,6 +10644,7 @@ export interface operations {
            *         "monthly_mode": null,
            *         "nth_week": null,
            *         "month_days": null,
+           *         "follows_calendar": false,
            *         "effective_from": "2026-11-10"
            *       },
            *       "status": "active",
@@ -10674,6 +10711,7 @@ export interface operations {
            *       "monthly_mode": null,
            *       "nth_week": null,
            *       "month_days": null,
+           *       "follows_calendar": false,
            *       "recurrence_end": "never",
            *       "end_date": null,
            *       "end_count": null,
@@ -10766,6 +10804,7 @@ export interface operations {
            *       "monthly_mode": null,
            *       "nth_week": null,
            *       "month_days": null,
+           *       "follows_calendar": false,
            *       "recurrence_end": "never",
            *       "end_date": null,
            *       "end_count": null,
@@ -10929,6 +10968,7 @@ export interface operations {
            *             "monthly_mode": null,
            *             "nth_week": null,
            *             "month_days": null,
+           *             "follows_calendar": false,
            *             "effective_from": "2026-11-01"
            *           },
            *           "evaluated_at": "2026-11-09T05:05:10Z",
@@ -11465,7 +11505,8 @@ export interface operations {
            *             "serving": 250,
            *             "moments": null,
            *             "start_date": "2026-10-26",
-           *             "times_per_period": null
+           *             "times_per_period": null,
+           *             "follows_calendar": false
            *           },
            *           "is_due_today": true,
            *           "priority": 10,
@@ -11823,6 +11864,13 @@ export interface operations {
            *           "completion_rate": 0.67
            *         }
            *       ],
+           *       "weeks": [
+           *         {
+           *           "number": 45,
+           *           "start": "2026-11-02",
+           *           "end": "2026-11-08"
+           *         }
+           *       ],
            *       "habits": [
            *         {
            *           "habit": {
@@ -11846,10 +11894,28 @@ export interface operations {
            *           "times_results": [
            *             null
            *           ],
+           *           "values": [
+           *             1500
+           *           ],
            *           "closed_times": {
            *             "met": 0,
            *             "closed": 0
-           *           }
+           *           },
+           *           "weeks": [
+           *             {
+           *               "occurs": true,
+           *               "due_days": 1,
+           *               "met_days": 1,
+           *               "times": {
+           *                 "met": 0,
+           *                 "required": 0
+           *               },
+           *               "closed_times": {
+           *                 "met": 0,
+           *                 "closed": 0
+           *               }
+           *             }
+           *           ]
            *         }
            *       ]
            *     }
@@ -11982,7 +12048,8 @@ export interface operations {
            *         "serving": 250,
            *         "moments": null,
            *         "start_date": "2026-10-26",
-           *         "times_per_period": null
+           *         "times_per_period": null,
+           *         "follows_calendar": false
            *       },
            *       "is_due_today": true,
            *       "priority": 10,
@@ -12554,6 +12621,16 @@ export interface operations {
            *             "start_at": "2026-11-11T14:00:00Z",
            *             "end_at": "2026-11-11T16:00:00Z"
            *           },
+           *           "weekdays": [
+           *             1,
+           *             3,
+           *             5
+           *           ],
+           *           "next_days": [
+           *             "2026-11-11",
+           *             "2026-11-13",
+           *             "2026-11-16"
+           *           ],
            *           "linked_habits": [
            *             "5b4c3d2e-1f0a-4987-a654-32fedcba9876"
            *           ],

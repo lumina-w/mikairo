@@ -57,6 +57,8 @@ from habits.schedule import (
     primary_horizon,
     segmented_slots,
 )
+from habits.selectors.calendar_days import due_days
+from habits.services.calendar_days import adopt_calendar_days, close_calendar_days
 from tracking import scoring
 from tracking.models import HabitLog, Milestone, PeriodResult
 from tracking.signals import (
@@ -342,8 +344,10 @@ def version_on(versions: list[HabitConfigVersion], day: date) -> HabitConfigVers
 
 
 def _segments(
-    habit: Habit, versions: list[HabitConfigVersion]
+    habit: Habit, versions: list[HabitConfigVersion], through: date
 ) -> list[tuple[Schedule, date | None, HabitConfigVersion]]:
+    followed = next((v.effective_from for v in versions if v.follows_calendar), None)
+    events = due_days(habit, followed, through) if followed is not None else None
     out = []
     for index, version in enumerate(versions):
         start = max(version.effective_from, habit.start_date)
@@ -354,7 +358,8 @@ def _segments(
         )
         if end is not None and end < start:
             continue
-        out.append((habit.schedule(rules=version, start=start), end, version))
+        days = events if version.follows_calendar else None
+        out.append((habit.schedule(rules=version, start=start, due_days=days), end, version))
     return out
 
 
@@ -380,9 +385,9 @@ def plan_for(
 ) -> Plan:
     """Slots and day values from the habit's start to the end of the periods holding `through`."""
     versions = versions if versions is not None else versions_of(habit)
-    segments = _segments(habit, versions)
     # Slots up to the end of the longest period containing `through` (a quarter).
     horizon_end = horizon_bounds(QUARTER, through, habit.user.weeks)[1]
+    segments = _segments(habit, versions, horizon_end)
     items = [
         SlotItem(slot, segments[index][2], segments[index][0])
         for index, slot in segmented_slots([(s, e) for s, e, _v in segments], horizon_end)
@@ -470,6 +475,7 @@ def evaluate_habit(habit: Habit, now: datetime | None = None) -> Habit:
     versions = versions_of(habit)
     if not versions or habit.start_date > today:
         return habit
+    close_calendar_days(habit, versions, today)
     plan = plan_for(habit, today, versions)
     stored = {
         (r.horizon, r.period_start): r
@@ -766,7 +772,9 @@ def evaluate_user(user: Any, now: datetime | None = None) -> int:
     from habits.services.habits import apply_due_configs
 
     now = now or timezone.now()
-    apply_due_configs(user, local_today(user, now))
+    today = local_today(user, now)
+    apply_due_configs(user, today)
+    adopt_calendar_days(user, today)
     count = 0
     for habit in Habit.objects.live().filter(user=user):
         evaluate_habit(habit, now)

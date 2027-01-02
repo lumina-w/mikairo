@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import { amountText } from '@/features/habits/habit-detail/habit-amount';
-import { type HabitDraft, unitOf } from '@/features/habits/habit-form/habit-draft';
+import { type HabitDraft, isWeekly, unitOf } from '@/features/habits/habit-form/habit-draft';
 import {
   type Currency,
   type MeasureUnit,
@@ -50,7 +50,7 @@ export function measureRule(draft: HabitDraft, t: TFunction, locale: string): st
   const quit = draft.subcategory.polarity === 'quit';
   const context = quit ? 'quit' : undefined;
   const unit = unitOf(draft);
-  const weekly = draft.frequency === 'weekly';
+  const weekly = isWeekly(draft);
   const count = draft.timesPerPeriod;
   if (unit === 'yes_no')
     return weekly

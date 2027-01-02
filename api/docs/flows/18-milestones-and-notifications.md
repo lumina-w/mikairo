@@ -114,7 +114,7 @@ All local, switched by synced account preferences or per reminder:
 
 | Alert | Switch | Defined in |
 |---|---|---|
-| Habit reminders, at the reminder's time and days | Each reminder's `enabled` | Flows 06 and 07 |
+| Habit reminders, at the reminder's time and days; for a calendar habit, only on the days with an event of its series (R14) | Each reminder's `enabled` | Flows 06 and 07 |
 | End of a focus phase | `notify_focus_phase_end` | Flow 16 |
 | Running stopwatch | Always while it runs | Flow 09 |
 | Report ready, 09:00 on the first day of a period | `notify_reports` | Flow 17 |

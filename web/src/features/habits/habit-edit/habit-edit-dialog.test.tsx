@@ -211,6 +211,16 @@ describe('the habit edit (flow 07)', { timeout: 20000 }, () => {
       });
     });
 
+    it('shows the days of its series without asking a frequency', async () => {
+      habit = { ...habit, calendar_series: focus.id, calendar_link_broken: false };
+      const { user } = renderEdit();
+      await titleField();
+      while (!screen.queryByText('Próximas fechas'))
+        await user.click(screen.getByRole('button', { name: 'Siguiente' }));
+      expect(screen.getByText('lun, mié, vie')).toBeInTheDocument();
+      expect(screen.queryByText('Semanal')).toBeNull();
+    });
+
     it('saves another change while it has no series', async () => {
       habit = { ...habit, calendar_series: null };
       const { user } = renderEdit();

@@ -7,9 +7,11 @@ from uuid import uuid4
 import pytest
 import requests
 from allauth.socialaccount.models import SocialAccount
+from rest_framework.test import APIClient
 
 from core import crypto
 from core.models import AuditAction, AuditLog
+from core.time import local_midnight, local_today
 from goals.tests.helpers import make_goal
 from habits.models import Habit
 from integrations.models import (
@@ -19,6 +21,7 @@ from integrations.models import (
     CalendarSource,
 )
 from integrations.providers.google import SCOPES, ProviderError, SyncResult, TokenSet, _raise_for
+from integrations.selectors.calendar import event_days, upcoming_days
 from integrations.services.sync import sync_connection
 from integrations.signals import calendar_link_broken, calendar_sync_error
 from integrations.tasks import renew_calendar_windows
@@ -421,6 +424,68 @@ class TestSourcesSeriesEvents:
         )
         assert too_long.status_code == 400
 
+    def test_series_say_the_days_a_habit_would_be_due(self, auth_client, user, other_user, fake):
+        noon = local_midnight(user, local_today(user)) + timedelta(hours=12)
+        fake.events = [
+            event("past", series="s1", start=noon - timedelta(days=3)),
+            event("gone", series="s1", start=noon + timedelta(days=1), status="cancelled"),
+            event("i2", series="s1", start=noon + timedelta(days=2)),
+            event("i2b", series="s1", start=noon + timedelta(days=2, hours=4)),
+            *(event(f"w{n}", series="s1", start=noon + timedelta(days=2 + 7 * n)) for n in (1, 2)),
+        ]
+        connect(auth_client)
+        [series] = auth_client.get("/api/v1/calendar/series").json()["results"]
+        first = local_today(user) + timedelta(days=2)
+        assert series["weekdays"] == [first.isoweekday()]
+        assert series["next_days"] == [str(first + timedelta(days=7 * n)) for n in range(3)]
+        ids = [series["id"]]
+        assert upcoming_days(other_user, ids) == {}
+        assert event_days(other_user, ids[0], first, first) == set()
+
+    def test_series_need_a_session(self):
+        assert APIClient().get("/api/v1/calendar/series").status_code in (401, 403)
+
+    def test_a_sync_closes_the_past_days_before_it_changes_them(self, auth_client, user, fake):
+        today = local_today(user)
+        yesterday = today - timedelta(days=1)
+        start = local_midnight(user, yesterday) + timedelta(hours=12)
+        fake.events = [event("i1", series="s1", start=start), event("i2", series="s1")]
+        connect(auth_client)
+        habit = make_habit(
+            user,
+            yesterday,
+            unit="minutes",
+            minimum=30,
+            link_type="calendar",
+            calendar_series_id=CalendarEventSeries.objects.get().id,
+            follows_calendar=True,
+        )
+        fake.events = [event("i1", series="s1", start=start, status="cancelled")]
+        sync_connection(CalendarConnection.objects.get(user=user))
+        assert list(habit.calendar_days.values_list("date", "due")) == [(yesterday, True)]
+        # The blocks it removed answer for the sessions not sent yet; the others stay.
+        assert habit.lost_blocks.get().start_at == start
+
+    def test_disconnecting_keeps_the_past_days(self, auth_client, user, fake):
+        yesterday = local_today(user) - timedelta(days=1)
+        start = local_midnight(user, yesterday) + timedelta(hours=12)
+        fake.events = [event("i1", series="s1", start=start)]
+        connect(auth_client)
+        habit = make_habit(
+            user,
+            yesterday,
+            unit="minutes",
+            minimum=30,
+            link_type="calendar",
+            calendar_series_id=CalendarEventSeries.objects.get().id,
+            follows_calendar=True,
+        )
+        auth_client.delete("/api/v1/integrations/google-calendar")
+        habit.refresh_from_db()
+        assert habit.calendar_link_broken
+        assert list(habit.calendar_days.values_list("date", "due")) == [(yesterday, True)]
+        assert habit.lost_blocks.get().start_at == start
+
     def test_habit_can_link_to_an_active_series(self, auth_client, user, fake):
         fake.events = [event("i1", series="s1")]
         connect(auth_client)
@@ -433,12 +498,13 @@ class TestSourcesSeriesEvents:
             "unit": "minutes",
             "minimum": 120,
             "target": 120,
-            "frequency": "daily",
             "calendar_series": str(series.id),
         }
         created = auth_client.post("/api/v1/habits", payload, HTTP_IDEMPOTENCY_KEY=str(uuid4()))
         assert created.status_code == 201
         assert created.json()["calendar_series_detail"]["title"] == "Focus block"
+        assert created.json()["follows_calendar"] is True
+        assert Habit.objects.get().calendar_linked_at is not None
         payload["calendar_series"] = None
         assert (
             auth_client.post("/api/v1/habits", payload, HTTP_IDEMPOTENCY_KEY=str(uuid4())).json()[

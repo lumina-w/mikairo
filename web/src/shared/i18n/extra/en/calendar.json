@@ -1,7 +1,8 @@
 {
-  "list": {
-    "completion": "Completion",
-    "date": "Date"
+  "view": {
+    "label": "View {{section}} as",
+    "calendar": "Calendar",
+    "list": "List"
   },
   "day": {
     "ofTarget": "{{total}} of {{target}}",
@@ -9,14 +10,15 @@
     "session": "Session",
     "minutes_one": "{{count}} min",
     "minutes_other": "{{count}} min",
-    "category": "Category",
-    "allCategories": "All categories",
     "sessions": "Sessions",
     "logsOnly": "Logs",
     "noBuild": "No habits to build this day.",
     "noQuit": "No habits to quit this day.",
     "noOther": "No blocks, sessions or logs this day.",
-    "failed": "We could not load the day."
+    "failed": "We could not load the day.",
+    "tabs": "Parts of the day",
+    "habits": "Habits",
+    "amountsFailed": "We could not load what you logged this day."
   },
   "tabs": {
     "label": "Calendar view",
@@ -29,7 +31,18 @@
     "current": "Go to this month",
     "habitDay": "{{date}}: {{status}}",
     "days": "Day by day",
-    "daysDescription": "How much you met each day of the month. Press a day to see its detail."
+    "daysDescription": "How much you met each day of the month, by kind of habit. Press a day to see its detail.",
+    "noneBuild": "No habits to build this month.",
+    "noneQuit": "No habits to quit this month.",
+    "split": "Only the days of {{month}}",
+    "weekTotal": "{{week}}: total",
+    "total": "Month total",
+    "totalOf": "{{name}}, month total",
+    "how": "What was met out of what was due in the month. It is not the average of the days or of the weeks.",
+    "howSplit": "What was met out of what was due on the days of {{month}} in this week. The other days count in their own month, so it may differ from the total of the Week tab.",
+    "tableLabel": "Completion by week and day",
+    "hidden_one": "{{count}} habit is not due this month.",
+    "hidden_other": "{{count}} habits are not due this month."
   },
   "description": "How each day went and what repeats, by week or by month.",
   "empty": {
@@ -172,7 +185,7 @@
         "when": "A day",
         "value": "0 of 4 met",
         "meaning": "None met",
-        "description": "Habits were due and none was met. A blank day is not a 0%."
+        "description": "Habits were due and none was met. Today, a day to come and one with nothing due can read 0% too: their explanation says so."
       },
       "counter": {
         "when": "The whole week",
@@ -219,6 +232,7 @@
         "title": "3 times a week",
         "body": "3 times are due, not 7 days. If you do it 4 times, it is 3 of 3."
       },
+      "days": "All seven days show their percentage. Today's is so far: what was met out of everything due, what is pending included. A day to come and one with nothing due read 0% and do not count in the total. On a day that has closed, 0% means that something was due and nothing was met.",
       "note": "In the percentage of a day, a habit with a number of times counts if you log it: met when you reach the minimum, not met when you fall short. With no log the day is free and does not count, unless the habit asks for every day it can be done. Its times join the total of the week when the week ends, and those with times a month, in the week the month ends."
     },
     "month": {
@@ -285,20 +299,24 @@
     "weekBefore": "the week before",
     "monthBefore": "the month before",
     "running": "Still running: it can change",
+    "empty": "No results",
+    "emptyRunning": "No results yet",
+    "emptyTitle": "{{period}}: no results",
+    "emptyRunningTitle": "{{period}}: no results yet",
     "guide": {
       "title": "How this chart is worked out",
       "build": "How the chart of habits to build is worked out",
       "quit": "How the chart of habits to quit is worked out",
       "minimum": "The dashed line marks the minimum: {{percent}} of what was due. It is the rule of several habits together. Each habit keeps its own rule.",
       "week": {
-        "span": "It shows 8 weeks: the one you are seeing and the 7 before. A week with no results has no point.",
+        "span": "It shows 8 weeks: the one you are seeing and the 7 before. A week with no results keeps its place, with no point, and the line breaks there.",
         "point": "Each point is a week. All the habits of this group are added up, and what was met is divided by what was due. It is not the average of the habits.",
         "example": "One week",
         "exampleBody": "3 habits on 7 days are 21. You met 19.",
         "running": "A hollow point with a dashed line is the week still running: it can change."
       },
       "month": {
-        "span": "It shows 6 months: the one you are seeing and the 5 before. A month with no results has no point.",
+        "span": "It shows 6 months: the one you are seeing and the 5 before. A month with no results keeps its place, with no point, and the line breaks there.",
         "point": "Each point is a month. All the habits of this group are added up, and what was met is divided by what was due. It is not the average of the habits.",
         "example": "One month",
         "exampleBody": "3 habits on 30 days are 90. You met 81.",
@@ -327,7 +345,7 @@
         "exampleBody": "26 of 30 days and 10 of 12 times. Added up: 36 of 42."
       },
       "minimum": "The minimum is {{percent}} of what was due. It is the rule of several habits together, the same for every day and every area. Each habit keeps its own rule.",
-      "mark": "The mark on the bar shows that {{percent}}. If the bar reaches the mark, you met the minimum."
+      "mark": "The mark on the bar shows that {{percent}}. If the bar reaches the mark, you met the minimum and it is green, or gold at 100%. Below it the bar is yellow while the month is running, and red once it is over."
     },
     "weekdayDescription": "Which days of the week you meet more, and which less.",
     "areaDescription": "In which areas of your life you meet more, and in which less."
@@ -338,12 +356,15 @@
     "week": "{{name}}, week total",
     "weekTotal": "Week total",
     "result": "{{met}} of {{closed}}",
-    "notCounted": "Do not count",
-    "outside": "logged outside its days",
+    "outside": "Logged outside its days",
     "waiting": "No result yet",
     "hint": {
       "result": "{{met}} of {{closed}} met.",
-      "weekOpen": "This is so far: not the final result yet."
+      "weekOpen": "This is so far: not the final result yet.",
+      "today": "This is so far: the day is not over, so it is not the final result yet.",
+      "toCome": "Not here yet: it does not count in the total.",
+      "open": "A result is missing: not the final result yet.",
+      "nothingDue": "Nothing was due this day: it does not count in the total."
     },
     "how": "What was met out of what was due this day. Habits that do not apply do not count.",
     "howWeek": "What was met out of what was due in the week. It is not the average of the days.",
@@ -354,13 +375,19 @@
       "noResult": "No result yet"
     },
     "columns": {
-      "result": "Result",
-      "habits": "Habits"
+      "goalMet": "Target met",
+      "minMet": "Minimum met",
+      "missed": "Missed",
+      "notCounted": "Do not count",
+      "all": "All",
+      "part": "Part",
+      "nothing": "Nothing",
+      "toCome": "To come"
     },
-    "short": "logged, under the minimum",
-    "metAll": "Met everything",
-    "metPart": "Met a part",
-    "metNone": "Met nothing"
+    "short": "Logged, under the minimum",
+    "none": "None",
+    "overLimit": "Over the limit",
+    "figure": "{{met}} of {{closed}} met, {{percent}}"
   },
   "report": {
     "week": "See the report of the week",

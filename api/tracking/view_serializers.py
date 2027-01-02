@@ -145,6 +145,9 @@ class TodayHabitSummarySerializer(HabitSummarySerializer):
         max_value=28,
         help_text="The times of a weekly or monthly habit, for its frequency in words.",
     )
+    follows_calendar = serializers.BooleanField(
+        help_text="Whether it is due on the days with an event of its series (R14)."
+    )
 
 
 class PeriodProgressSerializer(serializers.Serializer):
@@ -304,6 +307,18 @@ class MonthDaySerializer(serializers.Serializer):
     completion_rate = serializers.FloatField(allow_null=True, min_value=0, max_value=1)
 
 
+class MonthWeekSerializer(serializers.Serializer):
+    """How a habit goes in one week, only with the days of the month."""
+
+    occurs = serializers.BooleanField(
+        help_text="A due day, a log, or times asked for in these days."
+    )
+    due_days = serializers.IntegerField(min_value=0)
+    met_days = serializers.IntegerField(min_value=0)
+    times = WeekTimesSerializer()
+    closed_times = ClosedTimesSerializer()
+
+
 class MonthHabitSerializer(serializers.Serializer):
     habit = HabitSummarySerializer()
     occurs = serializers.BooleanField(
@@ -317,13 +332,19 @@ class MonthHabitSerializer(serializers.Serializer):
         child=serializers.ChoiceField(choices=TIMES_RESULTS, allow_null=True),
         help_text="One result per day of the month, in the order of `statuses`.",
     )
+    values = serializers.ListField(
+        child=amount(),
+        help_text="The amount logged on each day of the month, in the order of `statuses`.",
+    )
     closed_times = ClosedTimesSerializer()
+    weeks = MonthWeekSerializer(many=True)
 
 
 class CalendarMonthSerializer(serializers.Serializer):
     year = serializers.IntegerField()
     month = serializers.IntegerField(min_value=1, max_value=12)
     days = MonthDaySerializer(many=True)
+    weeks = WeekInfoSerializer(many=True)
     habits = MonthHabitSerializer(many=True)
 
 

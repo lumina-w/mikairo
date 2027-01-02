@@ -1,7 +1,8 @@
 {
-  "list": {
-    "completion": "Cumplimiento",
-    "date": "Fecha"
+  "view": {
+    "label": "Ver {{section}} como",
+    "calendar": "Calendario",
+    "list": "Lista"
   },
   "day": {
     "ofTarget": "{{total}} de {{target}}",
@@ -9,14 +10,15 @@
     "session": "Sesión",
     "minutes_one": "{{count}} min",
     "minutes_other": "{{count}} min",
-    "category": "Categoría",
-    "allCategories": "Todas las categorías",
     "sessions": "Sesiones",
     "logsOnly": "Registros",
     "noBuild": "No hay hábitos por implementar este día.",
     "noQuit": "No hay hábitos por dejar este día.",
     "noOther": "No hay bloques, sesiones ni registros este día.",
-    "failed": "No pudimos cargar el día."
+    "failed": "No pudimos cargar el día.",
+    "tabs": "Partes del día",
+    "habits": "Hábitos",
+    "amountsFailed": "No pudimos cargar lo que registraste este día."
   },
   "tabs": {
     "label": "Vista del calendario",
@@ -29,7 +31,18 @@
     "current": "Ir a este mes",
     "habitDay": "{{date}}: {{status}}",
     "days": "Día por día",
-    "daysDescription": "Cuánto cumpliste cada día del mes. Toca un día para ver su detalle."
+    "daysDescription": "Cuánto cumpliste cada día del mes, por tipo de hábito. Toca un día para ver su detalle.",
+    "noneBuild": "No hay hábitos por implementar este mes.",
+    "noneQuit": "No hay hábitos por dejar este mes.",
+    "split": "Solo los días de {{month}}",
+    "weekTotal": "{{week}}: total",
+    "total": "Total del mes",
+    "totalOf": "{{name}}, total del mes",
+    "how": "Lo cumplido entre lo que tocaba en el mes. No es el promedio de los días ni de las semanas.",
+    "howSplit": "Lo cumplido entre lo que tocaba en los días de {{month}} de esta semana. Los otros días cuentan en su mes, así que puede ser distinto del total de la pestaña Semana.",
+    "tableLabel": "Cumplimiento por semana y día",
+    "hidden_one": "{{count}} hábito no toca este mes.",
+    "hidden_other": "{{count}} hábitos no tocan este mes."
   },
   "description": "Cómo te fue cada día y qué se repite, por semana o por mes.",
   "empty": {
@@ -172,7 +185,7 @@
         "when": "Un día",
         "value": "0 de 4 cumplidos",
         "meaning": "Ninguno cumplido",
-        "description": "Tocaban hábitos y no se cumplió ninguno. Un día en blanco no es un 0 %."
+        "description": "Tocaban hábitos y no se cumplió ninguno. Hoy, un día por venir y uno en que no tocaba nada también pueden decir 0 %: su explicación lo aclara."
       },
       "counter": {
         "when": "Toda la semana",
@@ -219,6 +232,7 @@
         "title": "3 veces por semana",
         "body": "Tocan 3 veces, no 7 días. Si lo haces 4 veces, son 3 de 3."
       },
+      "days": "Los siete días muestran su porcentaje. El de hoy va hasta ahora: lo cumplido entre todo lo que toca, también lo pendiente. Un día por venir y uno en que no tocaba nada dicen 0 % y no cuentan en el total. En un día que ya cerró, 0 % quiere decir que tocaba y no se cumplió nada.",
       "note": "En el porcentaje de un día, un hábito de varias veces cuenta si lo registras: cumplido si llegas al mínimo, no cumplido si te quedas corto. Sin registro, el día es libre y no cuenta, salvo que el hábito pida todos sus días posibles. En el total de la semana entra con sus veces cuando la semana termina, y los de varias veces al mes, en la semana en que termina el mes."
     },
     "month": {
@@ -285,20 +299,24 @@
     "weekBefore": "a la semana anterior",
     "monthBefore": "al mes anterior",
     "running": "En curso: aún puede cambiar",
+    "empty": "Sin resultados",
+    "emptyRunning": "Aún sin resultados",
+    "emptyTitle": "{{period}}: sin resultados",
+    "emptyRunningTitle": "{{period}}: aún sin resultados",
     "guide": {
       "title": "Cómo se calcula esta gráfica",
       "build": "Cómo se calcula la gráfica por implementar",
       "quit": "Cómo se calcula la gráfica por dejar",
       "minimum": "La línea punteada marca el mínimo: el {{percent}} de lo que tocaba. Es la regla de varios hábitos juntos. Cada hábito conserva su propia regla.",
       "week": {
-        "span": "Muestra 8 semanas: la que estás viendo y las 7 anteriores. Una semana sin resultados no tiene punto.",
+        "span": "Muestra 8 semanas: la que estás viendo y las 7 anteriores. Una semana sin resultados conserva su lugar, sin punto, y la línea se corta ahí.",
         "point": "Cada punto es una semana. Se suman todos los hábitos de este grupo y se divide lo cumplido entre lo que tocaba. No es el promedio de los hábitos.",
         "example": "Una semana",
         "exampleBody": "3 hábitos en 7 días son 21. Cumpliste 19.",
         "running": "Un punto hueco con línea punteada es la semana en curso: aún puede cambiar."
       },
       "month": {
-        "span": "Muestra 6 meses: el que estás viendo y los 5 anteriores. Un mes sin resultados no tiene punto.",
+        "span": "Muestra 6 meses: el que estás viendo y los 5 anteriores. Un mes sin resultados conserva su lugar, sin punto, y la línea se corta ahí.",
         "point": "Cada punto es un mes. Se suman todos los hábitos de este grupo y se divide lo cumplido entre lo que tocaba. No es el promedio de los hábitos.",
         "example": "Un mes",
         "exampleBody": "3 hábitos en 30 días son 90. Cumpliste 81.",
@@ -327,7 +345,7 @@
         "exampleBody": "26 de 30 días y 10 de 12 veces. Se suman: 36 de 42."
       },
       "minimum": "El mínimo es el {{percent}} de lo que tocaba. Es la regla de varios hábitos juntos, igual para todos los días y todas las áreas. Cada hábito conserva su propia regla.",
-      "mark": "La rayita de la barra marca ese {{percent}}. Si la barra llega a la rayita, cumpliste el mínimo."
+      "mark": "La rayita de la barra marca ese {{percent}}. Si la barra llega a la rayita, cumpliste el mínimo y va en verde, o en dorado al 100 %. Por debajo va en amarillo mientras el mes sigue en curso, y en rojo cuando ya cerró."
     },
     "weekdayDescription": "Qué días de la semana cumples más y cuáles menos.",
     "areaDescription": "En qué áreas de tu vida cumples más y en cuáles menos."
@@ -338,12 +356,15 @@
     "week": "{{name}}, total de la semana",
     "weekTotal": "Total de la semana",
     "result": "{{met}} de {{closed}}",
-    "notCounted": "No cuentan",
-    "outside": "registrado fuera de sus días",
+    "outside": "Registrado fuera de sus días",
     "waiting": "Aún sin resultado",
     "hint": {
       "result": "{{met}} de {{closed}} cumplidos.",
-      "weekOpen": "Va hasta ahora: aún no es el resultado final."
+      "weekOpen": "Va hasta ahora: aún no es el resultado final.",
+      "today": "Va hasta ahora: el día no ha terminado y aún no es el resultado final.",
+      "toCome": "Aún no ha llegado: no cuenta en el total.",
+      "open": "Falta un resultado: aún no es el resultado final.",
+      "nothingDue": "No tocaba nada este día: no cuenta en el total."
     },
     "how": "Lo cumplido entre lo que tocaba este día. Los hábitos que no aplican no cuentan.",
     "howWeek": "Lo cumplido entre lo que tocaba en la semana. No es el promedio de los días.",
@@ -354,13 +375,19 @@
       "noResult": "Aún sin resultado"
     },
     "columns": {
-      "result": "Resultado",
-      "habits": "Hábitos"
+      "goalMet": "Objetivo cumplido",
+      "minMet": "Mínimo cumplido",
+      "missed": "No cumplido",
+      "notCounted": "No cuentan",
+      "all": "Todo",
+      "part": "Parte",
+      "nothing": "Nada",
+      "toCome": "Por venir"
     },
-    "short": "registrado, bajo el mínimo",
-    "metAll": "Cumplió todo",
-    "metPart": "Cumplió una parte",
-    "metNone": "No cumplió"
+    "short": "Registrado, bajo el mínimo",
+    "none": "Ninguno",
+    "overLimit": "Pasó el límite",
+    "figure": "{{met}} de {{closed}} cumplidos, {{percent}}"
   },
   "report": {
     "week": "Ver el reporte de la semana",

@@ -24,6 +24,7 @@ export function measureOf(
 }
 
 function frequencyOf(habit: HabitSummary, t: TFunction): string {
+  if (habit.follows_calendar) return t('habitForm:create.frequency.byEvent');
   // A day cached before the contract had the times shows the frequency alone.
   const count = habit.times_per_period;
   if (count && habit.frequency === 'weekly') return t('today:kind.timesAWeek', { count });

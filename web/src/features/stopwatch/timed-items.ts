@@ -35,6 +35,7 @@ export function withoutProgress(
       serving: habit.serving,
       moments: habit.moments,
       times_per_period: habit.times_per_period,
+      follows_calendar: habit.follows_calendar,
       start_date: habit.start_date,
     },
     is_due_today: false,

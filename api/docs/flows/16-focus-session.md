@@ -253,9 +253,11 @@ rows. Pulled with the session and read by reports (flow 17).
 6. **Offline:** starting, closing, picking, reordering and ticking plan
    items work offline through the outbox; writing a new backlog item needs
    the network (R30). A session pushed later is checked against the block
-   at its `started_at`; if the block was moved or deleted meanwhile, the push
-   is rejected with `focus_no_block` and the client shows it in the sync
-   problems list with its time, so the user can see what was lost.
+   at its `started_at`. If the block was moved or deleted meanwhile, the
+   session is kept when it started before the server learned of it (R14);
+   otherwise the push is rejected with `focus_no_block` and the client shows
+   it in the sync problems list with its time, so the user can see what was
+   lost.
 7. **Unticking** clears the backlog item's `done_at` only when this session
    set it; an item marked done from the backlog stays done.
 8. **Leaving without saving costs coins** (01-01-2027): the session closes as

@@ -1,5 +1,7 @@
 """Habit to calendar series links (R14)."""
 
+from contextlib import AbstractContextManager
+from datetime import datetime
 from typing import Any
 
 from django.db.models import OuterRef, Subquery
@@ -36,6 +38,16 @@ def validate_calendar_link(user: Any, series_id: Any) -> None:
         raise ApiError(422, ErrorCode.CALENDAR_SERIES_INVALID, _("Choose a calendar series."))
 
 
+def changing_events(
+    user: Any, series_ids: list[Any], now: datetime | None = None
+) -> AbstractContextManager[None]:
+    """Wraps every change of the events of these series, so the habits linked to them keep
+    the days and results they already have (R14)."""
+    from habits.services.calendar_days import events_change
+
+    return events_change(user, series_ids, now)
+
+
 def break_links(user: Any, series_ids: list[Any]) -> int:
     """R14: flag linked habits, keep everything else, notify."""
     from habits.models import Habit
@@ -65,6 +77,7 @@ def restore_links(user: Any, series_ids: list[Any]) -> int:
             user=user, calendar_series_id__in=series_ids, calendar_link_broken=True
         ),
         calendar_link_broken=False,
+        calendar_linked_at=timezone.now(),
         updated_at=timezone.now(),
     )
 

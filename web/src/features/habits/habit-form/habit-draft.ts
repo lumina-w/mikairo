@@ -126,6 +126,11 @@ export type DraftProblem =
   | 'minimum'
   | 'target';
 
+/** Whether a period asks for a number of times; the days of a calendar habit are its events (R14). */
+export function isWeekly(draft: Pick<HabitDraft, 'frequency' | 'linkType'>): boolean {
+  return draft.linkType === 'free' && draft.frequency === 'weekly';
+}
+
 /** Whether the frequency asks for weekdays, and how many. */
 export function daysNeeded(
   draft: Pick<HabitDraft, 'frequency' | 'monthlyMode'>,
@@ -160,17 +165,17 @@ export function draftProblems(draft: HabitDraft, today: string): DraftProblem[] 
   if (draft.linkType === 'calendar') {
     if (!draft.series) problems.push('series');
     if (!draft.goal && !draft.checkpoint) problems.push('goal');
+  } else {
+    const needed = daysNeeded(draft);
+    if (needed === 'many' && draft.days.length === 0) problems.push('days');
+    if (needed === 'one' && draft.days.length !== 1) problems.push('nthDay');
+    if (
+      draft.frequency === 'monthly' &&
+      draft.monthlyMode === 'month_days' &&
+      draft.monthDays.length === 0
+    )
+      problems.push('monthDays');
   }
-
-  const needed = daysNeeded(draft);
-  if (needed === 'many' && draft.days.length === 0) problems.push('days');
-  if (needed === 'one' && draft.days.length !== 1) problems.push('nthDay');
-  if (
-    draft.frequency === 'monthly' &&
-    draft.monthlyMode === 'month_days' &&
-    draft.monthDays.length === 0
-  )
-    problems.push('monthDays');
   if (draft.recurrenceEnd === 'on_date' && (draft.endDate === '' || draft.endDate <= today))
     problems.push('endDate');
   if (
@@ -191,6 +196,7 @@ export function draftProblems(draft: HabitDraft, today: string): DraftProblem[] 
 /** Whether a month day above 28 needs the confirmation dialog before saving. */
 export function needsMonthDayConfirmation(draft: HabitDraft): boolean {
   return (
+    draft.linkType === 'free' &&
     draft.frequency === 'monthly' &&
     draft.monthlyMode === 'month_days' &&
     draft.monthDays.some((day) => day > SAFE_MONTH_DAY)
@@ -198,6 +204,26 @@ export function needsMonthDayConfirmation(draft: HabitDraft): boolean {
 }
 
 const sorted = <T extends number>(days: readonly T[]): T[] => [...days].sort((a, b) => a - b);
+
+/** How often a free habit is due, with only the fields its frequency uses. */
+function frequencyOf(draft: HabitDraft): Partial<HabitCreate> {
+  const monthly = draft.frequency === 'monthly';
+  return {
+    frequency: draft.frequency,
+    ...(daysNeeded(draft) !== 'none' ? { schedule_days: sorted(draft.days) } : {}),
+    ...(draft.frequency === 'weekly'
+      ? { times_per_period: Math.max(1, Math.min(draft.timesPerPeriod, draft.days.length)) }
+      : {}),
+    ...(isAnyDay(draft)
+      ? { times_per_period: Math.max(1, Math.min(draft.timesPerPeriod, MONTHLY_TIMES_MAX)) }
+      : {}),
+    ...(monthly ? { monthly_mode: draft.monthlyMode } : {}),
+    ...(monthly && draft.monthlyMode === 'nth_weekday' ? { nth_week: draft.nthWeek } : {}),
+    ...(monthly && draft.monthlyMode === 'month_days'
+      ? { month_days: sorted(draft.monthDays) }
+      : {}),
+  };
+}
 
 /** The request body of `POST /habits`, quantities in the unit's base unit (flow 06). */
 export function toHabitCreate(draft: HabitDraft, monthDaysConfirmed = false): HabitCreate {
@@ -208,8 +234,6 @@ export function toHabitCreate(draft: HabitDraft, monthDaysConfirmed = false): Ha
   const sums = canRepeat(draft);
   const minimum = Math.round((draft.minimum ?? 0) * factor);
   const target = draft.sameAsMinimum ? minimum : Math.round((draft.target ?? 0) * factor);
-  const needed = daysNeeded(draft);
-  const monthly = draft.frequency === 'monthly';
   const description = draft.description.trim();
   return {
     subcategory: draft.subcategory.id,
@@ -230,19 +254,7 @@ export function toHabitCreate(draft: HabitDraft, monthDaysConfirmed = false): Ha
     target,
     ...(sums && serving !== null ? { serving } : {}),
     ...(sums && draft.moments.length > 0 ? { moments: [...draft.moments] } : {}),
-    frequency: draft.frequency,
-    ...(needed !== 'none' ? { schedule_days: sorted(draft.days) } : {}),
-    ...(draft.frequency === 'weekly'
-      ? { times_per_period: Math.max(1, Math.min(draft.timesPerPeriod, draft.days.length)) }
-      : {}),
-    ...(isAnyDay(draft)
-      ? { times_per_period: Math.max(1, Math.min(draft.timesPerPeriod, MONTHLY_TIMES_MAX)) }
-      : {}),
-    ...(monthly ? { monthly_mode: draft.monthlyMode } : {}),
-    ...(monthly && draft.monthlyMode === 'nth_weekday' ? { nth_week: draft.nthWeek } : {}),
-    ...(monthly && draft.monthlyMode === 'month_days'
-      ? { month_days: sorted(draft.monthDays) }
-      : {}),
+    ...(calendar ? {} : frequencyOf(draft)),
     month_days_confirmed: monthDaysConfirmed,
     recurrence_end: draft.recurrenceEnd,
     ...(draft.recurrenceEnd === 'on_date' ? { end_date: draft.endDate } : {}),

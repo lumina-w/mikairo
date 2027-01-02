@@ -3,14 +3,19 @@ import {
   alertEnabled,
   closedHorizon,
   dueReminders,
+  eventDaysOf,
   missedReminders,
   nextReminderCheck,
   nextReportAlert,
   reminderSlotsOn,
   reportAlertDue,
+  type EventDays,
   type ReminderHabit,
   type ReminderRule,
 } from '@/features/notifications/local-notifications';
+import type { components } from '@/shared/api/schema.gen';
+
+type CalendarEvent = components['schemas']['CalendarEventInstance'];
 
 const ZONE = 'America/Bogota'; // UTC-5, no daylight saving
 
@@ -140,5 +145,82 @@ describe('habit reminders (MVP item 3)', () => {
     expect(
       nextReminderCheck(new Date('2026-11-16T13:00:00Z'), ZONE, [], habits).toISOString(),
     ).toBe('2026-11-17T13:00:00.000Z');
+  });
+
+  describe('of a habit that follows its calendar (R14)', () => {
+    const follower: ReminderHabit = {
+      id: 'h4',
+      title: 'Estudiar',
+      status: 'active',
+      frequency: 'daily',
+      schedule_days: null,
+      follows_calendar: true,
+      calendar_series: 's1',
+      calendar_link_broken: false,
+    };
+    const rule: ReminderRule = {
+      id: 'r5',
+      habit: 'h4',
+      local_time: '07:00',
+      days: null,
+      enabled: true,
+    };
+    const event = (start_at: string, over: Partial<CalendarEvent> = {}): CalendarEvent => ({
+      id: start_at,
+      series: 's1',
+      title: 'Estudio',
+      start_at,
+      end_at: start_at,
+      is_all_day: false,
+      status: 'confirmed',
+      linked_habits: ['h4'],
+      ...over,
+    });
+    const known = eventDaysOf(
+      [
+        event('2026-11-16T14:00:00Z'),
+        event('2026-11-16T20:00:00Z'),
+        // 22:00 of Wednesday in Bogota.
+        event('2026-11-19T03:00:00Z'),
+        event('2026-11-20T14:00:00Z', { status: 'cancelled' }),
+        event('2026-11-21T00:00:00Z', { is_all_day: true }),
+        event('2026-11-17T14:00:00Z', { series: 's2' }),
+      ],
+      '2026-11-16',
+      '2026-11-22',
+      ZONE,
+    );
+    const rings = (date: string, habit = follower, days: EventDays | null = known) =>
+      reminderSlotsOn(date, ZONE, [rule], [habit], days).length;
+
+    it('keeps the local days with a block of each series, once', () => {
+      expect(known.series).toEqual({ s1: ['2026-11-16', '2026-11-18'], s2: ['2026-11-17'] });
+    });
+
+    it('rings only on the days with an event of its series', () => {
+      expect(rings('2026-11-16')).toBe(1);
+      expect(rings('2026-11-17')).toBe(0);
+      expect(rings('2026-11-18')).toBe(1);
+      expect(rings('2026-11-20')).toBe(0);
+    });
+
+    it('stays silent past the days the device knows, before it reads any and unlinked', () => {
+      const later = { ...known, series: { s1: ['2026-11-30'] } };
+      expect(rings('2026-11-30', follower, later)).toBe(0);
+      expect(rings('2026-11-16', follower, null)).toBe(0);
+      expect(rings('2026-11-16', { ...follower, calendar_link_broken: true })).toBe(0);
+    });
+
+    it('checks next, and calls missed, only the days with an event', () => {
+      const monday = new Date('2026-11-16T13:00:00Z');
+      const missed = (at: Date) => missedReminders(at, ZONE, [rule], [follower], new Set(), known);
+      expect(missed(monday)).toHaveLength(1);
+      expect(missed(new Date('2026-11-17T13:00:00Z'))).toEqual([]);
+      const next = (at: string) =>
+        nextReminderCheck(new Date(at), ZONE, [rule], [follower], known).toISOString();
+      // Tuesday has no event; on Tuesday the next one is Wednesday at 07:00.
+      expect(next('2026-11-16T13:00:00Z')).toBe('2026-11-17T13:00:00.000Z');
+      expect(next('2026-11-17T13:00:00Z')).toBe('2026-11-18T12:00:00.000Z');
+    });
   });
 });

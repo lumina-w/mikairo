@@ -1,10 +1,10 @@
 import {
-  Button,
   CalendarGrid,
   type CalendarGridDay,
   heatmapLevel,
   PeriodNavigator,
   type PeriodNavigatorCurrentProps,
+  SegmentedControl,
   Stack,
   Tabs,
   TabsActions,
@@ -20,7 +20,8 @@ import { useMe } from '@/features/account/use-me';
 import { MonthGuide } from '@/features/calendar/calculation-guide';
 import { CalendarEmpty } from '@/features/calendar/calendar-empty';
 import { CalendarHabitDetail, type OpenHabit } from '@/features/calendar/calendar-habit-detail';
-import { DayDialog } from '@/features/calendar/day-detail';
+import { DayDialog } from '@/features/calendar/day-dialog';
+import { MonthList } from '@/features/calendar/month-list';
 import {
   MonthPatterns,
   PeriodSummary,
@@ -31,13 +32,19 @@ import {
 import { useTrend } from '@/features/calendar/use-trend';
 import {
   type CalendarMonth,
+  type Kind,
   linesOfMonth,
   monthDays,
   occurring,
 } from '@/features/calendar/period-model';
-import { type CalendarChoices, useCalendarChoices } from '@/features/calendar/use-calendar-choices';
-import { useCalendarFilters } from '@/features/calendar/use-calendar-filters';
+import {
+  type CalendarChoices,
+  type MonthLayout,
+  useCalendarChoices,
+} from '@/features/calendar/use-calendar-choices';
+import { KINDS, ofKind, useCalendarFilters } from '@/features/calendar/use-calendar-filters';
 import { WeekView } from '@/features/calendar/week-view';
+import { useLifeTree } from '@/features/categories/use-life-tree';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import {
@@ -113,8 +120,9 @@ export function CalendarPage() {
 }
 
 /**
- * The Month tab (5a to 5c): the summary, the month as a grid of days or a list, and what repeats in
- * it. With one habit chosen in the filters the grid is the month of that habit. A day opens over it.
+ * The Month tab (5a to 5c): the summary, the month as a grid of days or a list of weeks, with the
+ * habits to build and those to quit in a tab each as in the week, and what repeats in it. With one
+ * habit chosen in the filters the grid is the month of that habit. A day opens over it.
  */
 function MonthView({ param, choices }: { param: string | undefined; choices: CalendarChoices }) {
   const me = useMe();
@@ -126,7 +134,10 @@ function MonthView({ param, choices }: { param: string | undefined; choices: Cal
     queryFn: () =>
       unwrap(api.GET('/calendar/month', { params: { query: { year, month: monthNumber } } })),
   });
-  if (calendar.isPending) return <PageLoader />;
+  const tree = useLifeTree();
+  // The list groups by area, as the week: drawn before them, its rows would move under a finger.
+  if (calendar.isPending || (choices.preferences.month === 'list' && tree.isLoading))
+    return <PageLoader />;
   if (calendar.isError) throw calendar.error;
   return (
     <LoadedMonth data={calendar.data} month={month} day={day} today={today} choices={choices} />
@@ -151,16 +162,18 @@ function LoadedMonth({
   const me = useMe();
   const locale = i18n.language;
   const weekRule = weekRuleOf(me.data);
-  const [asList, setAsList] = useState(false);
   const [openHabit, setOpenHabit] = useState<OpenHabit | null>(null);
   const first = `${month}-01`;
   const thisMonth = today.slice(0, 7);
   const trend = useTrend('month', first).data;
   const all = linesOfMonth(data);
-  const filters = useCalendarFilters(all, choices);
+  const layout: MonthLayout = choices.preferences.month ?? 'grid';
+  const filters = useCalendarFilters(all, choices, { organize: layout === 'list' });
   // The totals also count the times of a habit with nothing to show; the days and the list do not.
   const { lines } = filters;
-  const shown = occurring(lines);
+  const { kind } = choices;
+  const kindLines = ofKind(lines, kind);
+  const shown = occurring(kindLines);
   const empty = occurring(all).length === 0;
 
   const title = capitalizeFirst(
@@ -175,16 +188,51 @@ function LoadedMonth({
 
   const byDate = new Map(monthDays(data, shown, today).map((item) => [item.date, item]));
   const only = shown.length === 1 && filters.active ? shown[0] : undefined;
-  // A day with no share is its number alone; the list and the name of the day say why.
-  const days: CalendarGridDay[] = [...byDate.values()].map(({ date, counts, share }) =>
+  // A day with no share is its number alone; the name of the day says why.
+  const days: CalendarGridDay[] = [...byDate.values()].map(({ date, share }) =>
     typeof share === 'number'
-      ? {
-          date,
-          level: heatmapLevel(share / 100),
-          pct: share,
-          detail: `${counts.met}/${counts.closed}`,
-        }
-      : { date, level: 0, pct: null, blankLabel: t(`share.blank.${share}`) },
+      ? { date, level: heatmapLevel(share / 100), pct: share }
+      : { date, level: 0, pct: null },
+  );
+
+  const grid = (
+    <CalendarGrid
+      aria-label={title}
+      days={days}
+      info={{ label: t('guide.month.title'), content: <MonthGuide />, width: 'xl' }}
+      month={month}
+      selectedDate={day ?? undefined}
+      today={today}
+      locale={locale}
+      weekStartDay={weekStartDayOn(today, weekRule)}
+      onSelectDay={goMonth}
+      dayLabel={({ date }) => {
+        const name = formatLocalDate(date, locale, { day: 'numeric', month: 'long' });
+        const own = only?.days.find((item) => item.date === date);
+        if (only && own)
+          return t('month.habitDay', {
+            date: name,
+            status: t(
+              `common:${
+                dayMark(
+                  {
+                    date,
+                    status: own.status,
+                    total_value: own.value ?? 0,
+                    times_result: own.timesResult,
+                  },
+                  today,
+                  only.habit.kind,
+                ).labelKey
+              }`,
+            ),
+          });
+        const share = byDate.get(date)?.share ?? 'nothingDue';
+        return typeof share === 'number'
+          ? t('dayAria', { date: name, percent: formatPercent(share / 100, locale) })
+          : t('month.habitDay', { date: name, status: t(`share.blank.${share}`) });
+      }}
+    />
   );
 
   return (
@@ -205,11 +253,6 @@ function LoadedMonth({
       ) : (
         <>
           {filters.chips}
-          {shown.length === 0 ? (
-            <Text as="p" tone="muted">
-              {t('filters.empty')}
-            </Text>
-          ) : null}
           <PeriodSummary
             size="month"
             current={month === thisMonth}
@@ -221,55 +264,72 @@ function LoadedMonth({
         </>
       )}
       <Stack gap={3}>
-        <SectionTitle title={t('month.days')} description={t('month.daysDescription')} />
-        <CalendarGrid
-          aria-label={title}
-          days={days}
-          info={{ label: t('guide.month.title'), content: <MonthGuide />, width: 'xl' }}
-          month={month}
-          selectedDate={day ?? undefined}
-          today={today}
-          locale={locale}
-          weekStartDay={weekStartDayOn(today, weekRule)}
-          view={asList ? 'list' : 'grid'}
-          onSelectDay={goMonth}
-          dayLabel={({ date }) => {
-            const name = formatLocalDate(date, locale, { day: 'numeric', month: 'long' });
-            const own = only?.days.find((item) => item.date === date);
-            if (only && own)
-              return t('month.habitDay', {
-                date: name,
-                status: t(
-                  `common:${
-                    dayMark(
-                      { date, status: own.status, total_value: 0, times_result: own.timesResult },
-                      today,
-                      only.habit.kind,
-                    ).labelKey
-                  }`,
-                ),
-              });
-            const share = byDate.get(date)?.share ?? 'nothingDue';
-            return typeof share === 'number'
-              ? t('dayAria', { date: name, percent: formatPercent(share / 100, locale) })
-              : t('month.habitDay', { date: name, status: t(`share.blank.${share}`) });
-          }}
-          labels={{ completion: t('list.completion'), date: t('list.date') }}
-          legendAction={
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-pressed={asList}
-              onClick={() => setAsList((v) => !v)}
-            >
-              {t('common:actions.viewAsList')}
-            </Button>
+        <SectionTitle
+          title={t('month.days')}
+          description={t('month.daysDescription')}
+          action={
+            empty ? undefined : (
+              <Stack>
+                <SegmentedControl
+                  size="sm"
+                  aria-label={t('view.label', { section: t('month.days') })}
+                  value={layout}
+                  onValueChange={(value) => choices.organize({ month: value as MonthLayout })}
+                  options={[
+                    { value: 'grid', label: t('view.calendar') },
+                    { value: 'list', label: t('view.list') },
+                  ]}
+                />
+              </Stack>
+            )
           }
         />
+        {empty ? (
+          grid
+        ) : (
+          <Tabs
+            aria-label={t('kinds.label')}
+            invalidLabel={t('tabs.invalid')}
+            value={kind}
+            onValueChange={(value) => choices.setKind(value as Kind)}
+            items={KINDS.map((item) => ({
+              value: item,
+              label: t(`kinds.${item}`),
+              panel:
+                item === kind ? (
+                  <Stack gap={3}>
+                    {shown.length === 0 ? (
+                      <Text as="p" tone="muted">
+                        {occurring(ofKind(all, kind)).length > 0
+                          ? t('filters.empty')
+                          : t(kind === 'build' ? 'month.noneBuild' : 'month.noneQuit')}
+                      </Text>
+                    ) : null}
+                    {layout === 'grid' ? (
+                      grid
+                    ) : shown.length > 0 ? (
+                      <MonthList
+                        data={data}
+                        kind={kind}
+                        lines={kindLines}
+                        every={ofKind(all, kind)}
+                        filters={filters}
+                        choices={choices}
+                        today={today}
+                        weekRule={weekRule}
+                        onSelectDay={goMonth}
+                        onOpenHabit={setOpenHabit}
+                      />
+                    ) : null}
+                  </Stack>
+                ) : null,
+            }))}
+          />
+        )}
       </Stack>
       {empty ? null : (
         <>
-          <MonthPatterns lines={lines} />
+          <MonthPatterns lines={lines} closed={month < thisMonth} />
           <TrendCharts size="month" trend={trend} includes={filters.includes} today={today} />
         </>
       )}
@@ -281,11 +341,10 @@ function LoadedMonth({
       ) : day ? (
         <DayDialog
           key={day}
-          date={day}
+          target={{ date: day, lines: kindLines, filtered: filters.active }}
+          kind={kind}
+          today={today}
           lastDay={weekInfo(today, weekRule).end}
-          lines={lines}
-          filtered={filters.active}
-          includes={filters.shows}
           onOpenHabit={setOpenHabit}
           onClose={() => goMonth(month)}
         />

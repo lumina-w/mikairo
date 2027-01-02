@@ -115,7 +115,42 @@ type Reminder = components['schemas']['Reminder'];
 type Habit = components['schemas']['Habit'];
 
 export type ReminderRule = Pick<Reminder, 'id' | 'habit' | 'local_time' | 'days' | 'enabled'>;
-export type ReminderHabit = Pick<Habit, 'id' | 'title' | 'status' | 'frequency' | 'schedule_days'>;
+export type ReminderHabit = Pick<Habit, 'id' | 'title' | 'status' | 'frequency' | 'schedule_days'> &
+  Partial<Pick<Habit, 'follows_calendar' | 'calendar_series' | 'calendar_link_broken'>>;
+
+/** Device state: the days with an event of each calendar series, as last read from the calendar. */
+export const EVENT_DAYS_KEY = 'calendar:event_days';
+
+export interface EventDays {
+  /** First and last local day the device knows; past them it cannot tell. */
+  from: LocalDate;
+  to: LocalDate;
+  series: Record<string, LocalDate[]>;
+}
+
+/** The days each series has a block on (R14): all-day and cancelled events are not blocks. */
+export function eventDaysOf(
+  events: readonly components['schemas']['CalendarEventInstance'][],
+  from: LocalDate,
+  to: LocalDate,
+  timeZone: string,
+): EventDays {
+  const series: Record<string, LocalDate[]> = {};
+  for (const event of events) {
+    if (event.is_all_day || event.status === 'cancelled') continue;
+    const day = todayIn(timeZone, new Date(event.start_at));
+    const days = (series[event.series] ??= []);
+    if (!days.includes(day)) days.push(day);
+  }
+  return { from, to, series };
+}
+
+/** Whether the series of a calendar habit has an event on `date`; false when the device cannot tell. */
+function hasEvent(habit: ReminderHabit, date: LocalDate, known: EventDays | null): boolean {
+  if (!known || !habit.calendar_series || habit.calendar_link_broken) return false;
+  if (date < known.from || date > known.to) return false;
+  return known.series[habit.calendar_series]?.includes(date) ?? false;
+}
 
 /** One reminder occurrence on one local day. */
 export interface ReminderSlot {
@@ -140,13 +175,16 @@ export const REMINDER_GRACE_MS = 10 * 60_000;
 /**
  * Reminder occurrences on `date` in the account timezone: enabled reminders
  * of active habits, on the reminder's days (null means every day) and, for a
- * daily habit with schedule days, only on those days. Sorted by time.
+ * daily habit with schedule days, only on those days. A habit that follows its
+ * calendar is reminded only on the days `eventDays` has an event of its series
+ * (R14), so never past the days this device knows. Sorted by time.
  */
 export function reminderSlotsOn(
   date: LocalDate,
   timeZone: string,
   reminders: readonly ReminderRule[],
   habits: readonly ReminderHabit[],
+  eventDays: EventDays | null = null,
 ): ReminderSlot[] {
   const byId = new Map(habits.map((habit) => [habit.id, habit]));
   const weekday = isoWeekday(date);
@@ -155,6 +193,7 @@ export function reminderSlotsOn(
       const habit = byId.get(reminder.habit);
       if (!reminder.enabled || !habit || habit.status !== 'active') return [];
       if (reminder.days && reminder.days.length > 0 && !reminder.days.includes(weekday)) return [];
+      if (habit.follows_calendar && !hasEvent(habit, date, eventDays)) return [];
       if (
         habit.frequency === 'daily' &&
         habit.schedule_days &&
@@ -182,8 +221,10 @@ export function dueReminders(
   reminders: readonly ReminderRule[],
   habits: readonly ReminderHabit[],
   shown: ReadonlySet<string>,
+  eventDays: EventDays | null = null,
 ): ReminderSlot[] {
-  return reminderSlotsOn(todayIn(timeZone, now), timeZone, reminders, habits).filter((slot) => {
+  const today = todayIn(timeZone, now);
+  return reminderSlotsOn(today, timeZone, reminders, habits, eventDays).filter((slot) => {
     const elapsed = now.getTime() - slot.at.getTime();
     return elapsed >= 0 && elapsed <= REMINDER_GRACE_MS && !shown.has(slot.key);
   });
@@ -199,8 +240,9 @@ export function missedReminders(
   reminders: readonly ReminderRule[],
   habits: readonly ReminderHabit[],
   shown: ReadonlySet<string>,
+  eventDays: EventDays | null = null,
 ): ReminderSlot[] {
-  return reminderSlotsOn(todayIn(timeZone, now), timeZone, reminders, habits).filter(
+  return reminderSlotsOn(todayIn(timeZone, now), timeZone, reminders, habits, eventDays).filter(
     (slot) => now.getTime() - slot.at.getTime() > REMINDER_GRACE_MS && !shown.has(slot.key),
   );
 }
@@ -211,10 +253,11 @@ export function nextReminderCheck(
   timeZone: string,
   reminders: readonly ReminderRule[],
   habits: readonly ReminderHabit[],
+  eventDays: EventDays | null = null,
 ): Date {
   const today = todayIn(timeZone, now);
   for (const date of [today, addDaysLocal(today, 1)]) {
-    const next = reminderSlotsOn(date, timeZone, reminders, habits).find(
+    const next = reminderSlotsOn(date, timeZone, reminders, habits, eventDays).find(
       (slot) => slot.at.getTime() > now.getTime(),
     );
     if (next) return next.at;

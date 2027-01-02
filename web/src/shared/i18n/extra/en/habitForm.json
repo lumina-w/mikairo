@@ -46,7 +46,9 @@
       },
       "frequency": {
         "title": "How often?",
-        "subtitle": "The days the habit is due."
+        "subtitle": "The days the habit is due.",
+        "calendarTitle": "The days of your event",
+        "calendarSubtitle": "The habit is due on the days its series has an event."
       },
       "measure": {
         "title": "How is it measured?"
@@ -142,6 +144,10 @@
       "biweekly": "Biweekly",
       "monthly": "Monthly",
       "quarterly": "Quarterly",
+      "byEvent": "By its event",
+      "nextDays": "Next dates",
+      "noEvents": "The series has no upcoming events: the habit is not due any day until it has one.",
+      "seriesNote": "To change the days, edit the event in Google Calendar. A day without an event does not apply: it adds nothing, takes nothing and keeps your streak.",
       "days": "Days",
       "day": "Day of the week",
       "daysRequired": "Choose at least one day.",

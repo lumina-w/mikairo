@@ -48,6 +48,7 @@ HABIT_FIELDS = {
     "monthly_mode",
     "nth_week",
     "month_days",
+    "follows_calendar",
     "recurrence_end",
     "end_date",
     "end_count",
@@ -268,6 +269,14 @@ class TestCreate:
         response = create(auth_client, payload)
         assert response.status_code == 422
         assert response.json()["code"] == "calendar_connection_required"
+
+    def test_a_free_habit_needs_its_frequency(self, auth_client):
+        payload = water()
+        del payload["frequency"]
+        response = create(auth_client, payload)
+        assert response.status_code == 400
+        assert response.json()["errors"]["frequency"][0]["code"] == "required"
+        assert create(auth_client).json()["follows_calendar"] is False
 
     def test_another_users_subcategory_and_label_answer_404(self, auth_client, other_user):
         own = Subcategory.objects.filter(user__isnull=True, polarity="build").first()

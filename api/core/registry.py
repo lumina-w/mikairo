@@ -5,8 +5,9 @@
 - Cleaners run in the daily cleanup task.
 """
 
-from collections.abc import Callable, Iterable
-from typing import Any
+from collections.abc import Callable, Collection, Iterable
+from datetime import date, datetime
+from typing import Any, NamedTuple
 
 Exporter = Callable[[Any], list[dict[str, Any]]]
 
@@ -87,17 +88,63 @@ def calendar_overlap(user: Any, series_id: Any, exclude: Any = None) -> Any:
     return _calendar_overlap_finder(user, series_id, exclude)
 
 
+# Local days with a timed event of a series, provided by `integrations`:
+# func(user, series_id, start, end, since) -> dates; events over by `since` are left out (R14).
+EventDayProvider = Callable[[Any, Any, date, date, datetime | None], set[date]]
+_event_day_provider: EventDayProvider | None = None
+
+
+def register_event_day_provider(func: EventDayProvider) -> None:
+    global _event_day_provider
+    _event_day_provider = func
+
+
+def calendar_event_days(
+    user: Any, series_id: Any, start: date, end: date, since: datetime | None = None
+) -> set[date]:
+    if _event_day_provider is None:
+        return set()
+    return _event_day_provider(user, series_id, start, end, since)
+
+
+class CalendarBlock(NamedTuple):
+    """A timed event of a series."""
+
+    series: Any
+    start_at: datetime
+    end_at: datetime
+
+
+# The blocks of some series that have started by `now`, provided by `integrations` (R14).
+StartedBlockProvider = Callable[[Any, Collection[Any], datetime], set[CalendarBlock]]
+_started_block_provider: StartedBlockProvider | None = None
+
+
+def register_started_block_provider(func: StartedBlockProvider) -> None:
+    global _started_block_provider
+    _started_block_provider = func
+
+
+def started_calendar_blocks(
+    user: Any, series_ids: Collection[Any], now: datetime
+) -> set[CalendarBlock]:
+    if _started_block_provider is None:
+        return set()
+    return _started_block_provider(user, series_ids, now)
+
+
 # Daily values of session-tracked habits, provided by `focus` (module 6):
-# func(habit, start, end) -> {date: Decimal in the habit unit}.
-_session_value_provider: Callable[[Any, Any, Any], dict] | None = None
+# func(habit, start, end, started_before=None) -> {date: Decimal in the habit unit};
+# `started_before` leaves out the sessions that started at that moment or later.
+_session_value_provider: Callable[..., dict] | None = None
 
 
-def register_session_value_provider(func: Callable[[Any, Any, Any], dict]) -> None:
+def register_session_value_provider(func: Callable[..., dict]) -> None:
     global _session_value_provider
     _session_value_provider = func
 
 
-def session_value_provider() -> Callable[[Any, Any, Any], dict] | None:
+def session_value_provider() -> Callable[..., dict] | None:
     return _session_value_provider
 
 

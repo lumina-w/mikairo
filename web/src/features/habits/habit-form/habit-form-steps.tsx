@@ -5,6 +5,8 @@ import {
   DayPicker,
   FormField,
   LabelPicker,
+  ListRow,
+  ListSection,
   MonthDayPicker,
   NumberWithUnit,
   RadioCardGroup,
@@ -36,6 +38,7 @@ import {
   canRepeat,
   daysNeeded,
   isAnyDay,
+  isWeekly,
   MONTHLY_TIMES_MAX,
   type DraftProblem,
   END_COUNT_MAX,
@@ -605,6 +608,36 @@ const MODE_COPY = {
   any_day: 'create.frequency.anyDay',
 } as const satisfies Record<MonthlyMode, string>;
 
+/** The days of the series a calendar habit follows, read from Google Calendar (R14). */
+function SeriesDays({ series }: { series: CalendarSeries | undefined }) {
+  const { t, i18n } = useTranslation('habitForm');
+  const days = series?.next_days ?? [];
+  return (
+    <>
+      {series && days.length > 0 ? (
+        <ListSection title={series.title} headingLevel="h3">
+          <ListRow
+            as="li"
+            divider
+            title={t('create.frequency.days')}
+            value={series.weekdays.map((day) => weekdayName(day, i18n.language)).join(', ')}
+          />
+          <ListRow
+            as="li"
+            title={t('create.frequency.nextDays')}
+            value={days.map((day) => formatDate(day, i18n.language)).join(', ')}
+          />
+        </ListSection>
+      ) : (
+        <Text as="p">{t('create.frequency.noEvents')}</Text>
+      )}
+      <Text as="p" variant="bodySm" tone="muted">
+        {t('create.frequency.seriesNote')}
+      </Text>
+    </>
+  );
+}
+
 export function FrequencyStep({
   draft,
   update,
@@ -612,9 +645,16 @@ export function FrequencyStep({
   only,
   weekStart,
   today,
-}: StepProps & { weekStart: IsoWeekday; today: string }) {
+  series,
+}: StepProps & {
+  weekStart: IsoWeekday;
+  today: string;
+  /** The series chosen for a calendar habit, whose days it shows instead of asking them. */
+  series: CalendarSeries | undefined;
+}) {
   const { t, i18n } = useTranslation('habitForm');
   const ids = useId();
+  const calendar = draft.linkType === 'calendar';
   const needed = daysNeeded(draft);
   // A day without a log of a habit to quit already counts, so it takes no number of times.
   const build = draft.subcategory.polarity === 'build';
@@ -867,8 +907,8 @@ export function FrequencyStep({
     <StepParts
       only={only}
       parts={[
-        { part: 'frequency', content: frequency },
-        { part: 'days', content: draft.frequency !== 'quarterly' && days },
+        { part: 'frequency', content: calendar ? <SeriesDays series={series} /> : frequency },
+        { part: 'days', content: !calendar && draft.frequency !== 'quarterly' && days },
         { part: 'end', content: end },
       ]}
     />
@@ -1037,7 +1077,7 @@ export function MeasureStep({
       ) : null}
     </>
   );
-  const weekly = draft.frequency === 'weekly';
+  const weekly = isWeekly(draft);
   const amounts = hasAmounts && (
     <>
       <StepDialogFields>

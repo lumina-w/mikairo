@@ -22,7 +22,7 @@ from integrations.models import (
 from integrations.providers import get_provider
 from integrations.providers.google import ProviderError
 from integrations.services.cache import clear_source, prune_unlinked
-from integrations.services.links import break_links, restore_links
+from integrations.services.links import break_links, changing_events, restore_links
 from integrations.services.oauth import access_token
 from integrations.signals import calendar_sync_error
 
@@ -137,7 +137,9 @@ def sync_source(source: CalendarSource, token: str, now: datetime) -> None:
         result = provider.sync_events(token, source.external_id, "", start, end)
         full = True
     with transaction.atomic():
-        apply_events(source, result.events, full=full, now=now)
+        known = CalendarEventSeries.objects.filter(source=source).values_list("id", flat=True)
+        with changing_events(source.user, list(known), now):
+            apply_events(source, result.events, full=full, now=now)
         refresh_series_state(source)
         source.sync_token = result.next_sync_token
         source.save(update_fields=["sync_token", "updated_at"])

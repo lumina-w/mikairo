@@ -64,7 +64,7 @@ function Calculation({ size, kind }: { size: PeriodSize; kind?: Kind }) {
   const notes = [
     ...(kind ? [kind] : (['build', 'quit'] as const)).map((each) => t(`guide.counts.${each}`)),
     t(`guide.${size}.note`),
-    t('guide.blank'),
+    t(size === 'week' ? 'guide.week.days' : 'guide.blank'),
   ];
   return (
     <Stack gap={3}>

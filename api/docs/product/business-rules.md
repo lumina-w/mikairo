@@ -105,7 +105,8 @@ Edge cases:
 ### R2. Period boundaries
 
 - Daily: one `local_date`. A daily habit with `schedule_days` is due only on
-  those ISO weekdays; other days are `not_due` and never break a streak.
+  those ISO weekdays; other days are `not_due` and never break a streak. A
+  calendar habit is daily and due on the days its series has an event (R14).
 - The first period of a habit is the one that contains its start date; its
   logs start on that date. A weekly habit that starts after the first day of
   the week requires `ceil(times × days left / 7)`, at least 1 and at most
@@ -158,6 +159,10 @@ Rewritten on 18-12-2026 with the habit core (ADR 0019 sections 3 and 4).
   a counted form are not due days; its times count in the total of the
   week and of the month where its own period closes: 2 of 3 times adds 2 met
   and 1 missed.
+- **Weeks of a month in Calendar** (owner, 01-01-2027): in the list of the
+  month, a week split between two months counts in each one only the days of
+  that month, and its times where their period closes. So its total may differ
+  from the one of the Week view, and the weeks add up to the total of the month.
 - **Share of a day with habits asked by times** (owner, 31-12-2026): the share
   of one day in Calendar also counts the days of the counted forms
   (`times_result`), and no total changes. A logged day is `met` when it reaches
@@ -167,11 +172,13 @@ Rewritten on 18-12-2026 with the habit core (ADR 0019 sections 3 and 4).
   may be done on (5 times on Monday to Friday): `missed` once over, or `met` for
   a habit to quit (R4), and `open` today and later. Any other day without a log
   is free, and so is one of a period with archived days, which is never judged.
-  A day shows its share only once it is over, every habit due that day has its
-  result and there was one, the same in the week and in the month: today, a day
-  to come, one with a result missing and one with nothing due are blank, so 0%
-  always means that nothing due was met. The total of the period is its figure
-  so far.
+  A day has a final share only once it is over, every habit due that day has its
+  result and there was one; only such a day is in the days met. The month leaves
+  every other day blank. The week always shows a figure (owner, 01-01-2027):
+  today, and a past day with a result missing, what was met so far over
+  everything due, the open habits included; a day to come and one with nothing
+  due, 0%. Each says why it is not final or does not count. The total of the
+  period is its figure so far: the results already settled, never an open one.
 - **Habits shown in a week or a month of Calendar** (owner, 31-12-2026): only
   those with an occurrence in it (`occurs`): a due day, a log, or times asked
   for. A weekly "X times" habit asks for them in every week with a day it may be
@@ -253,6 +260,8 @@ Edge cases:
 - Lowering a positive habit's minimum or target waits for the next
   implementation horizon (owner decision, 18-12-2026). A habit to quit never
   raises them (R4).
+- A calendar habit has no frequency to change: the schedule fields sent for it
+  are ignored (R14). Its minimum and target follow this rule like any other.
 - Exception: before the habit starts or on its creation day the change
   applies at once and replaces the first version, since the habit is still
   being set up (owner decision, 09-11-2026).
@@ -404,6 +413,51 @@ Edge cases:
 - The habit keeps `link_type = calendar` and its history. The user relinks it
   to another series with `PATCH /habits/{id}`, or archives it. It never
   becomes `free`: the link type does not change after creation (R6).
+- **Due days** (owner, 30-12-2026). A calendar habit is due on the local days
+  on which an event of its series starts; several events the same day are one
+  day. A day without an event, or whose events are cancelled or last all day, is
+  `not_due`: it adds nothing, takes nothing and keeps the streak. The API says so
+  with `follows_calendar`, always with the frequency `daily`.
+- **Open and closed days.** Until today closes, its due day follows the calendar:
+  moving the event of today to another day stops making today due, unless it
+  already pays (next bullet). When a day
+  closes, `HabitCalendarDay` stores whether it was due, with the events the app
+  knew then, and it is never written again: deleting the event later, or the
+  30-day cache dropping it, changes neither the result nor the coins. The days
+  already over close before a sync, an exclusion, a disconnection or a change of
+  series touches the events, so a late or failed sync changes no closed day.
+- **A day that already pays keeps its result** (owner, 01-01-2027). Once the
+  minutes of today reach the minimum while its series has an event that day,
+  deleting or moving the event, or losing the series, changes neither the result
+  nor the coins: `HabitCalendarDay` holds the day (`closed = false`). It applies to
+  the minimum and to the target. While the day is open, a correction that still
+  reaches the minimum keeps it; below the minimum and without its event the day is
+  `not_due`, like any unmet day, and it counts again if the minutes reach the
+  minimum again. Once closed, a correction is judged as on any closed day. An
+  event moved to tomorrow makes tomorrow due too: each met day pays once, by its
+  own date (R18).
+- **A session already started keeps its day** (owner, 01-01-2027). If its event was
+  deleted or moved before the session ended or reached the server, online or
+  offline, it counts as if the event were still there: it is accepted, and its day
+  keeps the result and the coins once its minutes reach the minimum.
+  - The server remembers each block that had started and goes (`HabitLostBlock`)
+    and decides from the times of the session: it started in that block, or up to
+    5 minutes before it, and before the block was known to be gone. When it ends
+    does not matter, and no flag of the client counts.
+  - The day is the one the block starts on, also when the session ends after
+    midnight; the minutes of each date are split as always (R16).
+  - That moment is when the server learned of it, on the sync, the disconnection
+    or the change of series: Google gives no reliable time of removal.
+  - It is the only case that changes a closed day, and only from not due to due.
+    The result is created then and pays once, by its date (R18).
+  - A session started later holds nothing, and a day below the minimum stays
+    `not_due`.
+  - Blocks are remembered for the window of the calendar cache (30 days).
+- **Without a live series** (broken link) there are no due days, except one held
+  today, until the habit is relinked or the series comes back. Events already over at that moment do
+  not count (`calendar_linked_at`).
+- **Habits made before this rule** keep their history. The evaluation moves each
+  one to it from its next period (R6), at once when it was created today.
 - A series that comes back clears the flag on the next sync. Excluding a
   calendar keeps its linked series (inactive, without events), and
   reconnecting the same Google account keeps every series, so both come back
@@ -429,7 +483,9 @@ Edge cases:
   `focus_calendar_link_broken`, `focus_unit_not_time`, `habit_archived`.
 - A block of the habit's series in progress at the start, or starting
   within 5 minutes; the session is attached to it. Otherwise `422
-  focus_no_block` with the next block's start (flow 16, decision 2).
+  focus_no_block` with the next block's start (flow 16, decision 2). A session
+  that started before its block was known to be gone is accepted, even with the
+  link broken or the calendar disconnected (R14).
 - Of two blocks of different active habits that share time, only the one that
   starts first takes a session; the other answers `422 focus_block_overlaps`
   with `overlaps_with` until one is moved. R14 refuses the clash when linking,

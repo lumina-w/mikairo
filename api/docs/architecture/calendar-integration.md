@@ -222,6 +222,14 @@ personal data and are treated as such (`api/docs/privacy/privacy-requirements.md
 - `calendar_link_broken` flags a habit whose series disappeared (R14);
   relinking is a `PATCH /api/v1/habits/{id}` with another `calendar_series`.
   The link type never changes (R6), so the other way out is archiving.
+- The due days of the habit are the days of the series' events (R14). `habits`
+  asks for them through `core.registry.calendar_event_days`, which `event_days`
+  of `integrations/selectors/calendar.py` answers, and keeps the closed ones in
+  `HabitCalendarDay`. Every path that changes or deletes events does it
+  inside `changing_events` (`integrations/services/links.py`), one transaction
+  that first closes the past days and holds today when its minutes already reach
+  the minimum, and then stores in `HabitLostBlock` the started blocks that went,
+  for the sessions started on them and not closed or sent yet.
 - Sessions suggest the instance of the habit's series in progress at
   `started_at` (R16). Planned hours are the durations of the series'
   non-cancelled, non-all-day instances (R17).

@@ -445,6 +445,7 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
         show={show}
         weekStart={((user?.week_start_day ?? 0) + 1) as IsoWeekday}
         today={today}
+        series={(series.data ?? []).find((item) => item.is_active && item.id === draft.series)}
         only={only}
       />
     ),
@@ -469,11 +470,12 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
       />
     ),
   };
+  const calendar = draft.linkType === 'calendar';
   const rules = quit ? t('edit.rulesQuit') : t('edit.rules');
   const hint =
     page.step === 'fixed'
       ? t('edit.fixedHint')
-      : page.parts.includes('frequency')
+      : page.parts.includes('frequency') && !calendar
         ? `${t('edit.rulesTitle')}. ${rules}`
         : page.parts.includes('amounts')
           ? `${t('edit.rulesTitle')}. ${measureRule(draft, t, locale)}`
@@ -499,7 +501,13 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
     <>
       <HabitDialogFrame
         title={t('habitDetail:edit')}
-        pageTitle={page.step === 'fixed' ? t('edit.kind') : t(`edit.parts.${shown}`)}
+        pageTitle={
+          page.step === 'fixed'
+            ? t('edit.kind')
+            : calendar && shown === 'frequency'
+              ? t('create.steps.frequency.calendarTitle')
+              : t(`edit.parts.${shown}`)
+        }
         hint={hint}
         tabs={{
           open: page.tab,

@@ -84,10 +84,17 @@ Implementation notes:
   best effort (`useHabitReminders`): an occurrence fires once per device
   within 10 minutes of its time and is dropped after that instead of firing
   late. Today summarizes the missed ones (`src/features/today/missed-reminders.tsx`): an
-  info Banner names today's habits whose reminder passed its window without firing, leaves out
+  info Banner names today's habits whose reminder passed its window without firing (a calendar
+  habit only on a day with an event, from the same saved days), leaves out
   the habits already logged today, offers "Log now" for the first one and stays dismissed for
   the day; it shows only while notifications are allowed. Scheduled notification APIs are used
   where the platform supports them; nothing depends on them.
+- The reminders of a calendar habit ring only on the days its series has an
+  event (R14). While such a reminder is on, the app reads the events of the next
+  60 days every 15 minutes (`useEventDays`) and keeps their days in
+  `ui_state`, so they ring offline too. Past the last day read, before the first
+  read, or with the series lost, they stay silent until the app connects again:
+  it never guesses a day.
 - Session catch-up: when the app regains focus, the timer recomputes from the
   stored timestamps and the session state machine jumps to the correct
   state, so focus time is exact even if an alert did not fire (R16).

@@ -1,5 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { EVENT_DAYS_KEY } from '@/features/notifications/local-notifications';
 import { MISSED_DISMISSED_KEY, MissedReminders } from '@/features/today/missed-reminders';
 import { example } from '@/mocks/examples';
 import type { components } from '@/shared/api/schema.gen';
@@ -75,6 +76,31 @@ describe('missed reminders summary on Today', () => {
     );
     await waitFor(async () => expect(await db.ui_state.count()).toBe(1));
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('names a calendar habit only on a day its series has an event', async () => {
+    stubPermission('granted');
+    await db.habits.update('h1', {
+      follows_calendar: true,
+      calendar_series: 's1',
+      calendar_link_broken: false,
+    });
+    const habits = [todayHabit('h1', 'Leer'), todayHabit('h2', 'Meditar')];
+    renderUi(<MissedReminders habits={habits} timeZone={ZONE} onLog={vi.fn()} />);
+    expect(await screen.findByText('Meditar')).toBeInTheDocument();
+
+    const range = { from: '2026-11-16', to: '2027-01-14' };
+    await db.ui_state.put({
+      key: EVENT_DAYS_KEY,
+      value: { ...range, series: { s1: ['2026-11-16'] } },
+    });
+    expect(await screen.findByText('Leer y Meditar')).toBeInTheDocument();
+
+    await db.ui_state.put({
+      key: EVENT_DAYS_KEY,
+      value: { ...range, series: { s1: ['2026-11-17'] } },
+    });
+    expect(await screen.findByText('Meditar')).toBeInTheDocument();
   });
 
   it('stays hidden for the day once dismissed, and without notification permission', async () => {

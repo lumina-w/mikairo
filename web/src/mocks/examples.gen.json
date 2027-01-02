@@ -970,6 +970,7 @@
             "monthly_mode": null,
             "nth_week": null,
             "month_days": null,
+            "follows_calendar": false,
             "recurrence_end": "never",
             "end_date": null,
             "end_count": null,
@@ -1039,6 +1040,7 @@
             "monthly_mode": null,
             "nth_week": null,
             "month_days": null,
+            "follows_calendar": true,
             "recurrence_end": "never",
             "end_date": null,
             "end_count": null,
@@ -1111,6 +1113,7 @@
         "monthly_mode": null,
         "nth_week": null,
         "month_days": null,
+        "follows_calendar": false,
         "recurrence_end": "never",
         "end_date": null,
         "end_count": null,
@@ -1181,6 +1184,7 @@
         "monthly_mode": null,
         "nth_week": null,
         "month_days": null,
+        "follows_calendar": false,
         "recurrence_end": "never",
         "end_date": null,
         "end_count": null,
@@ -1251,6 +1255,7 @@
         "monthly_mode": null,
         "nth_week": null,
         "month_days": null,
+        "follows_calendar": false,
         "recurrence_end": "never",
         "end_date": null,
         "end_count": null,
@@ -1290,6 +1295,7 @@
           "monthly_mode": null,
           "nth_week": null,
           "month_days": null,
+          "follows_calendar": false,
           "effective_from": "2026-11-10"
         },
         "status": "active",
@@ -1337,6 +1343,7 @@
         "monthly_mode": null,
         "nth_week": null,
         "month_days": null,
+        "follows_calendar": false,
         "recurrence_end": "never",
         "end_date": null,
         "end_count": null,
@@ -1407,6 +1414,7 @@
         "monthly_mode": null,
         "nth_week": null,
         "month_days": null,
+        "follows_calendar": false,
         "recurrence_end": "never",
         "end_date": null,
         "end_count": null,
@@ -1515,6 +1523,7 @@
               "monthly_mode": null,
               "nth_week": null,
               "month_days": null,
+              "follows_calendar": false,
               "effective_from": "2026-11-01"
             },
             "evaluated_at": "2026-11-09T05:05:10Z",
@@ -1752,7 +1761,8 @@
               "serving": 250,
               "moments": null,
               "start_date": "2026-10-26",
-              "times_per_period": null
+              "times_per_period": null,
+              "follows_calendar": false
             },
             "is_due_today": true,
             "priority": 10,
@@ -2065,6 +2075,13 @@
             "completion_rate": 0.67
           }
         ],
+        "weeks": [
+          {
+            "number": 45,
+            "start": "2026-11-02",
+            "end": "2026-11-08"
+          }
+        ],
         "habits": [
           {
             "habit": {
@@ -2084,10 +2101,26 @@
             "occurs": true,
             "statuses": ["minimum"],
             "times_results": [null],
+            "values": [1500],
             "closed_times": {
               "met": 0,
               "closed": 0
-            }
+            },
+            "weeks": [
+              {
+                "occurs": true,
+                "due_days": 1,
+                "met_days": 1,
+                "times": {
+                  "met": 0,
+                  "required": 0
+                },
+                "closed_times": {
+                  "met": 0,
+                  "closed": 0
+                }
+              }
+            ]
           }
         ]
       }
@@ -2175,7 +2208,8 @@
           "serving": 250,
           "moments": null,
           "start_date": "2026-10-26",
-          "times_per_period": null
+          "times_per_period": null,
+          "follows_calendar": false
         },
         "is_due_today": true,
         "priority": 10,
@@ -2456,6 +2490,8 @@
               "start_at": "2026-11-11T14:00:00Z",
               "end_at": "2026-11-11T16:00:00Z"
             },
+            "weekdays": [1, 3, 5],
+            "next_days": ["2026-11-11", "2026-11-13", "2026-11-16"],
             "linked_habits": ["5b4c3d2e-1f0a-4987-a654-32fedcba9876"],
             "held_by": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
             "overlaps_with": null

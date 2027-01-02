@@ -13,6 +13,7 @@ import {
   type ReminderRule,
   type ShownReminders,
 } from '@/features/notifications/local-notifications';
+import { useEventDays } from '@/features/notifications/use-event-days';
 import { todayIn } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
@@ -21,10 +22,11 @@ const MAX_DELAY_MS = 2 ** 31 - 1;
 
 /**
  * Habit reminders (MVP item 3): local notifications at the reminder times in
- * the account timezone, from the reminders and habits pulled into Dexie. They
- * fire while the app or its service worker is alive; an occurrence older than
- * the grace window is missed rather than shown late (no server push in the MVP). They wait while a
- * timer locks the app.
+ * the account timezone, from the reminders, the habits and the days with an
+ * event of each series that are on the device. They fire while the app or its
+ * service worker is alive; an occurrence older than the grace window is missed
+ * rather than shown late (no server push in the MVP). They wait while a timer
+ * locks the app.
  */
 export function useHabitReminders(): void {
   const me = useMe();
@@ -33,9 +35,19 @@ export function useHabitReminders(): void {
   const timeZone = me.data?.timezone;
   const reminders = useLiveQuery(() => db.reminders.toArray(), []);
   const habits = useLiveQuery(() => db.habits.toArray(), []);
+  const eventDays = useEventDays(
+    timeZone,
+    (habits ?? []).some(
+      (habit) =>
+        habit.status === 'active' &&
+        habit.follows_calendar &&
+        !habit.calendar_link_broken &&
+        reminders?.some((reminder) => reminder.enabled && reminder.habit === habit.id),
+    ),
+  );
 
   useEffect(() => {
-    if (held || !timeZone || !reminders || !habits) return;
+    if (held || !timeZone || !reminders || !habits || eventDays === undefined) return;
     const rules: ReminderRule[] = reminders;
     const owners: ReminderHabit[] = habits;
     let timer: number | undefined;
@@ -48,7 +60,7 @@ export function useHabitReminders(): void {
       const stored = (await db.ui_state.get(REMINDERS_SHOWN_KEY))?.value as
         ShownReminders | undefined;
       const shown = new Set(stored?.date === today ? stored.keys : []);
-      const due = dueReminders(now, timeZone, rules, owners, shown);
+      const due = dueReminders(now, timeZone, rules, owners, shown, eventDays);
       if (due.length === 0 || cancelled) return;
       for (const slot of due) shown.add(slot.key);
       await db.ui_state.put({ key: REMINDERS_SHOWN_KEY, value: { date: today, keys: [...shown] } });
@@ -62,7 +74,8 @@ export function useHabitReminders(): void {
     const schedule = () => {
       if (cancelled) return;
       window.clearTimeout(timer);
-      const delay = nextReminderCheck(new Date(), timeZone, rules, owners).getTime() - Date.now();
+      const next = nextReminderCheck(new Date(), timeZone, rules, owners, eventDays);
+      const delay = next.getTime() - Date.now();
       timer = window.setTimeout(
         () => {
           void check().then(schedule);
@@ -81,5 +94,5 @@ export function useHabitReminders(): void {
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [held, timeZone, reminders, habits, t]);
+  }, [held, timeZone, reminders, habits, eventDays, t]);
 }

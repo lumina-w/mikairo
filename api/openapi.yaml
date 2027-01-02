@@ -2108,6 +2108,7 @@ paths:
                   monthly_mode: null
                   nth_week: null
                   month_days: null
+                  follows_calendar: false
                   recurrence_end: never
                   end_date: null
                   end_count: null
@@ -2168,6 +2169,7 @@ paths:
                   monthly_mode: null
                   nth_week: null
                   month_days: null
+                  follows_calendar: true
                   recurrence_end: never
                   end_date: null
                   end_count: null
@@ -2277,6 +2279,7 @@ paths:
                 monthly_mode: null
                 nth_week: null
                 month_days: null
+                follows_calendar: false
                 recurrence_end: never
                 end_date: null
                 end_count: null
@@ -2381,6 +2384,7 @@ paths:
                 monthly_mode: null
                 nth_week: null
                 month_days: null
+                follows_calendar: false
                 recurrence_end: never
                 end_date: null
                 end_count: null
@@ -2479,6 +2483,7 @@ paths:
                 monthly_mode: null
                 nth_week: null
                 month_days: null
+                follows_calendar: false
                 recurrence_end: never
                 end_date: null
                 end_count: null
@@ -2512,6 +2517,7 @@ paths:
                   monthly_mode: null
                   nth_week: null
                   month_days: null
+                  follows_calendar: false
                   effective_from: '2026-11-10'
                 status: active
                 archived_at: null
@@ -2621,6 +2627,7 @@ paths:
                 monthly_mode: null
                 nth_week: null
                 month_days: null
+                follows_calendar: false
                 recurrence_end: never
                 end_date: null
                 end_count: null
@@ -2712,6 +2719,7 @@ paths:
                 monthly_mode: null
                 nth_week: null
                 month_days: null
+                follows_calendar: false
                 recurrence_end: never
                 end_date: null
                 end_count: null
@@ -2894,6 +2902,7 @@ paths:
                     monthly_mode: null
                     nth_week: null
                     month_days: null
+                    follows_calendar: false
                     effective_from: '2026-11-01'
                   evaluated_at: '2026-11-09T05:05:10Z'
                   updated_at: '2026-11-09T05:05:10Z'
@@ -3452,6 +3461,7 @@ paths:
                     moments: null
                     start_date: '2026-10-26'
                     times_per_period: null
+                    follows_calendar: false
                   is_due_today: true
                   priority: 10
                   period:
@@ -3759,6 +3769,10 @@ paths:
                   relapse: 0
                   protected: 0
                   completion_rate: 0.67
+                weeks:
+                - number: 45
+                  start: '2026-11-02'
+                  end: '2026-11-08'
                 habits:
                 - habit:
                     id: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
@@ -3778,9 +3792,21 @@ paths:
                   - minimum
                   times_results:
                   - null
+                  values:
+                  - 1500
                   closed_times:
                     met: 0
                     closed: 0
+                  weeks:
+                  - occurs: true
+                    due_days: 1
+                    met_days: 1
+                    times:
+                      met: 0
+                      required: 0
+                    closed_times:
+                      met: 0
+                      closed: 0
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -3913,6 +3939,7 @@ paths:
                   moments: null
                   start_date: '2026-10-26'
                   times_per_period: null
+                  follows_calendar: false
                 is_due_today: true
                 priority: 10
                 period:
@@ -4550,6 +4577,14 @@ paths:
                   next_instance:
                     start_at: '2026-11-11T14:00:00Z'
                     end_at: '2026-11-11T16:00:00Z'
+                  weekdays:
+                  - 1
+                  - 3
+                  - 5
+                  next_days:
+                  - '2026-11-11'
+                  - '2026-11-13'
+                  - '2026-11-16'
                   linked_habits:
                   - 5b4c3d2e-1f0a-4987-a654-32fedcba9876
                   held_by: 5b4c3d2e-1f0a-4987-a654-32fedcba9876
@@ -18966,6 +19001,7 @@ components:
       - monthly_mode
       - nth_week
       - month_days
+      - follows_calendar
       - effective_from
       properties:
         minimum: &id001
@@ -19019,6 +19055,10 @@ components:
           minItems: 1
           maxItems: 31
           uniqueItems: true
+        follows_calendar:
+          type: boolean
+          description: Due on the days its series has an event (R14), with `frequency` `daily` and no
+            chosen days. Calendar habits only; never sent by the client.
         effective_from: &id003
           type: string
           format: date
@@ -19120,6 +19160,7 @@ components:
       - monthly_mode
       - nth_week
       - month_days
+      - follows_calendar
       - recurrence_end
       - end_date
       - end_count
@@ -19219,6 +19260,11 @@ components:
         monthly_mode: *id010
         nth_week: *id011
         month_days: *id012
+        follows_calendar:
+          type: boolean
+          readOnly: true
+          description: Due on the days its series has an event (R14), with `frequency` `daily` and no
+            chosen days. Calendar habits only; never sent by the client.
         recurrence_end: &id017
           $ref: '#/components/schemas/RecurrenceEnd'
         end_date: *id013
@@ -19277,7 +19323,9 @@ components:
       type: object
       description: 'Flow 06 (`api/docs/flows/06-create-a-habit.md`). Positive habit: minimum > 0 and target >= minimum.
         Habit to quit: the minimum is the limit (>= 0) and 0 <= target <= limit. `yes_no` takes 1 (0 to
-        quit), and only a habit to build is `calendar`. A serving makes minimum and target whole multiples of it.'
+        quit), and only a habit to build is `calendar`. A serving makes minimum and target whole multiples of it.
+        `frequency` is required for a free habit; a `calendar` one is due on the days of its series (R14), so its
+        frequency and schedule fields are ignored.'
       required:
       - subcategory
       - title
@@ -19285,7 +19333,6 @@ components:
       - unit
       - minimum
       - target
-      - frequency
       properties:
         subcategory:
           type: string
@@ -19390,7 +19437,7 @@ components:
       description: Flow 07. Subcategory, unit, currency, link type, repeatable and serving never change (R26). Minimum,
         target and the frequency fields apply from the next period (`scheduled_config`, R6). A positive habit lowers
         its minimum or target only from its next horizon; a habit to quit never raises its limit or target (`limit_cannot_increase`).
-        `horizon_days` applies from the next horizon.
+        `horizon_days` applies from the next horizon. The frequency fields of a calendar habit are ignored (R14).
       required: []
       properties:
         label: *id005
@@ -19897,6 +19944,7 @@ components:
       - moments
       - start_date
       - times_per_period
+      - follows_calendar
       properties:
         id:
           type: string
@@ -19960,6 +20008,9 @@ components:
           description: The times of a weekly or monthly habit, for its frequency in words.
           minimum: 1
           maximum: 28
+        follows_calendar:
+          type: boolean
+          description: Whether it is due on the days with an event of its series (R14).
         start_date:
           type: string
           format: date
@@ -20361,6 +20412,7 @@ components:
       - year
       - month
       - days
+      - weeks
       - habits
       properties:
         year:
@@ -20411,6 +20463,11 @@ components:
                 minimum: 0
                 maximum: 1
             additionalProperties: false
+        weeks:
+          type: array
+          description: "The weeks with a day in this month, in order, with their own bounds, which may be in another month."
+          items:
+            $ref: '#/components/schemas/WeekInfo'
         habits:
           type: array
           description: The status of each habit on each day, so the client filters and groups them.
@@ -20421,7 +20478,9 @@ components:
             - occurs
             - statuses
             - times_results
+            - values
             - closed_times
+            - weeks
             properties:
               habit:
                 $ref: '#/components/schemas/HabitSummary'
@@ -20438,6 +20497,10 @@ components:
                 description: One result per day of the month, in the order of `statuses`.
                 items:
                   $ref: '#/components/schemas/TimesResult'
+              values:
+                type: array
+                description: The amount logged on each day of the month, in the order of `statuses`.
+                items: *id001
               closed_times:
                 type: object
                 description: "The times asked for in the counted periods that closed in this month, and those met; 0 of 0 with none."
@@ -20452,6 +20515,56 @@ components:
                     type: integer
                     minimum: 0
                 additionalProperties: false
+              weeks:
+                type: array
+                description: "How the habit goes in each week, in the order of the `weeks` of the month, only with the days of this month."
+                items:
+                  type: object
+                  required:
+                  - occurs
+                  - due_days
+                  - met_days
+                  - times
+                  - closed_times
+                  properties:
+                    occurs:
+                      type: boolean
+                      description: "Whether the habit has an occurrence in the days of this month of the week, as in `GET /week`."
+                    due_days:
+                      type: integer
+                      minimum: 0
+                    met_days:
+                      type: integer
+                      minimum: 0
+                    times:
+                      type: object
+                      description: "The counted period that ends in these days, else the one they are part of, as in `GET /week`; in a week that goes on in the next month, only with the times met up to the last day of this one."
+                      required:
+                      - met
+                      - required
+                      properties:
+                        met:
+                          type: integer
+                          minimum: 0
+                        required:
+                          type: integer
+                          minimum: 0
+                      additionalProperties: false
+                    closed_times:
+                      type: object
+                      description: "The times asked for in the counted periods that closed in these days, and those met; those of every week add up to the ones of the month."
+                      required:
+                      - met
+                      - closed
+                      properties:
+                        met:
+                          type: integer
+                          minimum: 0
+                        closed:
+                          type: integer
+                          minimum: 0
+                      additionalProperties: false
+                  additionalProperties: false
             additionalProperties: false
       additionalProperties: false
     DateSpan:
@@ -21085,6 +21198,8 @@ components:
       - is_recurring
       - is_active
       - next_instance
+      - weekdays
+      - next_days
       - linked_habits
       - held_by
       - overlaps_with
@@ -21122,6 +21237,18 @@ components:
               type: string
               format: date-time
           additionalProperties: false
+        weekdays:
+          type: array
+          items:
+            $ref: '#/components/schemas/IsoWeekday'
+          description: Weekdays of its known events from today on, all-day and cancelled ones aside.
+        next_days:
+          type: array
+          maxItems: 3
+          items:
+            type: string
+            format: date
+          description: The next days a habit linked to it is due (R14).
         linked_habits:
           type: array
           items:

@@ -100,11 +100,14 @@ export function habitPages(
   const goal: StepPart | false = draft.linkType === 'calendar' && !inCheckpoint && 'goal';
   const series: StepPart | false = draft.linkType === 'calendar' && 'series';
   // The days of a month add a row, so its end goes on another page.
-  const endBeside = draft.frequency !== 'monthly';
+  const calendar = draft.linkType === 'calendar';
+  const endBeside = calendar || draft.frequency !== 'monthly';
   // A second unit takes the room of the horizon.
   const horizonBeside = wide && !editing && hasMore && !choosesExtra;
   // The month of days to pick from takes a page of its own on the wide card too.
-  const month = draft.frequency === 'monthly' && draft.monthlyMode === 'month_days';
+  const month = !calendar && draft.frequency === 'monthly' && draft.monthlyMode === 'month_days';
+  // The days of a calendar habit are the ones of its series, never chosen (R14).
+  const days = !calendar && draft.frequency !== 'quarterly' && !month && 'days';
   const times = draft.reminders.length;
   // The goal sits where the free habit has its own, and the series take a page.
   const link: Group[] = editing ? [[series], [goal]] : [['kind', goal], [series]];
@@ -117,7 +120,7 @@ export function habitPages(
     ...(freeOnly ? [] : pages('name', 'link', link)),
     ...(editing ? [{ tab: 'name', step: 'fixed', parts: [] } as const] : []),
     ...pages('frequency', 'frequency', [
-      ['frequency', draft.frequency !== 'quarterly' && !month && 'days', endBeside && 'end'],
+      ['frequency', days, endBeside && 'end'],
       [month && 'days'],
       [!endBeside && 'end'],
     ]),

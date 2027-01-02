@@ -81,6 +81,7 @@ class HabitConfigSerializer(serializers.ModelSerializer):
             "monthly_mode",
             "nth_week",
             "month_days",
+            "follows_calendar",
             "effective_from",
         ]
         read_only_fields = fields
@@ -186,6 +187,7 @@ class HabitSerializer(serializers.ModelSerializer):
             "monthly_mode",
             "nth_week",
             "month_days",
+            "follows_calendar",
             "recurrence_end",
             "end_date",
             "end_count",
@@ -318,7 +320,6 @@ class HabitCreateSerializer(_EditableFields):
     minimum = quantity_field()
     target = quantity_field()
     serving = quantity_field(allow_null=True, required=False, min_value=1)
-    frequency = serializers.ChoiceField(choices=Frequency.choices)
     start = serializers.ChoiceField(choices=["today", "next_month"], required=False)
     reminders = ReminderInputSerializer(many=True, required=False, max_length=10)  # type: ignore[call-arg]
 

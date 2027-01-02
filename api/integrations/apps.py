@@ -7,6 +7,7 @@ class IntegrationsConfig(AppConfig):
 
     def ready(self) -> None:
         from core import registry
+        from integrations.selectors.calendar import event_days, started_blocks
         from integrations.services.export import (
             export_calendars,
             export_connections,
@@ -18,6 +19,8 @@ class IntegrationsConfig(AppConfig):
 
         registry.register_calendar_link_validator(validate_calendar_link)
         registry.register_calendar_overlap_finder(overlapping_habit)
+        registry.register_event_day_provider(event_days)
+        registry.register_started_block_provider(started_blocks)
         registry.register_deletion_hook(end_connection_on_deletion)
         registry.register_purger(revoke_for_user)
         registry.register_exporter("calendar_connections", export_connections)

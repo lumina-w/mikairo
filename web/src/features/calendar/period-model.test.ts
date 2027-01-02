@@ -10,6 +10,7 @@ import {
   dayResultOf,
   daysMet,
   hasMissedDay,
+  linesInWeek,
   linesOfMonth,
   linesOfWeek,
   monthDays,
@@ -17,6 +18,8 @@ import {
   percentOf,
   shareOfDay,
   shareOfPeriod,
+  weeksOfMonth,
+  weekShareOfDay,
 } from '@/features/calendar/period-model';
 import { example } from '@/mocks/examples';
 import type { TimesResult } from '@/shared/lib/day-status';
@@ -38,12 +41,23 @@ function month(
   return {
     ...base,
     days: ['2026-11-09', '2026-11-10', '2026-11-11'].map((date) => ({ ...base.days[0]!, date })),
+    weeks: [{ number: 46, start: '2026-11-09', end: '2026-11-15' }],
     habits: habits.map(({ area = 'health', statuses, results, times, occurs = true }, index) => ({
       habit: { ...summary, id: String(index), area: area },
       occurs,
       statuses,
       times_results: results ?? statuses.map(() => null),
+      values: statuses.map(() => 0),
       closed_times: times ?? { met: 0, closed: 0 },
+      weeks: [
+        {
+          occurs,
+          due_days: 0,
+          met_days: 0,
+          times: { met: 0, required: 0 },
+          closed_times: times ?? { met: 0, closed: 0 },
+        },
+      ],
     })),
   };
 }
@@ -73,6 +87,54 @@ describe('period model (R3, R4)', () => {
     // Today stays open although every habit has its result, and its counts are in the total.
     expect(shareOfDay(lines, '2026-11-09', '2026-11-09')).toBe('open');
     expect(shareOfPeriod(lines)).toBe(67);
+  });
+
+  it('always has a figure in the week, and says why it is not final', () => {
+    const today = '2026-11-10';
+    const five = linesOfMonth(
+      month(
+        { statuses: ['target', 'target', 'pending'] },
+        { statuses: ['failed', 'minimum', 'pending'] },
+        ...Array.from({ length: 3 }, () => ({
+          statuses: ['not_due', 'pending', 'not_due'] as DayStatus[],
+        })),
+      ),
+    );
+    expect(weekShareOfDay(five, '2026-11-09', today)).toEqual({
+      counts: { met: 1, closed: 2 },
+      percent: 50,
+    });
+    // 2 of the 5 of today, never 2 of the 2 that have a result.
+    expect(weekShareOfDay(five, today, today)).toEqual({
+      counts: { met: 2, closed: 5 },
+      percent: 40,
+      reason: 'open',
+    });
+    expect(weekShareOfDay(five, '2026-11-11', today)).toEqual({
+      counts: { met: 0, closed: 2 },
+      percent: 0,
+      reason: 'toCome',
+    });
+    expect(weekShareOfDay(five.slice(2), '2026-11-09', today)).toEqual({
+      counts: { met: 0, closed: 0 },
+      percent: 0,
+      reason: 'nothingDue',
+    });
+    // Over, with a result missing: what it has so far.
+    expect(weekShareOfDay(five, today, '2026-11-11')).toMatchObject({
+      percent: 40,
+      reason: 'open',
+    });
+    // Only the day that closed is a day met or missed.
+    expect(daysMet(five, today)).toMatchObject({ met: 0, closed: 1 });
+  });
+
+  it('reads 100 % today with everything met, still not final', () => {
+    const met = linesOfMonth(month({ statuses: ['target', 'not_due', 'not_due'] }));
+    expect(weekShareOfDay(met, '2026-11-09', '2026-11-09')).toMatchObject({
+      percent: 100,
+      reason: 'open',
+    });
   });
 
   it('leaves out of the share the habits that do not apply: 3 of 4 is 75 %', () => {
@@ -172,9 +234,11 @@ describe('period model (R3, R4)', () => {
       { counts: { met: 0, closed: 0 }, share: 'open' },
       { counts: { met: 0, closed: 0 }, share: 'nothingDue' },
     ]);
-    expect(
-      monthDays(data, linesOfMonth(data), '2026-11-09').map((day) => day.share),
-    ).toEqual(['open', 'toCome', 'toCome']);
+    expect(monthDays(data, linesOfMonth(data), '2026-11-09').map((day) => day.share)).toEqual([
+      'open',
+      'toCome',
+      'toCome',
+    ]);
   });
 
   it('has no share when no habit applies in the whole period', () => {
@@ -238,5 +302,62 @@ describe('period model (R3, R4)', () => {
   it('compares in points, and only when both periods have a result', () => {
     expect(changeInPoints({ met: 3, closed: 4 }, { met: 1, closed: 2 })).toBe(25);
     expect(changeInPoints({ met: 3, closed: 4 }, { met: 0, closed: 0 })).toBeNull();
+  });
+
+  it('places the days of each week of a month by weekday, and says which weeks are cut', () => {
+    const november: CalendarMonth = {
+      ...base,
+      weeks: [
+        { number: 44, start: '2026-10-26', end: '2026-11-01' },
+        // A transition week, short by a change of start day (R12).
+        { number: 45, start: '2026-11-05', end: '2026-11-08' },
+        { number: 46, start: '2026-11-09', end: '2026-11-15' },
+      ],
+    };
+    const [cut, short, whole] = weeksOfMonth(november, 0);
+    expect(cut).toMatchObject({ split: true, dates: ['2026-11-01'] });
+    expect(cut?.columns).toEqual([...Array<undefined>(6).fill(undefined), '2026-11-01']);
+    expect(short).toMatchObject({ split: false });
+    expect(short?.columns.slice(0, 4)).toEqual([undefined, undefined, undefined, '2026-11-05']);
+    expect(whole?.columns).toEqual(whole?.dates);
+    // From Sunday, the 1 is the first column.
+    expect(weeksOfMonth(november, 6)[0]?.columns[0]).toBe('2026-11-01');
+  });
+
+  it('gives a week of the month only its days, its times and its counter', () => {
+    const data = month({ statuses: ['target', 'failed', 'pending'], times: { met: 1, closed: 2 } });
+    const [habit] = data.habits;
+    const cut: CalendarMonth = {
+      ...data,
+      weeks: [
+        { number: 45, start: '2026-11-04', end: '2026-11-10' },
+        { number: 46, start: '2026-11-11', end: '2026-11-17' },
+      ],
+      habits: [
+        {
+          ...habit!,
+          values: [20, 5, 0],
+          weeks: [
+            {
+              occurs: true,
+              due_days: 2,
+              met_days: 1,
+              times: { met: 1, required: 2 },
+              closed_times: { met: 1, closed: 2 },
+            },
+            { ...habit!.weeks[0]!, closed_times: { met: 0, closed: 0 } },
+          ],
+        },
+      ],
+    };
+    const all = linesOfMonth(cut);
+    const [first] = linesInWeek(all, 0);
+    expect(first?.days.map(({ date, value }) => [date, value])).toEqual([
+      ['2026-11-09', 20],
+      ['2026-11-10', 5],
+    ]);
+    expect(first?.counter).toEqual({ met: 2, scheduled: 4 });
+    expect(countPeriod(linesInWeek(all, 0))).toEqual({ met: 2, closed: 4 });
+    expect(shareOfPeriod(linesInWeek(all, 1))).toBe('noResult');
   });
 });

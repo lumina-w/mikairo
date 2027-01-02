@@ -184,6 +184,7 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
   `export`) and is deleted with its export when the link expires.
 - New export sections: `consent_events`, `week_starts`,
   `habit_rule_versions`, `habit_horizons`, `habit_archived_ranges`,
+  `habit_calendar_days`, `habit_lost_blocks`,
   `goal_locks`, `calendar_connections` (no tokens), `calendars` (no sync
   token or external id), `calendar_event_series`, `calendar_events`; the
   habit rows gain `calendar_series_id`.

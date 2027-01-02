@@ -1,10 +1,12 @@
-from datetime import datetime, timedelta
+from collections.abc import Collection
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from django.db.models import Q, QuerySet
 from django.utils import timezone
 
-from core.time import local_midnight, local_today
+from core.registry import CalendarBlock
+from core.time import local_date_of, local_midnight, local_today
 from integrations.models import (
     CalendarConnection,
     CalendarEventInstance,
@@ -72,6 +74,52 @@ def _blocks(user: Any, series_id: Any) -> Any:
         is_all_day=False,
         series__source__included=True,
     ).exclude(status=EventStatus.CANCELLED)
+
+
+def event_days(
+    user: Any, series_id: Any, start: date, end: date, since: datetime | None = None
+) -> set[date]:
+    """Registered in core.registry: the local days from `start` to `end` on which a block of the
+    series starts (R14). Several blocks make one day; one past midnight is of its first day."""
+    blocks = _blocks(user, series_id).filter(
+        start_at__gte=local_midnight(user, start),
+        start_at__lt=local_midnight(user, end + timedelta(days=1)),
+    )
+    if since is not None:
+        blocks = blocks.filter(end_at__gt=since)
+    return {local_date_of(user, at) for at in blocks.values_list("start_at", flat=True)}
+
+
+def started_blocks(user: Any, series_ids: Collection[Any], now: datetime) -> set[CalendarBlock]:
+    """Registered in core.registry: the blocks a session may already have been done on (R14)."""
+    rows = (
+        CalendarEventInstance.objects.filter(
+            user=user,
+            series_id__in=series_ids,
+            is_all_day=False,
+            series__source__included=True,
+            start_at__lte=now + START_LEAD,
+        )
+        .exclude(status=EventStatus.CANCELLED)
+        .values_list("series_id", "start_at", "end_at")
+    )
+    return {CalendarBlock(*row) for row in rows}
+
+
+def upcoming_days(user: Any, series_ids: list[Any]) -> dict[Any, list[date]]:
+    """The known days of each series from today on, in order: a habit would be due on them."""
+    now = timezone.now()
+    blocks = CalendarEventInstance.objects.filter(
+        user=user,
+        series_id__in=series_ids,
+        is_all_day=False,
+        start_at__gte=local_midnight(user, local_today(user, now)),
+        end_at__gt=now,
+    ).exclude(status=EventStatus.CANCELLED)
+    found: dict[Any, set[date]] = {}
+    for series_id, at in blocks.values_list("series_id", "start_at"):
+        found.setdefault(series_id, set()).add(local_date_of(user, at))
+    return {series_id: sorted(days) for series_id, days in found.items()}
 
 
 def startable_block(user: Any, series_id: Any, at: datetime) -> CalendarEventInstance | None:

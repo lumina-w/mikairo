@@ -62,6 +62,7 @@ def today_summary_of(habit: Habit) -> dict[str, Any]:
         "moments": habit.moments,
         "start_date": habit.start_date,
         "times_per_period": habit.times_per_period,
+        "follows_calendar": habit.follows_calendar,
     }
 
 
@@ -450,14 +451,18 @@ def _occurs(
     )
 
 
-def _week_times(data: HabitDays, start: date, end: date, today: date) -> dict[str, int]:
+def _week_times(
+    data: HabitDays, start: date, end: date, today: date, until: date | None = None
+) -> dict[str, int]:
     """How the counted period of a week goes: the one that ends in it, else the one it is part of.
-    0 of 0 for a habit with chosen days."""
+    0 of 0 for a habit with chosen days. No time after `until` counts as met."""
     items = data.judged_items
     own = [i for i in items if start <= i.slot.end <= end] or [
         i for i in items if i.slot.start <= end < i.slot.end
     ]
     through = _times_through(data, today)
+    if until is not None:
+        through = min(through, until)
     outcomes = [data.plan.slot_outcome(item, through) for item in own]
     return {
         "met": sum(outcome.met for outcome in outcomes),
@@ -581,6 +586,35 @@ def _daily_counts(
     return out
 
 
+def _weeks_of(user: Any, first: date, last: date) -> list[tuple[date, date]]:
+    """The bounds of each week with a day in the range, by the history of the week start day."""
+    weeks = [user.weeks.bounds(first)]
+    while weeks[-1][1] < last:
+        weeks.append(user.weeks.bounds(weeks[-1][1] + timedelta(days=1)))
+    return weeks
+
+
+def _month_week(
+    data: HabitDays,
+    statuses: list[str],
+    week: tuple[date, date],
+    month: tuple[date, date],
+    today: date,
+) -> dict[str, Any]:
+    """How a habit goes in the days of a week that are in the month, so the weeks add up to it."""
+    first, last = month
+    start, end = max(week[0], first), min(week[1], last)
+    own = statuses[(start - first).days : (end - first).days + 1]
+    due = [status for status in own if status in DUE_STATUSES]
+    return {
+        "occurs": _occurs(data, daterange(start, end), own, today, (WEEK,)),
+        "due_days": len(due),
+        "met_days": sum(1 for status in due if status in (*MET_STATES, "protected")),
+        "times": _week_times(data, start, end, today, until=end if end < week[1] else None),
+        "closed_times": _closed_times(data, start, end, today),
+    }
+
+
 def month_view(user: Any, year: int, month: int, now: datetime | None = None) -> dict[str, Any]:
     first, last = period_bounds(MONTHLY, date(year, month, 1), user.weeks)
     today = local_today(user, now or timezone.now())
@@ -588,10 +622,12 @@ def month_view(user: Any, year: int, month: int, now: datetime | None = None) ->
     loaded = load(habits, first, last)
     statuses = _statuses(loaded, first, last, today)
     days = daterange(first, last)
+    weeks = _weeks_of(user, first, last)
     return {
         "year": year,
         "month": month,
         "days": _daily_counts(habits, statuses, first, last),
+        "weeks": [week_info(*week) for week in weeks],
         "habits": [
             {
                 "habit": summary_of(habit),
@@ -601,7 +637,12 @@ def month_view(user: Any, year: int, month: int, now: datetime | None = None) ->
                     _times_result(loaded[habit.id], day, status, today)
                     for day, status in zip(days, statuses[habit.id], strict=True)
                 ],
+                "values": [loaded[habit.id].values.get(day, 0) for day in days],
                 "closed_times": _closed_times(loaded[habit.id], first, last, today),
+                "weeks": [
+                    _month_week(loaded[habit.id], statuses[habit.id], week, (first, last), today)
+                    for week in weeks
+                ],
             }
             for habit in habits
         ],

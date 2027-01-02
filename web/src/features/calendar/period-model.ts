@@ -1,5 +1,5 @@
 import type { components } from '@/shared/api/schema.gen';
-import { weekdayIndex, type LocalDate } from '@/shared/lib/dates';
+import { type LocalDate, weekDates, weekdayIndex, type WeekStartDay } from '@/shared/lib/dates';
 import type { TimesResult } from '@/shared/lib/day-status';
 import { type DayStatus, isMet, type Week } from '@/shared/lib/week-completion';
 
@@ -20,7 +20,7 @@ export interface LineDay {
   status: DayStatus;
   /** How a day of a habit that asks for some times counts in the share of that day; else null. */
   timesResult: TimesResult | null;
-  /** What was logged; only the week carries it. */
+  /** What was logged. */
   value?: number;
 }
 
@@ -35,6 +35,13 @@ export interface PeriodLine {
    * one, and those met (R3): they count in the total, never in a day.
    */
   closedTimes?: Counts;
+  /**
+   * What was met over what the week asks for: days for a habit with chosen days, times for one that
+   * asks for some, never both. Only the line of a week has it.
+   */
+  counter?: { met: number; scheduled: number };
+  /** In a month, the same habit in each week, in the order of `weeksOfMonth`: see `linesInWeek`. */
+  weeks?: readonly PeriodLine[];
 }
 
 /** Due days met over the due days with a result (R3, R4): a day still open is in neither. */
@@ -48,6 +55,15 @@ export const kindOf = (habit: Pick<HabitSummary, 'kind'>): Kind =>
 
 export const isClosed = (status: DayStatus) => status === 'failed' || isMet(status);
 
+const counterOf = (counters: {
+  due_days: number;
+  met_days: number;
+  times: { met: number; required: number };
+}) => ({
+  met: counters.met_days + counters.times.met,
+  scheduled: counters.due_days + counters.times.required,
+});
+
 export const linesOfWeek = (week: Week): PeriodLine[] =>
   week.habits.map(({ habit, occurs, cells, counters }) => ({
     habit,
@@ -59,18 +75,69 @@ export const linesOfWeek = (week: Week): PeriodLine[] =>
       value: total_value,
     })),
     closedTimes: counters.closed_times,
+    counter: counterOf(counters),
   }));
 
 export const linesOfMonth = (month: CalendarMonth): PeriodLine[] =>
-  month.habits.map(({ habit, occurs, statuses, times_results, closed_times }) => ({
-    habit,
-    occurs,
-    closedTimes: closed_times,
-    days: month.days.flatMap(({ date }, index) => {
+  month.habits.map(({ habit, occurs, statuses, times_results, values, closed_times, weeks }) => {
+    const days = month.days.flatMap(({ date }, index) => {
       const status = statuses[index];
-      return status ? [{ date, status, timesResult: times_results[index] ?? null }] : [];
-    }),
-  }));
+      const timesResult = times_results[index] ?? null;
+      return status ? [{ date, status, timesResult, value: values[index] ?? 0 }] : [];
+    });
+    return {
+      habit,
+      occurs,
+      closedTimes: closed_times,
+      days,
+      weeks: weeks.map((week, index) => {
+        const { start = '', end = '' } = month.weeks[index] ?? {};
+        return {
+          habit,
+          occurs: week.occurs,
+          closedTimes: week.closed_times,
+          counter: counterOf(week),
+          days: days.filter(({ date }) => date >= start && date <= end),
+        };
+      }),
+    };
+  });
+
+/** A week of a month, with only the days of it in that month. */
+export interface MonthWeek {
+  number: number;
+  /** The bounds of the whole week, which may be in another month. */
+  start: LocalDate;
+  end: LocalDate;
+  /** Its days in the month, in order. */
+  dates: LocalDate[];
+  /** The same days by weekday, seven from the start day; `undefined` for a day it does not have. */
+  columns: (LocalDate | undefined)[];
+  /** Some of its days are in another month. */
+  split: boolean;
+}
+
+export const weeksOfMonth = (month: CalendarMonth, startDay: WeekStartDay): MonthWeek[] => {
+  const prefix = `${String(month.year)}-${String(month.month).padStart(2, '0')}`;
+  return month.weeks.map(({ number, start, end }) => {
+    const whole = weekDates(start).filter((date) => date <= end);
+    const dates = whole.filter((date) => date.startsWith(prefix));
+    return {
+      number,
+      start,
+      end,
+      dates,
+      columns: Array.from({ length: 7 }, (_, column) =>
+        dates.find((date) => (weekdayIndex(date) - startDay + 7) % 7 === column),
+      ),
+      split: dates.length < whole.length,
+    };
+  });
+};
+
+/** The lines of a month in one of its weeks, by its place in `weeksOfMonth`. */
+export const linesInWeek = (lines: readonly PeriodLine[], index: number): PeriodLine[] =>
+  lines.flatMap(({ weeks }) => weeks?.[index] ?? []);
 
 /** The lines with something to show in the period. */
 export const occurring = (lines: readonly PeriodLine[]) => lines.filter(({ occurs }) => occurs);
@@ -163,6 +230,34 @@ export function shareOfDay(lines: readonly PeriodLine[], date: LocalDate, today:
   if (results.includes('open')) return 'open';
   if (percent === null) return 'nothingDue';
   return date === today ? 'open' : percent;
+}
+
+/** What the week shows for a day: always a figure, and why it is not a final one. */
+export interface WeekDayShare {
+  /** What was met of what was due; on a day not over, what is open is due too. */
+  counts: Counts;
+  percent: number;
+  /** Left out once the figure is final. */
+  reason?: Exclude<Blank, 'noResult'>;
+}
+
+/**
+ * The figure of a day in the week, which has one for its seven days. A day with no final share, by
+ * `shareOfDay`, reads what it has met so far over everything due, the open habits included, and 0 %
+ * when it has not come or nothing was due. Only a final one counts as a day of `daysMet`.
+ */
+export function weekShareOfDay(
+  lines: readonly PeriodLine[],
+  date: LocalDate,
+  today: LocalDate,
+): WeekDayShare {
+  const share = shareOfDay(lines, date, today);
+  const results = resultsOn(lines, date);
+  const { met, closed } = countResults(results);
+  if (typeof share === 'number') return { counts: { met, closed }, percent: share };
+  const open = results.filter((result) => result === 'open').length;
+  const counts = { met: share === 'toCome' ? 0 : met, closed: closed + open };
+  return { counts, percent: percentOf(counts) ?? 0, reason: share };
 }
 
 /** The percentage of the period so far; the times of a habit count once their period closes. */

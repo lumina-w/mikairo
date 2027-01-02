@@ -20,7 +20,12 @@ from integrations.models import (
     CalendarSource,
     CalendarStatus,
 )
-from integrations.selectors.calendar import instances_between, integration_status, series_for
+from integrations.selectors.calendar import (
+    instances_between,
+    integration_status,
+    series_for,
+    upcoming_days,
+)
 from integrations.serializers import (
     AuthorizationUrlSerializer,
     CalendarEventInstanceSerializer,
@@ -183,6 +188,7 @@ class CalendarSeriesListView(generics.ListAPIView):
         context["links"] = linked_habit_ids(ids)
         context["holders"] = active_holders(ids)
         context["overlaps"] = overlapping_holders(self.request.user, ids)
+        context["days"] = upcoming_days(self.request.user, ids)
         return context
 
     @extend_schema(

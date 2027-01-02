@@ -78,6 +78,8 @@ class Schedule:
     recurrence_end: str = NEVER
     end_date: date | None = None
     end_count: int | None = None
+    # The days with an event of a calendar habit, which replace the chosen ones (R14).
+    due_days: frozenset[date] | None = None
 
     @property
     def counted(self) -> bool:
@@ -177,6 +179,8 @@ def _monthly_match(schedule: Schedule, day: date) -> bool:
 
 def matches(schedule: Schedule, day: date) -> bool:
     """Whether `day` is a planned day, start and end aside."""
+    if schedule.due_days is not None:
+        return day in schedule.due_days
     if schedule.frequency == QUARTERLY:
         return True
     if schedule.frequency == MONTHLY:

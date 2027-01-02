@@ -1,7 +1,7 @@
 import { ListRow, ListSection } from '@mikairo/ui';
 import { useTranslation } from 'react-i18next';
 import { amountText } from '@/features/habits/habit-detail/habit-amount';
-import { frequencyText } from '@/features/habits/habit-detail/habit-frequency';
+import { habitFrequencyText } from '@/features/habits/habit-detail/habit-frequency';
 import type { Habit } from '@/features/habits/use-habits';
 import { formatLocalDate } from '@/shared/lib/dates';
 
@@ -36,7 +36,7 @@ export function HabitRules({
         as="li"
         divider
         title={t('habitForm:create.frequency.label')}
-        value={frequencyText(habit, t)}
+        value={habitFrequencyText(habit, t)}
       />
       {habit.extra_unit && !brief ? (
         <ListRow

@@ -14,7 +14,8 @@ from core.time import local_date_of, local_midnight
 from focus.models import FocusPreset, FocusSession, FocusSource, FocusStatus
 from focus.services.presets import find_preset
 from focus.signals import session_changed
-from habits.models import Habit
+from habits.models import Habit, HabitLostBlock
+from habits.selectors.calendar_days import lost_block
 from integrations.models import CalendarEventInstance
 from integrations.selectors.calendar import (
     START_LEAD,
@@ -27,6 +28,7 @@ from tracking.services.evaluation import evaluate_habit
 from tracking.services.logs import clamp_updated_at, ensure_open, habit_of, not_found
 
 MAX_DURATION = timedelta(hours=24)
+Block = CalendarEventInstance | HabitLostBlock
 
 
 def check_preconditions(user: Any, habit: Habit) -> None:
@@ -46,11 +48,10 @@ def check_preconditions(user: Any, habit: Habit) -> None:
     ensure_open(habit)
 
 
-def _counted_seconds(
-    started: datetime, ended: datetime, instance: CalendarEventInstance | None
-) -> int:
+def _counted_seconds(started: datetime, ended: datetime, blocks: Iterable[Block | None]) -> int:
     """The most a session can count: until it ended or its block did (decision 3)."""
-    limit = min(ended, instance.end_at) if instance is not None else ended
+    ends = [block.end_at for block in blocks if block is not None]
+    limit = min(ended, max(ends)) if ends else ended
     return max(int((limit - started).total_seconds()), 0)
 
 
@@ -58,7 +59,7 @@ def _check_times(
     started: datetime,
     ended: datetime | None,
     focused: int,
-    instance: CalendarEventInstance | None = None,
+    blocks: Iterable[Block | None] = (),
 ) -> None:
     """R16; counting also stops at the end of the session's block (decision 3)."""
     if ended is None:
@@ -67,7 +68,7 @@ def _check_times(
         raise field_error("ended_at", "before_start", _("Must be after the start."))
     if ended - started > MAX_DURATION:
         raise field_error("ended_at", "too_long", _("A session lasts at most 24 hours."))
-    if focused > _counted_seconds(started, ended, instance):
+    if focused > _counted_seconds(started, ended, blocks):
         raise ApiError(
             422,
             "focus_seconds_exceed_duration",
@@ -122,6 +123,19 @@ def _block(user: Any, habit: Habit, started: datetime, instance_id: Any) -> Cale
     )
 
 
+def _start(
+    user: Any, habit: Habit, data: dict[str, Any], kept: HabitLostBlock | None
+) -> CalendarEventInstance | None:
+    """The block of a new session. One that started before the server knew its block was
+    gone (`kept`) is taken whatever the calendar says now (R14)."""
+    if kept is None:
+        check_preconditions(user, habit)
+        return _block(user, habit, data["started_at"], data.get("event_instance"))
+    ensure_open(habit)
+    instance = startable_block(user, habit.calendar_series_id, data["started_at"])
+    return _free(user, instance) if instance is not None else None
+
+
 def _refuse_manual(data: dict[str, Any]) -> None:
     if data.get("source") == FocusSource.MANUAL:
         raise field_error(
@@ -149,9 +163,8 @@ def create_session(
         return existing, False, None
     _refuse_manual(data)
     habit = habit_of(user, data["habit"])
-    check_preconditions(user, habit)
+    instance = _start(user, habit, data, lost_block(habit, data["started_at"], START_LEAD))
     preset, config = _config(user, data)
-    instance = _block(user, habit, data["started_at"], data.get("event_instance"))
     updated_at, _skew = clamp_updated_at(data.get("updated_at"))
     try:
         with transaction.atomic():
@@ -231,12 +244,20 @@ def update_session(session: FocusSession, data: dict[str, Any]) -> FocusSession:
     for field in ("ended_at", "focused_seconds", "cycles_completed", "note"):
         if field in data:
             setattr(session, field, data[field])
-    if "event_instance" in data:
+    kept = lost_block(habit, session.started_at, START_LEAD)
+    if kept is not None:
+        session.event_instance = startable_block(
+            session.user, habit.calendar_series_id, session.started_at
+        )
+    elif "event_instance" in data:
         session.event_instance = _instance_of(session.user, habit, data["event_instance"])
     if session.ended_at is not None and session.status == FocusStatus.IN_PROGRESS:
         raise field_error("status", "required", _("Close the session as completed or interrupted."))
     _check_times(
-        session.started_at, session.ended_at, session.focused_seconds, session.event_instance
+        session.started_at,
+        session.ended_at,
+        session.focused_seconds,
+        (session.event_instance, kept),
     )
     session.updated_at = timezone.now()
     session.save()
@@ -278,13 +299,15 @@ def sync_session(
         raise field_error("status", "required", _("Close the session as completed or interrupted."))
     if status != FocusStatus.IN_PROGRESS and ended is None:
         raise field_error("ended_at", "required", _("Send when the session ended."))
+    kept = lost_block(habit, data["started_at"], START_LEAD)
     instance: CalendarEventInstance | None
     if existing is None:
         _refuse_manual(data)
-        check_preconditions(user, habit)
-        instance = _block(user, habit, data["started_at"], data.get("event_instance"))
+        instance = _start(user, habit, data, kept)
     elif existing.habit_id != habit.id:
         raise field_error("habit", "immutable", _("A session cannot move to another habit."))
+    elif kept is not None:
+        instance = startable_block(user, habit.calendar_series_id, data["started_at"])
     elif data.get("event_instance") is not None:
         instance = _instance_of(user, habit, data["event_instance"])
     else:
@@ -297,10 +320,10 @@ def sync_session(
         _check_end(data["started_at"], ended)
     else:
         _check_times(data["started_at"], ended, focused)
-    if ended is not None and instance is not None:
+    if ended is not None:
         # The device may not know the block's end (it started offline, or the event moved):
         # the time past it does not count, and the rest is kept instead of refused.
-        focused = min(focused, _counted_seconds(data["started_at"], ended, instance))
+        focused = min(focused, _counted_seconds(data["started_at"], ended, (instance, kept)))
     preset, config = _config(user, data)
     session = existing or FocusSession(id=data["id"], user=user, habit=habit)
     session.event_instance = instance
@@ -382,10 +405,16 @@ def sessions_between(user: Any, habits: list[Habit], start: date, end: date) -> 
     )
 
 
-def session_values(habit: Habit, start: date, end: date) -> dict[date, int]:
-    """Registered value provider: the habit's daily time from its sessions."""
+def session_values(
+    habit: Habit, start: date, end: date, started_before: datetime | None = None
+) -> dict[date, int]:
+    """Registered value provider: the habit's daily time from its sessions, or only from those
+    that started before `started_before`."""
     user = habit.user
-    return minutes_by_day(user, sessions_between(user, [habit], start, end), start, end)
+    sessions = sessions_between(user, [habit], start, end)
+    if started_before is not None:
+        sessions = [s for s in sessions if s.started_at < started_before]
+    return minutes_by_day(user, sessions, start, end)
 
 
 def export_sessions(user: Any) -> list[dict[str, Any]]:

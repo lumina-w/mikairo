@@ -136,6 +136,7 @@ flowchart TD
 | Device clock far ahead | Server time used, `clock_skew = true`; the client corrects its copy |
 | Habit soft-deleted, then logs pushed for it | `rejected` with `not_found`; the client drops them and says so |
 | Habit archived, then new logs or sessions pushed for it | `rejected` with `habit_archived`; the client drops them and says so |
+| Session done offline on a block deleted or moved before it arrives | `applied` without its block when it started before the server learned of the change (R14); otherwise `rejected` with `focus_no_block` |
 | Session crossing midnight | One session; its seconds are attributed to each local date by overlap (R16) |
 | Account switch on the device | IndexedDB wiped after confirming when unsynced changes exist |
 | Cursor older than tombstone retention | `410 sync_cursor_expired`, full pull without cursor |

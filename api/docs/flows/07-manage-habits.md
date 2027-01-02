@@ -40,7 +40,8 @@ sections 2 to 6 and the model in `api/docs/data-model/erd.md`.
    weekdays, times per week, monthly form, month days) apply from the next
    period (R6), and the habit shows the pending change. Subcategory, kind,
    unit, currency, link type, repeatable and serving never change (R26):
-   the user creates another habit instead.
+   the user creates another habit instead. A calendar habit shows the days of
+   its series in place of the frequency (R14).
 3. **Limits.** A quit habit never raises its limit or its target. A build
    habit can raise them at any time; lowering either waits for the next
    horizon.

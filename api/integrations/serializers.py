@@ -76,11 +76,16 @@ class NextInstanceSerializer(serializers.Serializer):
     end_at = serializers.DateTimeField()
 
 
+NEXT_DAYS = 3
+
+
 class CalendarSeriesSerializer(serializers.ModelSerializer):
     source = serializers.UUIDField(source="source_id")  # type: ignore[assignment]
     source_name = serializers.CharField(source="source.name")
     recurrence = serializers.CharField(allow_null=True)
     next_instance = serializers.SerializerMethodField()
+    weekdays = serializers.SerializerMethodField()
+    next_days = serializers.SerializerMethodField()
     linked_habits = serializers.SerializerMethodField()
     held_by = serializers.SerializerMethodField()
     overlaps_with = serializers.SerializerMethodField()
@@ -96,6 +101,8 @@ class CalendarSeriesSerializer(serializers.ModelSerializer):
             "is_recurring",
             "is_active",
             "next_instance",
+            "weekdays",
+            "next_days",
             "linked_habits",
             "held_by",
             "overlaps_with",
@@ -113,6 +120,16 @@ class CalendarSeriesSerializer(serializers.ModelSerializer):
             .first()
         )
         return NextInstanceSerializer(nxt).data if nxt else None
+
+    @extend_schema_field(
+        serializers.ListField(child=serializers.IntegerField(min_value=1, max_value=7))
+    )
+    def get_weekdays(self, obj: CalendarEventSeries) -> list[int]:
+        return sorted({day.isoweekday() for day in self.context.get("days", {}).get(obj.id, [])})
+
+    @extend_schema_field(serializers.ListField(child=serializers.DateField()))
+    def get_next_days(self, obj: CalendarEventSeries) -> list[str]:
+        return [day.isoformat() for day in self.context.get("days", {}).get(obj.id, [])[:NEXT_DAYS]]
 
     def get_linked_habits(self, obj: CalendarEventSeries) -> list[str]:
         return [str(i) for i in self.context.get("links", {}).get(obj.id, [])]

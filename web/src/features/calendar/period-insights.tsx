@@ -132,12 +132,31 @@ export function PeriodSummary({
 }
 
 /** The name of a section of the page and, under it, what the section shows. */
-export function SectionTitle({ title, description }: { title: string; description: string }) {
+export function SectionTitle({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description: string;
+  /** What changes the section, at the end of its line, such as how it is shown. */
+  action?: ReactNode;
+}) {
+  const heading = (
+    <Text as="h2" variant="heading2">
+      {title}
+    </Text>
+  );
   return (
     <Stack gap={1}>
-      <Text as="h2" variant="heading2">
-        {title}
-      </Text>
+      {action ? (
+        <Stack direction="horizontal" justify="between" align="center" gap={3}>
+          {heading}
+          {action}
+        </Stack>
+      ) : (
+        heading
+      )}
       <Text as="p" tone="muted" variant="bodySm">
         {description}
       </Text>
@@ -206,9 +225,16 @@ export function TrendCharts({
       trend.habits.filter(({ habit }) => kindOf(habit) === kind && includes(habit)),
     );
     const percents = counts.map((count) => percentOf(count));
+    const nameOf = ({ start, end }: CalendarTrend['periods'][number]) =>
+      size === 'week'
+        ? t('common:header.weekRange', weekRangeParts(start, end, locale))
+        : capitalizeFirst(
+            formatLocalDate(start, locale, { month: 'long', year: 'numeric' }),
+            locale,
+          );
     /** What the bubble says of a period: its result, against the minimum and the one before. */
     const detailOf = (
-      { start, end }: CalendarTrend['periods'][number],
+      period: CalendarTrend['periods'][number],
       index: number,
       percent: number,
       text: string,
@@ -217,13 +243,7 @@ export function TrendCharts({
       const before = percents[index - 1];
       const change = before == null ? undefined : percent - before;
       return {
-        title:
-          size === 'week'
-            ? t('common:header.weekRange', weekRangeParts(start, end, locale))
-            : capitalizeFirst(
-                formatLocalDate(start, locale, { month: 'long', year: 'numeric' }),
-                locale,
-              ),
+        title: nameOf(period),
         lines: [
           text,
           gap < 0
@@ -237,32 +257,33 @@ export function TrendCharts({
                   period: t(`trend.${size}Before`),
                 }),
               ]),
-          ...(end >= today ? [t('trend.running')] : []),
+          ...(period.end >= today ? [t('trend.running')] : []),
         ],
       };
     };
-    // A period with nothing due is no point: 0 % would read as a bad one.
-    const points = trend.periods.flatMap((period, index) => {
-      const { start, end } = period;
-      const count = counts[index];
-      const percent = percents[index];
-      if (!count || percent == null) return [];
-      const text = t('trend.point', { ...count, percent: percentText(percent) });
-      return [
-        {
-          label: formatLocalDate(
-            start,
-            locale,
-            size === 'week' ? { day: 'numeric', month: 'short' } : { month: 'short' },
-          ).replace('.', ''),
-          value: percent,
-          open: end >= today,
-          text,
-          detail: detailOf(period, index, percent, text),
-        },
-      ];
+    const points = trend.periods.map((period, index) => {
+      const percent = percents[index] ?? null;
+      const open = period.end >= today;
+      const label = formatLocalDate(
+        period.start,
+        locale,
+        size === 'week' ? { day: 'numeric', month: 'short' } : { month: 'short' },
+      ).replace('.', '');
+      // With no result it keeps its place and has no point: 0 % would read as a bad one.
+      if (percent === null) {
+        const empty = open ? 'trend.emptyRunning' : 'trend.empty';
+        return {
+          label,
+          value: null,
+          open,
+          text: t(empty),
+          detail: { title: t(`${empty}Title`, { period: nameOf(period) }), lines: [] },
+        };
+      }
+      const text = t('trend.point', { ...counts[index], percent: percentText(percent) });
+      return { label, value: percent, open, text, detail: detailOf(period, index, percent, text) };
     });
-    return points.length < 2
+    return points.every(({ value }) => value === null)
       ? []
       : [
           <ChartCard
@@ -307,7 +328,14 @@ export function TrendCharts({
 }
 
 /** Where the month goes well and where it slips: by day of the week and by life area. */
-export function MonthPatterns({ lines }: { lines: readonly PeriodLine[] }) {
+export function MonthPatterns({
+  lines,
+  closed,
+}: {
+  lines: readonly PeriodLine[];
+  /** Whether the month is over, so a bar under the minimum can no longer reach it. */
+  closed: boolean;
+}) {
   const { t, i18n } = useTranslation(['calendar', 'common']);
   const locale = i18n.language;
   const tree = useLifeTree();
@@ -353,6 +381,7 @@ export function MonthPatterns({ lines }: { lines: readonly PeriodLine[] }) {
             label={t('patterns.weekday')}
             items={weekdays}
             locale={locale}
+            period={closed ? 'closed' : 'open'}
             minimumHeader={t('patterns.minimum')}
             nameHeader={t('patterns.weekdayName')}
             valueHeader={t('patterns.value')}
@@ -368,6 +397,7 @@ export function MonthPatterns({ lines }: { lines: readonly PeriodLine[] }) {
           label={t('patterns.area')}
           items={areas}
           locale={locale}
+          period={closed ? 'closed' : 'open'}
           minimumHeader={t('patterns.minimum')}
           nameHeader={t('patterns.areaName')}
           valueHeader={t('patterns.value')}

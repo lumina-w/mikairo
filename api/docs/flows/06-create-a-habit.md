@@ -56,7 +56,8 @@ of their branch (flow 13).
    when none does (flow 13). A free habit can join a goal too, optionally.
    A free habit counted in minutes (unit or extra unit) gets the stopwatch
    (flow 09).
-4. **Frequency** (how often).
+4. **Frequency** (how often). A calendar habit is not asked: the step shows the
+   days of its series and only asks when it ends (R14).
    - Daily, on chosen weekdays (all by default).
    - Weekly, X times on chosen weekdays; the times are asked right after
      "weekly", before the days.
@@ -130,7 +131,7 @@ for COP); `yes_no` is 0 or 1.
 | `target` | Yes | Positive: >= `minimum`. Negative: 0 to `minimum` |
 | `serving` | No | Measured free habits only, > 0; `minimum` and `target` are multiples of it |
 | `moments` | No | Measured free habits only: 1 to 3 of `morning`, `afternoon`, `evening` |
-| `frequency` | Yes | `daily`, `weekly`, `biweekly`, `monthly`, `quarterly`. Calendar habits take one too, like today; due days from the series events arrive with goals (flow 13) |
+| `frequency` | Free habits | `daily`, `weekly`, `biweekly`, `monthly`, `quarterly`. Ignored for a calendar habit: it is due on the days of its series (R14) |
 | `schedule_days` | Depends | ISO weekdays 1 to 7. Daily (default all), weekly and biweekly: required. Monthly `weekdays`: required. Monthly `nth_weekday`: exactly one |
 | `times_per_period` | Weekly | 1 to the number of `schedule_days` |
 | `monthly_mode` | Monthly | `weekdays`, `nth_weekday`, `month_days`, `any_day` (flow 23, with `times_per_period` from 1 to 28) |

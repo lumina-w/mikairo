@@ -90,7 +90,7 @@ already built or tested:
 | Page | State |
 |---|---|
 | Today | In progress; its last changes are not tested |
-| Calendar | In progress: everything approved up to 01-01-2027 is written; part of it waits outside the repository, and nothing is tested |
+| Calendar | In progress: everything approved up to 01-01-2027 is on the branch; the owner still has to try it |
 | Vision | In progress: the main page, the detail of an objective and its tasks are built and not tested ([Vision](#vision)); savings, quarterly review, balance and weekly routine wait their turn |
 | Goals | In progress; its new page, its form, the redesigned goal detail and the changes approved on 01-01-2027 are on the branch or listed below, not tested |
 | Habits | In progress: the page, the detail and the create and edit dialogs were redesigned and approved on 01-01-2027; written outside the repository, not tested |
@@ -241,52 +241,24 @@ went in. Nothing waits for the owner.
   computer and a phone, then look at Today: the button has to stay on the line of
   the last word of a long title, in the list and in the cards. Needs `ui/dist`
   built again.
-- [ ] `api`, `web`, `ui`, `docs`: **apply the drafts of Calendar** (all approved by
-  the owner, 01-01-2027). Nothing below was ever run or seen on screen: no tests,
-  types, lint or build.
-  - **On the branch, only `ui`**: `0b493001` (grey circles on `bg-track`),
-    `669fa9a4` (`DetailTable` in columns, `Dialog` `2xl`, `TrendLine` with empty
-    periods), `78cc5dfc` (`WeekTable` by weeks) and `55d9ffec` (`CalendarGrid`
-    without its old list view). Until the drafts go in, the page of Calendar still
-    passes the removed props: its types fail and "Ver como lista" does nothing.
-  - **Outside the repository**: one folder per draft, each with `draft/` (the new
-    files at their paths) and `base/` (what they started from). Copy, only on the
-    owner's computer: `.git/calendar-drafts/drafts-2027-01-01.tgz`, with
-    `apply.sh` (`check` tries the merge in a copy, `apply` does it). They wait
-    because `web` needs `ui/dist` built again and `api` needs its migration:
-    half applied, they break the local app. Merge each file three ways, never
-    copy it over: the form of habits, `habitForm.json`, `openapi.yaml`,
-    `endpoints.md`, `business-rules.md` and `features/today` have changed since.
-  - **When**: right after the only build of `ui/dist`, approved by the owner. Order:
-    the build, Vision, Calendar with its migration on the local database, then
-    Habits, which writes its form and its detail page on top of `due-days`.
-  - In this order:
-    1. `web-merged` (`week-heat`, `share-dialog` and `trend-gaps` in one): the
-       seven days of the week always show a figure and a colour (this undoes the
-       blank days of 31-12-2026); one day dialog for the week and the month, with
-       four results in one row, habits in a tree by area and "Implementar" and
-       "Dejar" over the month; the running month and week in the trend from their
-       first day, and empty periods keep their place. Delete
-       `features/calendar/day-detail.tsx`.
-    2. `month-list`: "Calendario | Lista", with a list by weeks that open.
-       `GET /calendar/month` gets `weeks`, and `values` and `weeks` per habit, with
-       no migration.
-       Also the colours of the bars by weekday and by area, with
-       `BarList period` (`0785b045`): red under the minimum in a month that is
-       over, yellow while it runs.
-    3. `due-days`: a calendar habit is due on the days with an event of its series
-       (R14, `habits/0015`, `follows_calendar`). Its streak and coins go per day. A
-       day already met keeps them if the event is deleted or moved, and so does a
-       session that started before the server knew it. Reminders ring only on days
-       with an event. In Today, allowed by the owner: the text "Según su evento"
-       (`today-habit-kind.ts`) and "Mientras no estabas" (`missed-reminders.tsx`),
-       nothing else. Tell Today and Habits the commit.
-  - After applying: `pnpm run web:types`, `db:check`, `api:openapi:check`, the
-    `api` suite with its coverage gate, and the list of the next Calendar item.
-    Look at the day dialog, the month list and the trend at 360, 768 and 1280 px,
+- [ ] `api`, `web`, `ui`, `docs`: **try the changes of Calendar approved on
+  01-01-2027**, on the branch since that night. The owner allowed two checks, the
+  types of `web` and the `api` tests of habits, focus and gamification; the rest was
+  never run nor seen: the other suites, lint, `docs` and every end-to-end test.
+  - The week: its seven days always show a figure and a colour; one day dialog for
+    the week and the month, with four results in one row and the habits in a tree by
+    area; "Implementar" and "Dejar" over the month.
+  - The month: "Calendario | Lista", with a list by weeks that open
+    (`GET /calendar/month` has `weeks`, and `values` and `weeks` per habit); the bars
+    under the minimum in red once the month is over and in yellow while it runs; the
+    running month and week in the trend from their first day.
+  - A calendar habit is due on the days with an event of its series (R14,
+    `habits/0015`, `follows_calendar`): streak and coins per day, a met day kept when
+    its event goes, reminders only on days with an event.
+  - To run: the suites of `api`, `ui` and `web`, `docs_check.py` and, of `e2e/`, on a
+    computer and a phone, `week-calendar`, `soft-panels`, `soft-changes`, `today`.
+  - Look at the day dialog, the month list and the trend at 360, 768 and 1280 px,
     and at the months before the sign up of a new account.
-  - Correct then what says that the running days of the week are blank, in this
-    file and in `.claude/CHECKPOINT.md`.
 - [ ] `web`, `ui`: close the new Today page, tested on 31-12-2026: the `api`
   suite with its coverage gate, the unit tests, the offline cold start, `today`
   and `soft-changes` end to end on a computer and a phone, and the dialogs of
@@ -455,7 +427,7 @@ went in. Nothing waits for the owner.
   owner, 31-12-2026), committed without their tests by owner decision: the marks
   in circles (a red X, the prohibited sign of a habit to quit), one dialog for
   every percentage (`DetailTable`), the wide info popovers with two tabs, the heat
-  fill of the Total column, days blank until they close, "Días cumplidos" at 90%,
+  fill of the Total column, the blank days of the month, "Días cumplidos" at 90%,
   and the soft closing of `Popover`, `Tooltip` and the groups of `WeekTable`. The
   week, the month and their dialogs were only opened, in a preview. In this order:
   - Build `ui/dist` before opening the app: `web` uses exports it does not have yet.

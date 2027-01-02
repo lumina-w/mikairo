@@ -21,7 +21,7 @@ from core.models import AuditAction
 from integrations.models import CalendarConnection, CalendarSource, CalendarStatus
 from integrations.providers import get_provider
 from integrations.providers.google import SCOPES, ProviderError
-from integrations.services.links import break_links
+from integrations.services.links import break_links, changing_events
 
 logger = logging.getLogger(__name__)
 STATE_KEY = "calendar_oauth"
@@ -157,8 +157,10 @@ def _reconnect(
         source.is_primary = calendar["primary"]
         source.save(update_fields=["name", "color", "is_primary", "updated_at"])
     for gone in sources.values():  # calendars the account no longer has
-        break_links(connection.user, list(gone.series.values_list("id", flat=True)))
-        gone.delete()
+        lost = list(gone.series.values_list("id", flat=True))
+        with changing_events(connection.user, lost):
+            break_links(connection.user, lost)
+            gone.delete()
     return connection
 
 
@@ -172,7 +174,8 @@ def _replace(connection: CalendarConnection) -> None:
         )
     )
     _revoke(connection)
-    connection.delete()
+    with changing_events(connection.user, series):
+        connection.delete()
     break_links(connection.user, series)
 
 
@@ -216,7 +219,8 @@ def disconnect(user: Any, request: HttpRequest | None = None) -> bool:
         )
     )
     with transaction.atomic():
-        connection.delete()
+        with changing_events(user, series_ids):
+            connection.delete()
         break_links(user, series_ids)
         record(AuditAction.CALENDAR_DISCONNECT, user=user, request=request)
     return True
@@ -246,7 +250,8 @@ def end_connection_on_deletion(user: Any) -> None:
             )
         )
         with transaction.atomic():
-            connection.delete()
+            with changing_events(user, series_ids):
+                connection.delete()
             break_links(user, series_ids)
 
 

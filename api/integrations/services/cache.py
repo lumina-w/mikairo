@@ -5,7 +5,7 @@ from typing import Any
 from django.utils import timezone
 
 from integrations.models import CalendarEventInstance, CalendarEventSeries, CalendarSource
-from integrations.services.links import break_links, linked_habit_ids
+from integrations.services.links import break_links, changing_events, linked_habit_ids
 
 
 def prune_unlinked(source: CalendarSource) -> None:
@@ -26,7 +26,8 @@ def clear_source(source: CalendarSource) -> list[Any]:
     same series by external id, revives them and clears the flag.
     """
     series = list(CalendarEventSeries.objects.filter(source=source).values_list("id", flat=True))
-    CalendarEventInstance.objects.filter(series__source=source).delete()
+    with changing_events(source.user, series):
+        CalendarEventInstance.objects.filter(series__source=source).delete()
     CalendarEventSeries.objects.filter(id__in=series).update(
         is_active=False, updated_at=timezone.now()
     )

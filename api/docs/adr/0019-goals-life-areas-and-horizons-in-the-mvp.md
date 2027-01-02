@@ -235,6 +235,8 @@ not in approved weeks.
   events and defaults to it.
 - Its due days are the days with events of its series. They are never
   chosen by hand: changing them means editing Google Calendar and syncing.
+  Built with `follows_calendar` and `HabitCalendarDay`, which fixes each day
+  when it closes (R14, approved on 30-12-2026).
 - Its time comes only from focus sessions. Manual sessions and logs do not
   exist for it.
   - A session starts at most 5 minutes before an event of its series, and

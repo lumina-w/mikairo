@@ -34,7 +34,7 @@ Code: `src/shared/offline/`.
 | `sync_rejections` | `seq` | Conflicts and rejections for the sync report |
 | `sync_state` | `key` | `cursor`, `device_id`, `owner_user_id`, `last_synced_at`, `storage_persistence` (the browser's answer to `navigator.storage.persist()`), `sync_report_seen_at` (the header's "Review") |
 | `query_cache` | `key` | Persisted TanStack Query cache (REST reads such as `/today`, `/week`, `/me`, `/meta/enums`) |
-| `ui_state` | `key` | Device-only state: the running focus session, the id of the stopwatch run started on this device (`stopwatch:started_here`), which locks the app while it is open, the reminder occurrences this device already showed today (`alert:reminders_shown`), the day whose missed reminders summary was dismissed (`alert:missed_reminders_dismissed`) and the day whose report alert it already showed (`alert:report_shown`) |
+| `ui_state` | `key` | Device-only state: the running focus session, the id of the stopwatch run started on this device (`stopwatch:started_here`), which locks the app while it is open, the reminder occurrences this device already showed today (`alert:reminders_shown`), the days with an event of each calendar series for 60 days (`calendar:event_days`), the day whose missed reminders summary was dismissed (`alert:missed_reminders_dismissed`) and the day whose report alert it already showed (`alert:report_shown`) |
 
 ## Writing (`outbox.ts`)
 

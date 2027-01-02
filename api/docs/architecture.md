@@ -42,7 +42,7 @@ mikairo/               # the monorepo; web/, ui/, page/ and docs/ are the other 
     core/              # shared building blocks (below), AuditLog, IdempotencyRecord, /health, /meta/enums
     accounts/          # User, DataExport, allauth adapters and signup form, /me, export, deletion
     categories/        # LifeArea, LifeCategory, Subcategory, UnitSuggestion, Label
-    habits/            # Habit, HabitConfigVersion, HabitHorizon, HabitStreak, HabitArchivedRange, Reminder; validation and R6 scheduling
+    habits/            # Habit, HabitConfigVersion, HabitHorizon, HabitStreak, HabitArchivedRange, HabitCalendarDay, Reminder; validation and R6 scheduling
     vision/            # Vision, Objective, Checkpoint; values, images, planning window
     plans/             # TaskStage, Task, Routine, RoutineMark, SavingsPlan, SavingsMovement: the action plans of a checkpoint or a goal
     goals/             # Goal, GoalMetric, MetricReading; progress, closing, lock
@@ -69,7 +69,7 @@ Every MVP app is built.
 | `core` | `AuditLog`, `IdempotencyRecord`, `SyncTombstone`, shared base classes | Conventions | Built |
 | `accounts` | `User`, `DataExport` | R1, R12, privacy | Built |
 | `categories` | `LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion`, `Label` | R21 to R25 | Built |
-| `habits` | `Habit`, `HabitConfigVersion`, `HabitHorizon`, `HabitStreak`, `HabitArchivedRange`, `Reminder` | R2, R6, R7, R8, R14, R26 | Built |
+| `habits` | `Habit`, `HabitConfigVersion`, `HabitHorizon`, `HabitStreak`, `HabitArchivedRange`, `HabitCalendarDay`, `Reminder` | R2, R6, R7, R8, R14, R26 | Built |
 | `vision` | `Vision`, `Objective`, `ObjectiveReading`, `VisionImage`, `Checkpoint` (flow 21), `ObjectiveReview` (flow 25) | R32 to R34, R38 | Built |
 | `plans` | `TaskStage`, `Task` (flow 22), `Routine`, `RoutineMark` (flow 23), `SavingsPlan`, `SavingsMovement` (flow 24) | R35 to R37 | Built |
 | `goals` | `Goal`, `GoalMetric`, `MetricReading`; progress, closing with goal coins and the horizon lock (flows 13 and 14) | R18, R24, R26 | Built |

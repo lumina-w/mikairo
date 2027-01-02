@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { busy } from '@/features/auth/field-copy';
 import { describeError } from '@/shared/api/describe-error';
 import { amountText } from '@/features/habits/habit-detail/habit-amount';
-import { frequencyText } from '@/features/habits/habit-detail/habit-frequency';
+import { habitFrequencyText } from '@/features/habits/habit-detail/habit-frequency';
 import { HabitRules } from '@/features/habits/habit-detail/habit-rules';
 import {
   BestStreakKpi,
@@ -62,7 +62,8 @@ export function HabitSummary({
       start: formatLocalDate(from, locale, shortDate),
       end: formatLocalDate(to, locale, shortDate),
     });
-  const frequency = (config: Parameters<typeof frequencyText>[0]) => frequencyText(config, t);
+  const frequency = (config: Parameters<typeof habitFrequencyText>[0]) =>
+    habitFrequencyText(config, t);
 
   const current: PeriodNavigatorCurrentProps = anchor
     ? { currentLabel: t('page.periods.current'), onCurrent: () => setAnchor(undefined) }

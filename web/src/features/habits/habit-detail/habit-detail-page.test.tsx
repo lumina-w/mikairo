@@ -81,6 +81,7 @@ describe('the habit detail (flow 07)', { timeout: 20000 }, () => {
         monthly_mode: null,
         nth_week: null,
         month_days: null,
+        follows_calendar: false,
         effective_from: '2026-12-28',
       },
     };

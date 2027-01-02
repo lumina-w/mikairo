@@ -6,9 +6,7 @@ import {
   TabsActions,
   Text,
   WeekTable,
-  type WeekTableCell,
   type WeekTableGroup,
-  type WeekTableRow,
 } from '@mikairo/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,32 +16,31 @@ import { PageLoader } from '@/app/layout/page-loader';
 import { WeekGuide } from '@/features/calendar/calculation-guide';
 import { CalendarEmpty } from '@/features/calendar/calendar-empty';
 import { CalendarHabitDetail, type OpenHabit } from '@/features/calendar/calendar-habit-detail';
-import { DayDialog } from '@/features/calendar/day-detail';
+import { DayDialog, type DayTarget } from '@/features/calendar/day-dialog';
 import {
   type Kind,
   linesOfWeek,
   occurring,
   type PeriodLine,
   type Share,
-  shareOfDay,
   shareOfPeriod,
+  weekShareOfDay,
 } from '@/features/calendar/period-model';
 import { PeriodSummary, ReportLink, TrendCharts } from '@/features/calendar/period-insights';
-import { ShareDialog } from '@/features/calendar/share-detail';
+import { TotalDialog } from '@/features/calendar/share-detail';
 import { type ShareTarget, shareText } from '@/features/calendar/share-text';
 import { useTrend } from '@/features/calendar/use-trend';
 import type { CalendarChoices } from '@/features/calendar/use-calendar-choices';
-import { ofKind, useCalendarFilters } from '@/features/calendar/use-calendar-filters';
+import { KINDS, ofKind, useCalendarFilters } from '@/features/calendar/use-calendar-filters';
 import { useWeek } from '@/features/calendar/use-week';
+import { useWeekRows } from '@/features/calendar/use-week-rows';
 import { useLifeTree } from '@/features/categories/use-life-tree';
-import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
 import type { OrganizedGroup } from '@/features/today/organize/organize';
 import {
   addDaysLocal,
   formatLocalDate,
   isLocalDate,
   isoWeekday,
-  type LocalDate,
   todayIn,
   weekInfo,
   weekRangeParts,
@@ -51,16 +48,12 @@ import {
   weekStartFor,
 } from '@/shared/lib/dates';
 import type { Week } from '@/shared/lib/week-completion';
-import { areaColor } from '@/shared/lib/life-areas';
-import { dayMark } from '@/shared/lib/status-control';
-
-const KINDS = ['build', 'quit'] as const;
 
 /**
  * The Week tab of Calendar (artboards 4a to 4c): the summary, the habits to build and those to quit
  * in a tab each, grouped by area, and the trend of the last weeks. A mark opens the habit on its
- * day, a name opens it today, the header of a day opens the whole day and a percentage opens the
- * habits behind it; nothing is logged here.
+ * day, a name opens it today, the header of a day and its percentage open the whole day, and any
+ * other percentage opens the habits behind it; nothing is logged here.
  */
 export function WeekView({
   isoWeek,
@@ -81,69 +74,34 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
   const { t, i18n } = useTranslation(['week', 'common', 'calendar', 'today']);
   const navigate = useNavigate();
   const me = useMe();
-  const [openDay, setOpenDay] = useState<LocalDate | null>(null);
-  const [openShare, setOpenShare] = useState<ShareTarget | null>(null);
+  const [openDay, setOpenDay] = useState<DayTarget | null>(null);
+  const [openTotal, setOpenTotal] = useState<ShareTarget | null>(null);
   const [openHabit, setOpenHabit] = useState<OpenHabit | null>(null);
   const locale = i18n.language;
   const today = todayIn(me.data?.timezone ?? 'UTC');
   const weekRule = weekRuleOf(me.data);
   const current = weekInfo(today, weekRule);
   const trend = useTrend('week', data.week.start).data;
-  const branches = branchesOf(useLifeTree().data ?? []);
   const all = linesOfWeek(data);
   const empty = occurring(all).length === 0;
   const filters = useCalendarFilters(all, choices, { organize: true });
 
   const { start, end } = data.week;
   const go = (date: string) => void navigate(`/calendar/week/${date}`);
-  const long = t('common:weekdays.long', { returnObjects: true }) as string[];
   const currentProps: PeriodNavigatorCurrentProps =
     start === current.start
       ? {}
       : { currentLabel: t('backToCurrent'), onCurrent: () => void navigate('/calendar/week') };
-  const isFuture = start > current.end;
-  // The name opens the habit today, or on the last day of a week that is over.
-  const nameDay = end < today ? end : today;
-  const counters = new Map(data.habits.map(({ habit, counters: found }) => [habit.id, found]));
-  const cells = new Map(data.habits.map(({ habit, cells: found }) => [habit.id, found]));
-
-  const rowOf = ({ habit }: PeriodLine): WeekTableRow => {
-    const open = (day: LocalDate) => () => setOpenHabit({ id: habit.id, title: habit.title, day });
-    const branch = branches.get(habit.subcategory);
-    const counts = counters.get(habit.id);
-    return {
-      id: habit.id,
-      name: habit.title,
-      ...(branch ? { detail: nameIn(branch.subcategory, locale) } : {}),
-      ...(isFuture ? {} : { onSelect: open(nameDay) }),
-      color: areaColor[habit.area] ?? 'slate',
-      // Days for a habit with chosen days, times for one that asks for some; never both.
-      met: counts ? counts.met_days + counts.times.met : 0,
-      scheduled: counts ? counts.due_days + counts.times.required : 0,
-      cells: (cells.get(habit.id) ?? []).map((cell): WeekTableCell => {
-        const mark = dayMark(cell, today, habit.kind);
-        const status = t(`common:${mark.labelKey}`);
-        const label = t('cellAria', {
-          habit: habit.title,
-          day: long[isoWeekday(cell.date) - 1],
-          date: formatLocalDate(cell.date, locale, { day: 'numeric' }),
-          status,
-        });
-        if (mark.status)
-          return { type: 'status', status: mark.status, label, onClick: open(cell.date) };
-        return mark.type === 'free'
-          ? { type: 'free', label, text: status }
-          : { type: mark.type ?? 'unscheduled', label };
-      }),
-    };
-  };
-  // A blank share keeps why, only read.
-  const shareCell = (share: Share) =>
+  // The name opens the habit today, or on the last day of a week that is over; on none to come.
+  const nameDay = start > current.end ? undefined : end < today ? end : today;
+  const rowOf = useWeekRows({ today, onOpenHabit: setOpenHabit });
+  // Every day has its figure; a total with no result yet is blank and keeps why, only read.
+  const totalCell = (share: Share) =>
     typeof share === 'number' ? share : t(`calendar:share.blank.${share}`);
   // A hidden habit says nothing of a day, but the times it met still count in the total.
   const sharesOf = (lines: readonly PeriodLine[]) => ({
-    dayPercents: data.days.map((date) => shareCell(shareOfDay(occurring(lines), date, today))),
-    totalPercent: shareCell(shareOfPeriod(lines)),
+    dayPercents: data.days.map((date) => weekShareOfDay(occurring(lines), date, today).percent),
+    totalPercent: totalCell(shareOfPeriod(lines)),
   });
 
   const table = (kind: Kind) => {
@@ -169,7 +127,7 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
         progress: t('calendar:table.habits', { count: occurring(items).length }),
         ...sharesOf(items),
         subgroups: inside.flatMap(({ levels: [, inner], items: own }) => {
-          const rows = occurring(own).map(rowOf);
+          const rows = occurring(own).map((line) => rowOf(line, data.days, nameDay));
           if (rows.length === 0) return [];
           return [
             {
@@ -228,14 +186,23 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
             lines: group ? itemsOf(group) : overall ? every : lines,
           };
           const text = shareText({ ...share, t, locale, today });
-          return text && { ...text, onClick: () => setOpenShare(share) };
+          const onClick = () =>
+            date
+              ? setOpenDay({
+                  date,
+                  lines: share.lines,
+                  filtered: filters.active && !overall,
+                  group: group ? share.name : undefined,
+                })
+              : setOpenTotal(share);
+          return text && { ...text, onClick };
         }}
         {...(note ? { note } : {})}
         weekOf={start}
         weekStartDay={isoWeekday(start) - 1}
         today={today}
         locale={locale}
-        onSelectDay={setOpenDay}
+        onSelectDay={(date) => setOpenDay({ date, lines, filtered: filters.active })}
         dayLabel={(date) =>
           t('calendar:table.openDay', {
             date: formatLocalDate(date, locale, { weekday: 'long', day: 'numeric', month: 'long' }),
@@ -299,16 +266,15 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
         <CalendarHabitDetail open={openHabit} today={today} onClose={() => setOpenHabit(null)} />
       ) : openDay ? (
         <DayDialog
-          date={openDay}
+          target={openDay}
+          kind={choices.kind}
+          today={today}
           lastDay={current.end}
-          lines={filters.lines}
-          filtered={filters.active}
-          includes={filters.shows}
           onOpenHabit={setOpenHabit}
           onClose={() => setOpenDay(null)}
         />
-      ) : openShare ? (
-        <ShareDialog share={openShare} today={today} onClose={() => setOpenShare(null)} />
+      ) : openTotal ? (
+        <TotalDialog share={openTotal} today={today} onClose={() => setOpenTotal(null)} />
       ) : null}
     </Stack>
   );

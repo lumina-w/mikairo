@@ -46,7 +46,9 @@
       },
       "frequency": {
         "title": "¿Cada cuánto?",
-        "subtitle": "Los días en que te toca el hábito."
+        "subtitle": "Los días en que te toca el hábito.",
+        "calendarTitle": "Los días de tu evento",
+        "calendarSubtitle": "Te toca los días en que la serie tiene evento."
       },
       "measure": {
         "title": "¿Cómo lo mides?"
@@ -142,6 +144,10 @@
       "biweekly": "Quincenal",
       "monthly": "Mensual",
       "quarterly": "Trimestral",
+      "byEvent": "Según su evento",
+      "nextDays": "Próximas fechas",
+      "noEvents": "La serie no tiene eventos próximos: el hábito no te toca ningún día hasta que tenga uno.",
+      "seriesNote": "Para cambiar los días, edita el evento en Google Calendar. Un día sin evento no aplica: no suma, no resta y no rompe tu racha.",
       "days": "Días",
       "day": "Día de la semana",
       "daysRequired": "Elige al menos un día.",

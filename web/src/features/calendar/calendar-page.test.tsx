@@ -16,6 +16,7 @@ const server = setupMockServer();
 
 beforeEach(() => {
   mockSession.signedIn = true;
+  localStorage.removeItem('kairo.calendarOrganize');
 });
 
 type Schemas = components['schemas'];
@@ -72,9 +73,67 @@ const linesOf = (table: HTMLElement) =>
     .slice(1)
     .map((row) => row.textContent?.replace(/\s/g, ' '));
 
+/** The habits of a result, each as its area, its name and its note. */
+function habitsIn(table: HTMLElement, result: RegExp) {
+  const headers = within(table).getAllByRole('columnheader');
+  const index = headers.indexOf(within(table).getByRole('columnheader', { name: result }));
+  return within(within(table).getAllByRole('cell')[index]!)
+    .queryAllByRole('listitem')
+    .filter((item) => !item.querySelector('li'))
+    .map((item) => {
+      const area = item.parentElement?.closest('li')?.firstElementChild?.textContent;
+      return `${area ? `${area}: ` : ''}${item.textContent}`.replace(/\s/g, ' ');
+    });
+}
+
+const WORK = '11111111-2222-4333-8444-555555555555';
+
+/** The example tree with Work after Health, so a day can have habits of two areas. */
+function serveTwoAreas() {
+  const tree = example<Schemas['LifeAreaTree'][]>('getLifeAreaTree');
+  const [health] = tree;
+  const work = {
+    ...health!,
+    key: 'work' as const,
+    name_es: 'Trabajo',
+    name_en: 'Work',
+    categories: health!.categories.map((category) => ({
+      ...category,
+      key: 'work.focus',
+      subcategories: category.subcategories.map((item) => ({
+        ...item,
+        id: WORK,
+        key: 'work.focus.plan',
+        category: 'work.focus',
+      })),
+    })),
+  };
+  server.use(http.get('/life-areas/tree', () => HttpResponse.json([health!, work])));
+}
+const atWork = { area: 'work', subcategory: WORK, category: 'work.focus' } as const;
+
+type MonthLine = Schemas['CalendarMonth']['habits'][number];
+
+/** The example month with these habits on its one day, 8 November. */
+function serveMonth(...changes: Partial<MonthLine & { title: string; kind: 'negative' }>[]) {
+  const month = example<Schemas['CalendarMonth']>('getCalendarMonth');
+  const [line] = month.habits;
+  const habits = changes.map(({ title, kind, ...change }) => ({
+    ...line!,
+    ...change,
+    habit: {
+      ...line!.habit,
+      id: crypto.randomUUID(),
+      title: title ?? line!.habit.title,
+      ...(kind ? { kind } : {}),
+    },
+  }));
+  server.use(http.get('/calendar/month', () => HttpResponse.json({ ...month, habits })));
+  return habits.map(({ habit }) => habit);
+}
+
 /** A row of the shares of the week: its seven days and its total. */
-const sharesIn = (name: RegExp) =>
-  within(screen.getByRole('row', { name })).getAllByRole('cell');
+const sharesIn = (name: RegExp) => within(screen.getByRole('row', { name })).getAllByRole('cell');
 
 /** A share left blank: it reads why, with no figure, no fill and nothing to press. */
 function expectBlank(cell: HTMLElement | undefined, reason: string) {
@@ -82,6 +141,14 @@ function expectBlank(cell: HTMLElement | undefined, reason: string) {
   expect(within(cell!).getByText(reason)).toHaveClass('sr-only');
   expect(cell!.querySelector('button, [data-level], svg')).toBeNull();
 }
+
+/** A figure that is not a final share: its level, and its hint. */
+function expectFigure(cell: HTMLElement | undefined, text: RegExp, hint: string) {
+  expect(cell).toHaveTextContent(text);
+  expect(within(cell!).getByRole('button')).toHaveAccessibleDescription(hint);
+}
+
+const NOTHING_DUE = 'No tocaba nada este día: no cuenta en el total.';
 
 describe('calendar page, Week tab (artboards 4a to 4c)', () => {
   it('opens on the Week tab with a named status per day and the counter', async () => {
@@ -200,8 +267,15 @@ describe('calendar page, Week tab (artboards 4a to 4c)', () => {
   it('opens the whole day from its header, and a habit of it over it', async () => {
     const { user } = page('/calendar/week/2026-11-09');
     await user.click(await screen.findByRole('button', { name: /^Ver el día: lunes/ }));
-    const day = await screen.findByRole('dialog', { name: 'Lunes, 9 de noviembre' });
-    await user.click(await within(day).findByRole('button', { name: /Drink water/ }));
+    const day = await screen.findByRole('dialog', {
+      name: 'Lunes 9 de noviembre · Implementar',
+    });
+    expect(within(day).getByRole('tab', { name: 'Hábitos' })).toBeInTheDocument();
+    expect(within(day).getByRole('tab', { name: 'Bloques y sesiones' })).toBeInTheDocument();
+    // The page chose the kind and the tree shows the areas: the day repeats neither.
+    expect(within(day).getAllByRole('tab')).toHaveLength(2);
+    expect(within(day).queryByRole('combobox')).not.toBeInTheDocument();
+    await user.click(within(day).getByRole('button', { name: /Drink water/ }));
     expect(await screen.findByRole('dialog', { name: 'Drink water' })).toBeInTheDocument();
   });
 
@@ -319,7 +393,7 @@ describe('calendar page, Week tab (artboards 4a to 4c)', () => {
     expect(within(row).queryByRole('button', { name: /No aplica|Libre/ })).not.toBeInTheDocument();
     const shares = sharesIn(/^Total del día/);
     expect(shares[0]).toHaveTextContent(/100/);
-    for (const index of [1, 6]) expectBlank(shares[index], 'No tocaba nada');
+    for (const index of [1, 6]) expectFigure(shares[index], /^0\s%$/, NOTHING_DUE);
     expect(within(shares[7]!).getByRole('button')).toHaveAttribute('data-level', '2');
     expect(shares[7]).toHaveTextContent(/^67/);
     // The counter of the habit has no fill.
@@ -349,7 +423,7 @@ describe('calendar page, Week tab (artboards 4a to 4c)', () => {
     const texts = [/^0\s%/, /^100\s%/, /^0\s%/];
     texts.forEach((text, index) => expect(shares[index]).toHaveTextContent(text));
     // Logged on a day it does not count, free, and not due: nothing to meet.
-    for (const index of [3, 4, 5]) expectBlank(shares[index], 'No tocaba nada');
+    for (const index of [3, 4, 5]) expectFigure(shares[index], /^0\s%$/, NOTHING_DUE);
   });
 
   it('hides a habit with nothing in the week, from the filters too, and says how many', async () => {
@@ -425,45 +499,80 @@ describe('calendar page, Week tab (artboards 4a to 4c)', () => {
     const share = await screen.findByRole('button', { name: /^Salud, lunes 9: 3 de 4/ });
     expect(share).toHaveAccessibleDescription('3 de 4 cumplidos.');
     await user.click(share);
-    const detail = await screen.findByRole('dialog', { name: 'Salud, lunes 9' });
-    expect(within(detail).getByText(/^3 de 4 · 75\s%$/)).toBeInTheDocument();
-    const table = within(detail).getByRole('table', { name: 'Salud, lunes 9' });
-    const habitsOf = (result: RegExp) =>
-      within(within(table).getByRole('row', { name: result }))
-        .getAllByRole('listitem')
-        .map((item) => item.textContent)
-        .sort();
-    // Each result once, with its count, and only the ones that have a habit.
-    expect(within(table).getAllByRole('rowheader')).toHaveLength(4);
-    expect(habitsOf(/Objetivo cumplido\s*1 hábito/)).toEqual(['Read']);
-    expect(habitsOf(/Mínimo cumplido\s*2 hábitos/)).toEqual(['Run', 'Write']);
-    expect(habitsOf(/No cumplido\s*1 hábito/)).toEqual(['Sleep']);
-    expect(habitsOf(/No cuentan\s*3 hábitos/)).toEqual([
+    const title = 'Lunes 9 de noviembre · Implementar · Salud';
+    const detail = await screen.findByRole('dialog', { name: title });
+    expect(within(detail).getByText(/^3 de 4 cumplidos, 75\s%$/)).toBeInTheDocument();
+    const table = within(detail).getByRole('table', { name: title });
+    // Always the four results; only one area, so its chip is not repeated, and no tabs.
+    expect(within(table).getAllByRole('columnheader')).toHaveLength(4);
+    expect(habitsIn(table, /^Objetivo cumplido 1 hábito$/)).toEqual(['Read']);
+    expect(habitsIn(table, /^Mínimo cumplido 2 hábitos$/)).toEqual(['Run', 'Write']);
+    expect(habitsIn(table, /^No cumplido 1 hábito$/)).toEqual(['Sleep']);
+    expect(habitsIn(table, /^No cuentan 3 hábitos$/)).toEqual([
       'Rest No aplica',
       'Swim Libre',
-      'Walk registrado fuera de sus días',
+      'Walk Registrado fuera de sus días',
     ]);
+    expect(within(detail).queryByRole('tab')).not.toBeInTheDocument();
     expect(within(detail).queryByText(/resultado final/)).not.toBeInTheDocument();
+  });
+
+  it('hangs the habits of a day from their area, in order, with its dot', async () => {
+    serveTwoAreas();
+    serveWeek(
+      named('Write', [['target']], atWork),
+      named('Walk', [['target']]),
+      named('Read', [['target']]),
+      named('Plan', [['protected']], atWork),
+    );
+    const { user } = page('/calendar/week/2026-11-09');
+    await user.click(
+      await screen.findByRole('button', { name: /^Total del día, lunes 9: 4 de 4/ }),
+    );
+    const detail = await screen.findByRole('dialog', {
+      name: 'Lunes 9 de noviembre · Implementar',
+    });
+    const table = within(detail).getByRole('table');
+    expect(habitsIn(table, /^Objetivo cumplido 3 hábitos$/)).toEqual([
+      'Salud: Read',
+      'Salud: Walk',
+      'Trabajo: Write',
+    ]);
+    // A protected day keeps its place among the met ones and says so.
+    expect(habitsIn(table, /^Mínimo cumplido 1 hábito$/)).toEqual(['Trabajo: Plan Protegido']);
+    expect(habitsIn(table, /^No cumplido 0 hábitos$/)).toEqual([]);
+    expect(within(table).getAllByText('Ninguno')).toHaveLength(2);
+    const dotOf = (name: RegExp) =>
+      within(table)
+        .getByRole('button', { name })
+        .closest('li')
+        ?.querySelector('[data-color]')
+        ?.getAttribute('data-color');
+    expect(dotOf(/^Read/)).toBe('green');
+    expect(dotOf(/^Write/)).toBe('indigo');
   });
 
   it('says why a habit logged under its minimum is missed that day (R3)', async () => {
     serveWeek(named('Read', [['target']]), named('Run', [['logged', 'missed']]));
     const { user } = page('/calendar/week/2026-11-09');
     await user.click(await screen.findByRole('button', { name: /^Salud, lunes 9: 1 de 2/ }));
-    const detail = await screen.findByRole('dialog', { name: 'Salud, lunes 9' });
-    expect(within(detail).getByRole('row', { name: /No cumplido/ })).toHaveTextContent(
-      'Run registrado, bajo el mínimo',
-    );
+    const detail = await screen.findByRole('dialog', { name: /· Salud$/ });
+    expect(habitsIn(within(detail).getByRole('table'), /^No cumplido/)).toEqual([
+      'Run Registrado, bajo el mínimo',
+    ]);
   });
 
-  it('groups a day of habits to quit under the prohibited sign', async () => {
+  it('puts a habit to quit over its limit in the missed ones, and says so', async () => {
     serveWeek(named('Smoke', [['failed']], { kind: 'negative' }));
     const { user } = page('/calendar/week/2026-11-09');
     await user.click(await screen.findByRole('tab', { name: 'Dejar' }));
     await user.click(await screen.findByRole('button', { name: /^Salud, lunes 9: 0 de 1/ }));
-    const detail = await screen.findByRole('dialog', { name: 'Salud, lunes 9' });
-    const row = within(detail).getByRole('row', { name: /No cumplido/ });
-    expect(row.querySelector('[data-status]')).toHaveAttribute('data-status', 'over-limit');
+    const detail = await screen.findByRole('dialog', {
+      name: 'Lunes 9 de noviembre · Dejar · Salud',
+    });
+    expect(habitsIn(within(detail).getByRole('table'), /^No cumplido/)).toEqual([
+      'Smoke Pasó el límite',
+    ]);
   });
 
   it('marks a missed day of a habit to quit apart from one of a habit to build', async () => {
@@ -504,12 +613,12 @@ describe('calendar page, Week tab (artboards 4a to 4c)', () => {
     const { user } = page('/calendar/week/2026-11-09');
     await user.click(await screen.findByRole('button', { name: /^Total de la semana: 4 de 6/ }));
     const detail = await screen.findByRole('dialog', { name: 'Total de la semana' });
-    const rows = linesOf(within(detail).getByRole('table', { name: 'Total de la semana' }));
-    expect(rows).toHaveLength(4);
-    expect(rows[0]).toMatch(/Cumplió todo1 hábitoWrite 2 de 2$/);
-    expect(rows[1]).toMatch(/Cumplió una parte1 hábitoRead 2 de 3$/);
-    expect(rows[2]).toMatch(/No cumplió1 hábitoSleep 0 de 1$/);
-    expect(rows[3]).toMatch(/Aún sin resultado1 hábitoRun$/);
+    const table = within(detail).getByRole('table', { name: 'Total de la semana' });
+    expect(habitsIn(table, /^Todo 1 hábito$/)).toEqual(['Salud: Write 2 de 2']);
+    expect(habitsIn(table, /^Parte 1 hábito$/)).toEqual(['Salud: Read 2 de 3']);
+    expect(habitsIn(table, /^Nada 1 hábito$/)).toEqual(['Salud: Sleep 0 de 1']);
+    expect(habitsIn(table, /^Por venir 1 hábito$/)).toEqual(['Salud: Run']);
+    expect(within(detail).queryByRole('tab')).not.toBeInTheDocument();
   });
 
   it.each([
@@ -617,9 +726,14 @@ describe('calendar page, Month tab', () => {
       ),
     );
     page('/calendar/month/2026-11-08');
-    const dialog = await screen.findByRole('dialog', { name: 'Domingo, 8 de noviembre' });
-    expect(await within(dialog).findByText(/^1 de 2 con el mínimo/)).toBeInTheDocument();
-    expect(within(dialog).getByText(/Registrado, no cuenta$/)).toBeInTheDocument();
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Domingo 8 de noviembre · Implementar',
+    });
+    expect(within(dialog).getByText(/^1 de 2 cumplidos, 50\s%$/)).toBeInTheDocument();
+    // What was logged goes before the reason.
+    expect(
+      await within(dialog).findByText('5 ml · Registrado, bajo el mínimo'),
+    ).toBeInTheDocument();
     expect(within(dialog).queryByText('Dentist')).not.toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /^8 de noviembre: 50/, hidden: true }),
@@ -635,39 +749,115 @@ describe('calendar page, Month tab', () => {
   it('opens an old month link on the Month tab, with its day', async () => {
     page('/calendar/2026-11-08');
     expect(
-      await screen.findByRole('dialog', { name: 'Domingo, 8 de noviembre' }),
+      await screen.findByRole('dialog', { name: 'Domingo 8 de noviembre · Implementar' }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('path')).toHaveTextContent('/calendar/month/2026-11-08');
   });
 
   it('splits the open day in habits and blocks, sessions and logs', async () => {
-    const { user } = page('/calendar/month/2026-11-09');
-    const day = await screen.findByRole('dialog', { name: 'Lunes, 9 de noviembre' });
-    expect(await within(day).findByText('Drink water')).toBeInTheDocument();
+    const { user } = page('/calendar/month/2026-11-08');
+    const day = await screen.findByRole('dialog', {
+      name: 'Domingo 8 de noviembre · Implementar',
+    });
+    expect(await within(day).findByRole('button', { name: 'Drink water 500 ml' })).toBeVisible();
     await user.click(within(day).getByRole('tab', { name: 'Bloques y sesiones' }));
     expect(await within(day).findByText('Focus block')).toBeInTheDocument();
     expect(within(day).getByRole('heading', { name: 'Registros' })).toBeInTheDocument();
   });
 
-  it('counts in the day only the habits with a result', async () => {
-    const day = example<components['schemas']['CalendarDay']>('getCalendarDay');
-    const line = day.habits[0]!;
-    const as = (title: string, status: typeof line.status) => ({
-      ...line,
-      status,
-      habit: { ...line.habit, id: crypto.randomUUID(), title },
+  it('shows the habits of the day without waiting for it, and keeps them when it fails', async () => {
+    serveMonth(
+      { title: 'Met', statuses: ['target'] },
+      { title: 'Missed', statuses: ['failed'] },
+      { title: 'Off', statuses: ['not_due'] },
+    );
+    server.use(
+      http.get('/calendar/days/{date}', () => HttpResponse.json({ status: 500 }, { status: 500 })),
+    );
+    const { user } = page('/calendar/month/2026-11-08');
+    const day = await screen.findByRole('dialog', { name: /^Domingo 8/ });
+    expect(
+      await within(day).findByText('No pudimos cargar lo que registraste este día.'),
+    ).toBeInTheDocument();
+    expect(within(day).getByText(/^1 de 2 cumplidos, 50\s%$/)).toBeInTheDocument();
+    const table = within(day).getByRole('table');
+    expect(habitsIn(table, /^Objetivo cumplido/)).toEqual(['Salud: Met']);
+    expect(habitsIn(table, /^No cumplido/)).toEqual(['Salud: Missed']);
+    expect(habitsIn(table, /^No cuentan/)).toEqual(['Salud: Off No aplica']);
+    await user.click(within(day).getByRole('tab', { name: 'Bloques y sesiones' }));
+    expect(within(day).getByText('No pudimos cargar el día.')).toBeInTheDocument();
+  });
+
+  it('says that a day has no habits of the kind in view', async () => {
+    page('/calendar/month/2026-11-09');
+    const day = await screen.findByRole('dialog', { name: 'Lunes 9 de noviembre · Implementar' });
+    expect(within(day).getByText('No hay hábitos por implementar este día.')).toBeInTheDocument();
+    expect(within(day).queryByRole('table')).not.toBeInTheDocument();
+    expect(within(day).queryByText(/cumplidos/)).not.toBeInTheDocument();
+  });
+
+  it('shows the month of each kind in a tab, shared with the week', async () => {
+    serveMonth(
+      { title: 'Read', statuses: ['target'] },
+      { title: 'Smoke', kind: 'negative', statuses: ['failed'] },
+    );
+    const { user } = page('/calendar/month/2026-11');
+    expect(await screen.findByRole('button', { name: /^8 de noviembre: 100/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Dejar' }));
+    await user.click(await screen.findByRole('button', { name: /^8 de noviembre: 0\s%/ }));
+    const day = await screen.findByRole('dialog', { name: 'Domingo 8 de noviembre · Dejar' });
+    expect(habitsIn(within(day).getByRole('table'), /^No cumplido/)).toEqual([
+      'Salud: Smoke Pasó el límite',
+    ]);
+    expect(within(day).queryByText('Read')).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('tab', { name: 'Semana' }));
+    expect(await screen.findByRole('tab', { name: 'Dejar' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  it('says that a month has no habits of a kind, over its blank days', async () => {
+    const { user } = page('/calendar/month/2026-11');
+    await user.click(await screen.findByRole('tab', { name: 'Dejar' }));
+    expect(await screen.findByText('No hay hábitos por dejar este mes.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^8 de noviembre: / })).not.toHaveAttribute(
+      'data-level',
+    );
+  });
+
+  it('shows the blocks of the kind in view, and the ones of no habit in both', async () => {
+    const [read, smoke] = serveMonth(
+      { title: 'Read', statuses: ['target'] },
+      { title: 'Smoke', kind: 'negative', statuses: ['failed'] },
+    );
+    const day = example<Schemas['CalendarDay']>('getCalendarDay');
+    const block = (title: string, linked_habits: string[]) => ({
+      ...day.events[0]!,
+      id: crypto.randomUUID(),
+      title,
+      linked_habits,
     });
     server.use(
       http.get('/calendar/days/{date}', () =>
         HttpResponse.json({
           ...day,
-          habits: [as('Met', 'target'), as('Missed', 'failed'), as('Free', 'not_due')],
+          date: '2026-11-08',
+          habits: [read!, smoke!].map((habit) => ({ ...day.habits[0]!, habit, logs: [] })),
+          events: [
+            block('Lectura', [read!.id]),
+            block('Sin humo', [smoke!.id]),
+            block('Almuerzo', []),
+          ],
         }),
       ),
     );
-    page('/calendar/month/2026-11-09');
-    expect(await screen.findByText(/^1 de 2 con el mínimo/)).toBeInTheDocument();
-    expect(screen.getAllByText('No aplica')).not.toHaveLength(0);
+    const { user } = page('/calendar/month/2026-11-08');
+    await user.click(await screen.findByRole('tab', { name: 'Bloques y sesiones' }));
+    expect(await screen.findByText('Lectura')).toBeInTheDocument();
+    expect(screen.getByText('Almuerzo')).toBeInTheDocument();
+    expect(screen.queryByText('Sin humo')).not.toBeInTheDocument();
   });
 
   it('names the block another one overlaps, never an all-day event', async () => {
@@ -698,15 +888,6 @@ describe('calendar page, Month tab', () => {
     expect(screen.getAllByText('Se cruza con Escribir')).not.toHaveLength(0);
     expect(screen.queryByText(/Festivo y|con Festivo/)).not.toBeInTheDocument();
   });
-
-  it('switches the grid to a list', async () => {
-    const { user } = page('/calendar/month/2026-11');
-    await user.click(await screen.findByRole('button', { name: 'Ver como lista' }));
-    expect(screen.getByRole('button', { name: 'Ver como lista' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-  });
 });
 
 describe('calendar page, Month tab on an open day', () => {
@@ -726,7 +907,18 @@ describe('calendar page, Month tab on an open day', () => {
         HttpResponse.json({
           ...month,
           days: Object.keys(statuses).map((date) => ({ ...month.days[0]!, date, due: 1 })),
-          habits: [{ ...month.habits[0]!, statuses: Object.values(statuses) }],
+          weeks: [
+            { number: 45, start: '2026-11-02', end: '2026-11-08' },
+            { number: 46, start: '2026-11-09', end: '2026-11-15' },
+          ],
+          habits: [
+            {
+              ...month.habits[0]!,
+              statuses: Object.values(statuses),
+              values: [0, 0, 2000, 0, 0],
+              weeks: Array(2).fill(month.habits[0]!.weeks[0]),
+            },
+          ],
         }),
       ),
     );
@@ -743,22 +935,257 @@ describe('calendar page, Month tab on an open day', () => {
       /^10 de noviembre: Aún no ha llegado$/,
     ]) {
       expect(dayIn(name)).not.toHaveAttribute('data-level');
-      expect(dayIn(name)).toHaveTextContent(/^\d+$/);
+      // Its number and the reason, which is only read: no percentage.
+      expect(dayIn(name)).not.toHaveTextContent(/%/);
+      expect(within(dayIn(name)).getByText(/^\d+$/)).toHaveAttribute('aria-hidden', 'true');
     }
-    await user.click(screen.getByRole('button', { name: 'Ver como lista' }));
-    expect(screen.getByRole('row', { name: /8 de noviembre.*100/ })).toBeInTheDocument();
-    for (const reason of ['No tocaba nada', 'Aún abierto', 'Aún no ha llegado'])
-      expect(screen.getByText(reason)).toHaveClass('sr-only');
-    const today = screen.getByRole('row', { name: /9 de noviembre.*Aún abierto/ });
-    await user.click(within(today).getByRole('button'));
+    // The list leaves the same days blank, and each one opens from its number.
+    await user.click(screen.getByRole('radio', { name: 'Lista' }));
+    const inList = (name: RegExp) => screen.findByRole('button', { name });
+    expect(await inList(/^Ver el día: domingo,? 8 de noviembre, 100/)).toBeInTheDocument();
+    const today = await inList(/^Ver el día: lunes,? 9 de noviembre, Aún abierto$/);
+    expect(today).toHaveAttribute('aria-current', 'date');
+    for (const button of [
+      today,
+      await inList(/^Ver el día: sábado,? 7 de noviembre, No tocaba nada$/),
+      await inList(/^Ver el día: martes,? 10 de noviembre, Aún no ha llegado$/),
+    ])
+      expect(button).not.toHaveTextContent(/%/);
+    await user.click(today);
     expect(screen.getByLabelText('path')).toHaveTextContent('/calendar/month/2026-11-09');
+  });
+});
+
+/** All of November: Read every day until the 10, and Run 3 times in the week of the 2. */
+function serveNovember() {
+  const month = example<Schemas['CalendarMonth']>('getCalendarMonth');
+  const line = month.habits[0]!;
+  const dates = Array.from(
+    { length: 30 },
+    (_, index) => `2026-11-${String(index + 1).padStart(2, '0')}`,
+  );
+  const starts = [
+    '2026-10-26',
+    '2026-11-02',
+    '2026-11-09',
+    '2026-11-16',
+    '2026-11-23',
+    '2026-11-30',
+  ];
+  const ends = ['2026-11-01', '2026-11-08', '2026-11-15', '2026-11-22', '2026-11-29', '2026-12-06'];
+  const none = { met: 0, closed: 0 };
+  const readOn = (date: string) =>
+    date > '2026-11-10' ? 'pending' : date === '2026-11-03' ? 'failed' : 'target';
+  const ran = ['2026-11-02', '2026-11-04', '2026-11-06'];
+  server.use(
+    http.get('/calendar/month', () =>
+      HttpResponse.json({
+        ...month,
+        days: dates.map((date) => ({ ...month.days[0]!, date })),
+        weeks: starts.map((start, index) => ({ number: 44 + index, start, end: ends[index]! })),
+        habits: [
+          {
+            ...line,
+            habit: { ...line.habit, id: crypto.randomUUID(), title: 'Read' },
+            statuses: dates.map(readOn),
+            times_results: dates.map(() => null),
+            values: dates.map((date) => (readOn(date) === 'target' ? 2000 : 0)),
+            closed_times: none,
+            weeks: starts.map((start, index) => {
+              const own = dates.filter((date) => date >= start && date <= ends[index]!);
+              return {
+                occurs: true,
+                due_days: own.length,
+                met_days: own.filter((date) => readOn(date) === 'target').length,
+                times: { met: 0, required: 0 },
+                closed_times: none,
+              };
+            }),
+          },
+          {
+            ...line,
+            habit: { ...line.habit, id: crypto.randomUUID(), title: 'Run', frequency: 'weekly' },
+            statuses: dates.map((date) => (ran.includes(date) ? 'logged' : 'empty')),
+            times_results: dates.map((date) => (ran.includes(date) ? 'met' : null)),
+            values: dates.map((date) => (ran.includes(date) ? 2000 : 0)),
+            closed_times: { met: 3, closed: 3 },
+            weeks: starts.map((_, index) => ({
+              occurs: index === 1,
+              due_days: 0,
+              met_days: 0,
+              times: { met: index === 1 ? 3 : 0, required: 3 },
+              closed_times: index === 1 ? { met: 3, closed: 3 } : none,
+            })),
+          },
+        ],
+      }),
+    ),
+  );
+}
+
+const weekButton = (number: number) =>
+  screen.findByRole('button', { name: new RegExp(`^Semana ${String(number)} · [^:]*$`) });
+
+describe('calendar page, the month as a list', () => {
+  onDay('2026-11-11');
+
+  it('changes between Calendario and Lista at the end of the section, and remembers it', async () => {
+    serveNovember();
+    const first = page('/calendar/month/2026-11');
+    const view = await screen.findByRole('radiogroup', { name: 'Ver Día por día como' });
+    expect(
+      within(view)
+        .getAllByRole('radio')
+        .map((option) => option.textContent),
+    ).toEqual(['Calendario', 'Lista']);
+    expect(within(view).getByRole('radio', { name: 'Calendario' })).toBeChecked();
+    await first.user.click(within(view).getByRole('radio', { name: 'Lista' }));
+    expect(
+      await screen.findByRole('table', { name: 'Cumplimiento por semana y día' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+    first.unmount();
+    page('/calendar/month/2026-11');
+    expect(
+      await screen.findByRole('table', { name: 'Cumplimiento por semana y día' }),
+    ).toBeInTheDocument();
+  });
+
+  describe('once chosen', () => {
+    beforeEach(() => {
+      localStorage.setItem('kairo.calendarOrganize', JSON.stringify({ month: 'list' }));
+      serveNovember();
+    });
+
+    it('opens only the current week, with its habits by area, and keeps the rest in sight', async () => {
+      const { user } = page('/calendar/month/2026-11');
+      expect(await weekButton(46)).toHaveAttribute('aria-expanded', 'true');
+      for (const number of [44, 45, 47, 48, 49])
+        expect(await weekButton(number)).toHaveAttribute('aria-expanded', 'false');
+      const table = within(screen.getByRole('table', { name: 'Cumplimiento por semana y día' }));
+      expect(table.getByRole('link', { name: 'Salud' })).toBeInTheDocument();
+      expect(table.getByText('2 de 7 cumplidos')).toBeInTheDocument();
+      // 9 of 10 days and 3 of 3 times.
+      expect(sharesIn(/^Total del mes/)[7]).toHaveTextContent(/^92\s%$/);
+      const closed = sharesIn(/^Semana 45/);
+      expect(closed[0]).toHaveTextContent(/^2100\s%$/);
+      // The number of the day, and its share.
+      expect(closed[1]).toHaveTextContent(/^30\s%$/);
+      expect(closed[7]).toHaveTextContent(/^90\s%$/);
+      await user.click(await weekButton(45));
+      // Days for one habit, times for the other, as in the Week tab.
+      expect(await table.findByText('6 de 7 cumplidos')).toBeInTheDocument();
+      expect(table.getByText('3 de 3 cumplidos')).toBeInTheDocument();
+    });
+
+    it('leaves empty the days of another month and says it in the week', async () => {
+      page('/calendar/month/2026-11');
+      await weekButton(44);
+      const row = screen.getByRole('row', { name: /^Semana 44/ });
+      expect(row).toHaveTextContent('Solo los días de noviembre');
+      const cells = within(row).getAllByRole('cell');
+      for (const cell of cells.slice(0, 6)) expect(cell).toBeEmptyDOMElement();
+      expect(within(cells[6]!).getByRole('button')).toHaveAccessibleName(
+        /^Ver el día: domingo,? 1 de noviembre, 100/,
+      );
+      expect(screen.getByRole('row', { name: /^Semana 46/ })).not.toHaveTextContent(
+        'Solo los días',
+      );
+    });
+
+    it('opens a day, a habit on its day and the breakdown of a week', async () => {
+      const { user } = page('/calendar/month/2026-11');
+      await user.click(await screen.findByRole('button', { name: /^Read, Martes 10: / }));
+      expect(await screen.findByRole('dialog', { name: 'Read' })).toBeInTheDocument();
+      await user.keyboard('{Escape}');
+      await user.click(screen.getByRole('button', { name: /^Semana 45 · .*: total: 9 de 10, 90/ }));
+      const week = await screen.findByRole('dialog', { name: /^Semana 45 · .*: total$/ });
+      const table = within(week).getByRole('table');
+      expect(habitsIn(table, /^Todo/)).toEqual(['Salud: Run 3 de 3']);
+      expect(habitsIn(table, /^Parte/)).toEqual(['Salud: Read 6 de 7']);
+      await user.keyboard('{Escape}');
+      await user.click(
+        screen.getByRole('button', { name: /^Ver el día: martes,? 3 de noviembre, 0/ }),
+      );
+      expect(
+        await screen.findByRole('dialog', { name: 'Martes 3 de noviembre · Implementar' }),
+      ).toBeInTheDocument();
+      expect(screen.getByLabelText('path')).toHaveTextContent('/calendar/month/2026-11-03');
+    });
+
+    it('says why the total of a week cut by the month may differ', async () => {
+      const { user } = page('/calendar/month/2026-11');
+      await user.click(
+        await screen.findByRole('button', { name: /^Semana 44 · .*: total: 1 de 1/ }),
+      );
+      const week = await screen.findByRole('dialog', { name: /^Semana 44 · / });
+      expect(week).toHaveTextContent('Los otros días cuentan en su mes');
+    });
+
+    it('keeps the filters and the kinds, with the total of all beside the filtered one', async () => {
+      const { user } = page('/calendar/month/2026-11');
+      await user.click(await screen.findByRole('button', { name: 'Filtrar y organizar' }));
+      const sheet = await screen.findByRole('dialog', {
+        name: 'Filtrar y organizar el calendario',
+      });
+      await user.click(within(sheet).getByRole('combobox', { name: /^Hábito/ }));
+      await user.click(await screen.findByRole('option', { name: 'Run' }));
+      await user.keyboard('{Escape}');
+      await user.click(within(sheet).getByRole('button', { name: 'Aplicar' }));
+      await screen.findByRole('button', { name: 'Hábito: Run' });
+      expect(sharesIn(/^Con filtros/)[7]).toHaveTextContent(/^100\s%$/);
+      expect(sharesIn(/^Todos/)[7]).toHaveTextContent(/^92\s%$/);
+      await user.click(screen.getByRole('tab', { name: 'Dejar' }));
+      expect(await screen.findByText('No hay hábitos por dejar este mes.')).toBeInTheDocument();
+      expect(screen.queryByRole('table', { name: 'Cumplimiento por semana y día' })).toBeNull();
+    });
+  });
+});
+
+describe('calendar page, the list of another month', () => {
+  onDay('2026-12-10');
+
+  it('starts with every week closed', async () => {
+    localStorage.setItem('kairo.calendarOrganize', JSON.stringify({ month: 'list' }));
+    serveNovember();
+    const { user } = page('/calendar/month/2026-11');
+    for (const number of [44, 45, 46, 47, 48, 49])
+      expect(await weekButton(number)).toHaveAttribute('aria-expanded', 'false');
+    await user.click(screen.getByRole('button', { name: 'Expandir todo' }));
+    expect(await weekButton(45)).toHaveAttribute('aria-expanded', 'true');
+  });
+});
+
+/** The colours of the bars by day of the week and by area, for a habit missed on 8 November. */
+async function barTones() {
+  serveMonth({ statuses: ['missed'] });
+  page('/calendar/month/2026-11');
+  await screen.findByText('Cumplimiento por área');
+  return [...document.querySelectorAll('li[data-tone]')].map((bar) =>
+    bar.getAttribute('data-tone'),
+  );
+}
+
+describe('calendar page, the bars of a running month', () => {
+  onDay('2026-11-20');
+
+  it('keeps in yellow what is under the minimum', async () => {
+    expect(await barTones()).toEqual(['warning', 'warning']);
+  });
+});
+
+describe('calendar page, the bars of a month that is over', () => {
+  onDay('2026-12-10');
+
+  it('turns red what is under the minimum', async () => {
+    expect(await barTones()).toEqual(['danger', 'danger']);
   });
 });
 
 describe('calendar page, the running week', () => {
   onDay('2026-11-11');
 
-  it('shows the share of the days that closed and leaves the others blank', async () => {
+  it('shows a figure on the seven days and says which ones are not final', async () => {
     serveWeek(
       named('Read', [['target'], ['target'], ['target'], ['pending']]),
       named('Write', [['failed'], ['pending']]),
@@ -769,10 +1196,23 @@ describe('calendar page, the running week', () => {
     expect(closed).toHaveAccessibleDescription('1 de 2 cumplidos.');
     for (const name of [/^Total del día/, /^Salud/]) {
       const shares = sharesIn(name);
-      // Tuesday is over with a result missing; today stays open although all of it is met.
-      expectBlank(shares[1], 'Aún abierto');
-      expectBlank(shares[2], 'Aún abierto');
-      expectBlank(shares[3], 'Aún no ha llegado');
+      // Tuesday is over with a result missing; today is not final although all of it is met.
+      expectFigure(
+        shares[1],
+        /^50\s%$/,
+        '1 de 2 cumplidos. Falta un resultado: aún no es el resultado final.',
+      );
+      expectFigure(
+        shares[2],
+        /^100\s%$/,
+        '1 de 1 cumplidos. Va hasta ahora: el día no ha terminado y aún no es el resultado final.',
+      );
+      expectFigure(
+        shares[3],
+        /^0\s%$/,
+        '0 de 1 cumplidos. Aún no ha llegado: no cuenta en el total.',
+      );
+      expectFigure(shares[4], /^0\s%$/, 'Aún no ha llegado: no cuenta en el total.');
       // The total is the running figure.
       expect(shares[7]).toHaveTextContent(/^75/);
     }
@@ -780,9 +1220,45 @@ describe('calendar page, the running week', () => {
     const detail = await screen.findByRole('dialog', { name: 'Total de la semana' });
     expect(within(detail).getByText(/aún no es el resultado final/)).toBeInTheDocument();
     await user.keyboard('{Escape}');
-    // The header of a blank day still opens it.
+    // The header of a day that is not over still opens it.
     await user.click(screen.getByRole('button', { name: /^Ver el día: miércoles/ }));
-    expect(await screen.findByRole('dialog', { name: /^Miércoles, 11/ })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: /^Miércoles 11 de/ })).toBeInTheDocument();
+  });
+
+  it('counts today over everything due, and its detail says what is pending', async () => {
+    serveWeek(
+      named('Read', [['not_due'], ['not_due'], ['target'], ['pending']]),
+      named('Write', [['not_due'], ['not_due'], ['pending']]),
+      named('Run', [['not_due'], ['not_due'], ['logged', 'open']]),
+    );
+    const { user } = page('/calendar/week/2026-11-09');
+    const today = await screen.findByRole('button', {
+      name: /^Total del día, miércoles 11: 1 de 3, 33/,
+    });
+    await user.click(today);
+    const detail = await screen.findByRole('dialog', { name: /^Miércoles 11 de/ });
+    expect(within(detail).getByText(/el día no ha terminado/)).toBeInTheDocument();
+    const table = within(detail).getByRole('table');
+    expect(habitsIn(table, /^Objetivo cumplido/)).toEqual(['Salud: Read']);
+    expect(habitsIn(table, /^No cuentan/)).toEqual([
+      'Salud: Run En progreso',
+      'Salud: Write Aún sin resultado',
+    ]);
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: /^Total del día, jueves 12: 0 de 1/ }));
+    const next = await screen.findByRole('dialog', { name: /^Jueves 12 de/ });
+    expect(habitsIn(within(next).getByRole('table'), /^No cuentan/)).toContain(
+      'Salud: Read Programado',
+    );
+    await user.keyboard('{Escape}');
+    await user.click(
+      screen.getByRole('button', { name: /^Total del día, lunes 9: No tocaba nada, 0/ }),
+    );
+    const none = await screen.findByRole('dialog', { name: /^Lunes 9 de/ });
+    expect(within(none).getByText(NOTHING_DUE)).toBeInTheDocument();
+    expect(habitsIn(within(none).getByRole('table'), /^No cuentan/)).toContain(
+      'Salud: Read No aplica',
+    );
   });
 
   it('leaves the total blank until a day has a result', async () => {

@@ -22,7 +22,7 @@ export function HabitLinkRow({
     habit.status === 'archived' ? { archived: true, archivedLabel: t('habits.archived') } : {};
   const description = [
     branch ? nameIn(branch.subcategory, locale) : undefined,
-    t(`habitForm:create.frequency.${habit.frequency}`),
+    t(`habitForm:create.frequency.${habit.follows_calendar ? 'byEvent' : habit.frequency}`),
   ]
     .filter(Boolean)
     .join(' · ');

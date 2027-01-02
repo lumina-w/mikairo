@@ -78,6 +78,18 @@ describe('the pages of the habit dialog', () => {
     expect(link).toEqual(['link kind goal', 'link series']);
   });
 
+  it('shows the days of a calendar habit without asking them (R14)', () => {
+    const pages = (wide: boolean) =>
+      names(
+        habitPages(
+          draft({ linkType: 'calendar', frequency: 'monthly', monthlyMode: 'month_days' }),
+          { wide },
+        ),
+      ).filter((name) => name.startsWith('frequency'));
+    expect(pages(true)).toEqual(['frequency frequency end']);
+    expect(pages(false)).toEqual(['frequency frequency', 'frequency end']);
+  });
+
   it('puts the amounts with the unit and the horizon with the rest of the measure', () => {
     const milliliters = {
       ...draft({ unit: 'milliliters' }),

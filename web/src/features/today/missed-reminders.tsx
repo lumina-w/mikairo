@@ -3,6 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { PencilLine } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
+  EVENT_DAYS_KEY,
+  type EventDays,
   missedReminders,
   permissionState,
   REMINDERS_SHOWN_KEY,
@@ -33,17 +35,19 @@ interface MissedRemindersProps {
 export function MissedReminders({ habits, timeZone, onLog }: MissedRemindersProps) {
   const { t, i18n } = useTranslation('today');
   const state = useLiveQuery(async () => {
-    const [reminders, owners, shown, dismissed] = await Promise.all([
+    const [reminders, owners, shown, dismissed, eventDays] = await Promise.all([
       db.reminders.toArray(),
       db.habits.toArray(),
       db.ui_state.get(REMINDERS_SHOWN_KEY),
       db.ui_state.get(MISSED_DISMISSED_KEY),
+      db.ui_state.get(EVENT_DAYS_KEY),
     ]);
     return {
       reminders,
       owners,
       shown: shown?.value as ShownReminders | undefined,
       dismissed: dismissed?.value as LocalDate | undefined,
+      eventDays: (eventDays?.value as EventDays | undefined) ?? null,
     };
   }, []);
 
@@ -55,7 +59,7 @@ export function MissedReminders({ habits, timeZone, onLog }: MissedRemindersProp
   const byId = new Map(habits.map((item) => [item.habit.id, item]));
   const missed = [
     ...new Set(
-      missedReminders(now, timeZone, state.reminders, state.owners, shown).map(
+      missedReminders(now, timeZone, state.reminders, state.owners, shown, state.eventDays).map(
         (slot) => slot.habitId,
       ),
     ),

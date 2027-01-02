@@ -333,7 +333,7 @@ class TestExport:
         ):
             assert data[section], section
             assert f"{section}.csv" in archive.namelist()
-        assert "goal_locks" in data
+        assert {"goal_locks", "habit_calendar_days", "habit_lost_blocks"} <= data.keys()
         everything = b"".join(archive.read(name) for name in archive.namelist())
         for secret in (b"secret-access-token", b"secret-refresh-token", b"secret-sync-token"):
             assert secret not in everything

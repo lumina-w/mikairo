@@ -172,6 +172,22 @@ describe('the body of POST /habits', () => {
     });
   });
 
+  it('never asks nor sends the frequency of a calendar habit (R14)', () => {
+    const calendar = draft({
+      linkType: 'calendar',
+      series: 's1',
+      goal: 'g1',
+      frequency: 'monthly',
+      monthlyMode: 'month_days',
+      monthDays: [31],
+    });
+    const body = toHabitCreate(calendar);
+    for (const field of ['frequency', 'schedule_days', 'monthly_mode', 'month_days'])
+      expect(body).not.toHaveProperty(field);
+    expect(needsMonthDayConfirmation(calendar)).toBe(false);
+    expect(draftProblems({ ...calendar, monthDays: [] }, '2026-11-09')).not.toContain('monthDays');
+  });
+
   it('sends the end, the label, the description and the reminders in order', () => {
     const body = toHabitCreate(
       draft({

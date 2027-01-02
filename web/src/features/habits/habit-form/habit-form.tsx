@@ -32,6 +32,7 @@ import { clearDraft, loadDraft, saveDraft } from '@/features/habits/habit-form/d
 import {
   daysNeeded,
   isAnyDay,
+  isWeekly,
   type DraftProblem,
   END_COUNT_MAX,
   END_COUNT_MIN,
@@ -79,6 +80,7 @@ import { useCreateHabit } from '@/features/habits/use-habits';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/shared/offline/db';
 import {
+  type CalendarSeries,
   useCalendarIntegration,
   useCalendarSeries,
   useCalendarSources,
@@ -195,7 +197,8 @@ function nameIn(item: { name_es: string | null; name_en: string | null }, locale
 }
 
 /** Whether a habit starting today is due today: a weekday habit on one of its days (flow 06). */
-function dueToday(draft: HabitDraft, today: string): boolean {
+function dueToday(draft: HabitDraft, today: string, series: CalendarSeries | undefined): boolean {
+  if (draft.linkType === 'calendar') return series?.next_days[0] === today;
   if (draft.start !== 'today' || daysNeeded(draft) !== 'many' || draft.frequency === 'monthly')
     return false;
   const weekday = (((new Date(`${today}T12:00:00`).getDay() + 6) % 7) + 1) as IsoWeekday;
@@ -332,6 +335,7 @@ export function HabitForm({
   );
   // Every active series shows; one another habit holds stays blocked and names it (flow 12, decision 3).
   const activeSeries = (series.data ?? []).filter((item) => item.is_active);
+  const chosenSeries = activeSeries.find((item) => item.id === draft?.series);
   const colors = new Map((sources.data ?? []).map((source) => [source.name, source.color]));
   const chosenGoal = openGoals.find((goal) => goal.id === draft?.goal);
   const ownSubcategories = [...subcategories.values()].filter((item) => item.is_custom).length;
@@ -364,6 +368,7 @@ export function HabitForm({
   };
 
   const quit = draft?.subcategory.polarity === 'quit';
+  const byCalendar = draft?.linkType === 'calendar';
   const calendarReason = quit
     ? t('create.link.noQuit')
     : !connected
@@ -401,7 +406,7 @@ export function HabitForm({
       onSuccess: (habit) => {
         setConfirmingDays(false);
         void clearDraft(draftKey);
-        onCreated({ habit, dueToday: dueToday(draft, today) });
+        onCreated({ habit, dueToday: dueToday(draft, today, chosenSeries) });
       },
       onError: (error) => {
         setConfirmingDays(false);
@@ -577,8 +582,9 @@ export function HabitForm({
   const only = page?.parts;
   const open: DialogTab = page?.tab ?? 'place';
 
+  const byEvent = byCalendar && asked === 'frequency';
   const measureTitle = t(
-    draft?.frequency === 'weekly' ? 'create.summary.measureEach' : 'create.summary.measure',
+    draft && isWeekly(draft) ? 'create.summary.measureEach' : 'create.summary.measure',
   );
   const summary = draft
     ? {
@@ -615,9 +621,11 @@ export function HabitForm({
               icon={CalendarDays}
               title={t('create.summary.frequency')}
               value={
-                isAnyDay(draft)
-                  ? t('create.frequency.anyDaySummary', { count: draft.timesPerPeriod })
-                  : t(`create.frequency.${draft.frequency}`)
+                byCalendar
+                  ? t('create.frequency.byEvent')
+                  : isAnyDay(draft)
+                    ? t('create.frequency.anyDaySummary', { count: draft.timesPerPeriod })
+                    : t(`create.frequency.${draft.frequency}`)
               }
               action={{
                 label: t('create.summary.edit'),
@@ -696,12 +704,16 @@ export function HabitForm({
   return (
     <>
       {frame({
-        title: t(`create.steps.${asked}.title`),
+        title: byEvent
+          ? t('create.steps.frequency.calendarTitle')
+          : t(`create.steps.${asked}.title`),
         namesItself: withHorizon || (page?.parts.includes('series') ?? false),
         subtitle:
           draft && asked === 'measure'
             ? measureRule(draft, t, locale)
-            : t(`create.steps.${asked}.subtitle`),
+            : byEvent
+              ? t('create.steps.frequency.calendarSubtitle')
+              : t(`create.steps.${asked}.subtitle`),
         page: pageIndex + 1,
         pages: pages.length,
         onBack: pageIndex > 0 ? () => goToPage(pageIndex - 1) : undefined,
@@ -787,6 +799,7 @@ export function HabitForm({
                 show={shows}
                 weekStart={((user?.week_start_day ?? 0) + 1) as IsoWeekday}
                 today={today}
+                series={chosenSeries}
                 only={only}
               />
             ) : null}

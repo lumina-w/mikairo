@@ -76,6 +76,7 @@ def test_today_carries_what_the_log_sheet_needs(auth_client, user, today):
         "times_per_period": None,
         "extra_unit": "times",
     }
+    assert line["follows_calendar"] is False
     assert line["currency"] is None
     assert line["start_date"] == str(today - timedelta(days=2))
 
@@ -665,3 +666,119 @@ def test_r3_week_and_month_serve_occurs_and_times_results(auth_client, user, tod
     (line,) = body.json()["habits"]
     assert line["occurs"] is True and len(line["times_results"]) == len(line["statuses"])
     assert line["times_results"][today.day - 1] == "open"
+
+
+def _month_weeks(user, year, month, now=WEDNESDAY):
+    """Each week of the month by its first day, with the part of the only habit in it."""
+    body = month_view(user, year, month, now)
+    (row,) = body["habits"]
+    return {week["start"]: part for week, part in zip(body["weeks"], row["weeks"], strict=True)}
+
+
+def test_r12_month_lists_every_week_with_a_day_in_it(user):
+    make_habit(user, date(2026, 10, 1))
+    weeks = month_view(user, 2026, 11, WEDNESDAY)["weeks"]
+    assert [(week["start"], week["end"]) for week in weeks] == [
+        (date(2026, 10, 26), date(2026, 11, 1)),
+        (date(2026, 11, 2), date(2026, 11, 8)),
+        (date(2026, 11, 9), date(2026, 11, 15)),
+        (date(2026, 11, 16), date(2026, 11, 22)),
+        (date(2026, 11, 23), date(2026, 11, 29)),
+        (date(2026, 11, 30), date(2026, 12, 6)),
+    ]
+    assert [week["number"] for week in weeks] == [44, 45, 46, 47, 48, 49]
+
+
+def test_month_gives_the_amount_of_each_day(user):
+    habit = make_habit(user, date(2026, 11, 2))
+    log(habit, date(2026, 11, 3), 500)
+    log(habit, date(2026, 11, 3), 250)
+    log(habit, date(2026, 11, 10), 2000)
+    values = _month_row(user, 2026, 11)["values"]
+    assert len(values) == 30
+    assert {index + 1: value for index, value in enumerate(values) if value} == {3: 750, 10: 2000}
+
+
+@pytest.mark.parametrize(
+    "config",
+    [
+        {},
+        {"frequency": "weekly", "schedule_days": [1, 2, 3, 4], "times_per_period": 3},
+        {"frequency": "monthly", "monthly_mode": "any_day", "times_per_period": 4},
+        {"frequency": "quarterly"},
+    ],
+)
+def test_r3_a_whole_week_of_the_month_reads_as_in_the_week_view(user, config):
+    habit = make_habit(user, date(2026, 10, 1), **config)
+    for day in (date(2026, 10, 6), date(2026, 11, 3), date(2026, 11, 4), date(2026, 11, 9)):
+        log(habit, day, 2000)
+    weeks = _month_weeks(user, 2026, 11)
+    for start in (date(2026, 11, 2), date(2026, 11, 9), date(2026, 11, 16)):
+        row = _week_row(user, start)
+        expected = {
+            key: row["counters"][key] for key in ("due_days", "met_days", "times", "closed_times")
+        }
+        assert weeks[start] == {"occurs": row["occurs"], **expected}
+
+
+def test_r3_a_split_week_counts_in_each_month_only_its_days(user):
+    habit = make_habit(user, date(2026, 10, 1))
+    for day in (date(2026, 10, 30), date(2026, 10, 31), date(2026, 11, 1)):
+        log(habit, day, 2000)
+    split = date(2026, 10, 26)
+    october, november = _month_weeks(user, 2026, 10)[split], _month_weeks(user, 2026, 11)[split]
+    assert (october["met_days"], october["due_days"]) == (2, 6)
+    assert (november["met_days"], november["due_days"]) == (1, 1)
+
+
+def test_r3_the_times_of_a_split_week_count_in_the_month_where_it_closes(user):
+    habit = _weekly(user, date(2026, 10, 26), 3)
+    for day in (date(2026, 10, 27), date(2026, 10, 28), date(2026, 11, 1)):
+        log(habit, day, 2000)
+    split = date(2026, 10, 26)
+    october, november = _month_weeks(user, 2026, 10)[split], _month_weeks(user, 2026, 11)[split]
+    # October reads only what was met up to its last day, and counts none of it in its total.
+    assert october["times"] == {"met": 2, "required": 3}
+    assert october["closed_times"] == {"met": 0, "closed": 0}
+    assert november["times"] == {"met": 3, "required": 3}
+    assert november["closed_times"] == {"met": 3, "closed": 3}
+
+
+def test_r3_the_weeks_add_up_to_the_month(user):
+    habit = _weekly(user, date(2026, 10, 26), 3)
+    for day in (date(2026, 10, 27), date(2026, 11, 2), date(2026, 11, 4)):
+        log(habit, day, 2000)
+    row = _month_row(user, 2026, 11)
+    for key in ("met", "closed"):
+        assert sum(week["closed_times"][key] for week in row["weeks"]) == row["closed_times"][key]
+    assert row["closed_times"] == {"met": 3, "closed": 6}
+
+
+def test_month_requires_a_session(api_client):
+    response = api_client.get("/api/v1/calendar/month", {"year": 2026, "month": 11})
+    assert response.status_code == 401
+
+
+def test_month_serves_the_weeks_of_the_user_only(auth_client, user, other_user, water, today):
+    log(water, today, 1000)
+    log(make_habit(other_user, today), today, 700)
+    body = auth_client.get(
+        "/api/v1/calendar/month", {"year": today.year, "month": today.month}
+    ).json()
+    (row,) = body["habits"]
+    assert row["habit"]["id"] == str(water.id)
+    assert row["values"][today.day - 1] == 1000 and 700 not in row["values"]
+    assert len(row["weeks"]) == len(body["weeks"])
+    assert body["weeks"][0]["start"] <= f"{today:%Y-%m}-01" <= body["weeks"][0]["end"]
+
+
+def test_month_costs_the_same_queries_whatever_its_weeks(user, django_assert_num_queries):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    _weekly(user, date(2026, 10, 1), 3)
+    month_view(user, 2026, 11, WEDNESDAY)  # warms the week history of the user
+    with CaptureQueriesContext(connection) as six_weeks:
+        assert len(month_view(user, 2026, 11, WEDNESDAY)["weeks"]) == 6
+    with django_assert_num_queries(len(six_weeks.captured_queries)):
+        assert len(month_view(user, 2027, 2, WEDNESDAY)["weeks"]) == 4

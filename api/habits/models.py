@@ -41,6 +41,7 @@ RULE_FIELDS = (
     "monthly_mode",
     "nth_week",
     "month_days",
+    "follows_calendar",
 )
 
 
@@ -58,6 +59,8 @@ class RuleFieldsMixin(models.Model):
     )
     nth_week = models.PositiveSmallIntegerField(null=True, blank=True)
     month_days = ArrayField(models.PositiveSmallIntegerField(), null=True, blank=True)
+    # Due on the days its series has an event (R14): `daily`, without chosen days.
+    follows_calendar = models.BooleanField(default=False)
 
     class Meta:
         abstract = True
@@ -96,6 +99,8 @@ class Habit(BaseModel, ChangeSeqModel, RuleFieldsMixin):
     link_type = models.CharField(max_length=8, choices=LinkType.choices, default=LinkType.FREE)
     calendar_series_id = models.UUIDField(null=True, blank=True)
     calendar_link_broken = models.BooleanField(default=False)
+    # When the series last started to count: what had already ended by then makes no day due.
+    calendar_linked_at = models.DateTimeField(null=True, blank=True)
     unit = models.CharField(max_length=16, choices=MeasureUnit.choices)
     currency = models.CharField(max_length=3, choices=Currency.choices, null=True, blank=True)
     extra_unit = models.CharField(max_length=16, choices=MeasureUnit.choices, null=True, blank=True)
@@ -156,8 +161,14 @@ class Habit(BaseModel, ChangeSeqModel, RuleFieldsMixin):
     def is_archived(self) -> bool:
         return self.status == HabitStatus.ARCHIVED
 
-    def schedule(self, rules: RuleFieldsMixin | None = None, start: date | None = None) -> Schedule:
-        """The due pattern of `rules` (a configuration version, or the habit itself)."""
+    def schedule(
+        self,
+        rules: RuleFieldsMixin | None = None,
+        start: date | None = None,
+        due_days: frozenset[date] | None = None,
+    ) -> Schedule:
+        """The due pattern of `rules` (a configuration version, or the habit itself);
+        `due_days` are the event days of rules that follow the calendar."""
         rules = rules or self
         return Schedule(
             frequency=rules.frequency,
@@ -171,6 +182,7 @@ class Habit(BaseModel, ChangeSeqModel, RuleFieldsMixin):
             recurrence_end=self.recurrence_end,
             end_date=self.end_date,
             end_count=self.end_count,
+            due_days=due_days,
         )
 
 
@@ -226,6 +238,61 @@ class HabitArchivedRange(BaseModel):
 
     def __str__(self) -> str:
         return f"{self.habit_id} {self.starts_on} to {self.ends_on or 'now'}"
+
+
+class HabitCalendarDay(BaseModel):
+    """Whether a closed day of a calendar habit was due (R14).
+
+    Written when the day closes, with the events the app knew then; never
+    changed afterwards, so moving or deleting an event, or the calendar cache
+    dropping it after 30 days, changes no past result. The one exception turns a day
+    that was not due into a due one: a session started before its event went, closed or
+    sent later (`HabitLostBlock`). An open day gets its row (`closed` false) as soon as
+    it pays: it stays due without its event while it still pays. Internal
+    bookkeeping: not serialized and not pulled by sync, but exported.
+    """
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    habit = models.ForeignKey(Habit, on_delete=models.CASCADE, related_name="calendar_days")
+    date = models.DateField()
+    due = models.BooleanField()
+    closed = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["date"]
+        constraints = [
+            models.UniqueConstraint(fields=["habit", "date"], name="uniq_habit_calendar_day"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.habit_id} {self.date} {'due' if self.due else 'not due'}"
+
+
+class HabitLostBlock(BaseModel):
+    """A block of a calendar habit that had started and is no longer in its calendar (R14).
+
+    A session may end, or reach the server, after its event was deleted or moved:
+    the block answers for it when the session started before `lost_at`, the moment
+    the server learned of the change. Only times, never the title; purged with the
+    window of the calendar cache. Not serialized and not pulled, but exported.
+    """
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    habit = models.ForeignKey(Habit, on_delete=models.CASCADE, related_name="lost_blocks")
+    start_at = models.DateTimeField()
+    end_at = models.DateTimeField()
+    lost_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["start_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["habit", "start_at", "end_at"], name="uniq_habit_lost_block"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.habit_id} {self.start_at} lost {self.lost_at}"
 
 
 class HabitHorizon(BaseModel, ChangeSeqModel):

@@ -65,6 +65,8 @@ the Django models of `api` implement and the shape the Dexie tables of
   - [HabitHorizon](#habithorizon)
   - [HabitStreak](#habitstreak)
   - [HabitArchivedRange](#habitarchivedrange)
+  - [HabitCalendarDay](#habitcalendarday)
+  - [HabitLostBlock](#habitlostblock)
   - [Reminder](#reminder)
   - [HabitLog](#habitlog)
   - [PeriodResult](#periodresult)
@@ -175,6 +177,8 @@ erDiagram
     Habit ||--o{ HabitHorizon : "implemented in"
     Habit ||--o{ HabitStreak : "streaks of"
     Habit ||--o{ HabitArchivedRange : "frozen in"
+    Habit ||--o{ HabitCalendarDay : "was due on"
+    Habit ||--o{ HabitLostBlock : "had a block"
     Habit ||--o{ Reminder : has
     Habit ||--o{ HabitLog : records
     Habit ||--o{ PeriodResult : evaluates
@@ -408,6 +412,7 @@ section 2).
 | `link_type` | enum `free`, `calendar` | |
 | `calendar_series_id` | uuid, nullable | Required when `link_type = calendar`; held by one active habit at most (flow 12) |
 | `calendar_link_broken` | boolean | R14 |
+| `calendar_linked_at` | datetime, nullable | When its series last started to count: events over by then make no day due (R14). Internal |
 | `goal_id` | FK Goal, nullable, SET_NULL | A live, active goal of the habit's area or a sub-goal of its category (flow 13); required for calendar habits without a checkpoint, which cannot unlink |
 | `unit` | enum `yes_no`, `times`, `minutes`, `milliliters`, `grams`, `steps`, `meters`, `pages`, `words`, `kilocalories`, `money` | One of the subcategory's allowed units; immutable (R26); `minutes` for calendar habits |
 | `currency` | enum `cop`, `usd`, nullable | `money` only |
@@ -423,6 +428,7 @@ section 2).
 | `monthly_mode` | enum `weekdays`, `nth_weekday`, `month_days`, `any_day`, nullable | Monthly only |
 | `nth_week` | integer `1..5`, nullable | `nth_weekday` only |
 | `month_days` | array of integer `1..31`, nullable | `month_days` only; a day a month lacks moves to its last day once the user confirms (`month_day_confirmation_required`) |
+| `follows_calendar` | boolean | Due on the days of its series (R14); `frequency` is then `daily`, without chosen days |
 | `recurrence_end` | enum `never`, `on_date`, `after_count`, `once` | |
 | `end_date` | date, nullable | `on_date` |
 | `end_count` | integer, nullable | `after_count` |
@@ -452,7 +458,7 @@ kept. `HabitArchivedRange` keeps the archived days so a later re-evaluation
 |---|---|---|
 | `id`, `user_id`, `habit_id` | | |
 | `effective_from` | date | First day of the first period this version governs |
-| `minimum`, `target`, `serving`, `frequency`, `schedule_days`, `times_per_period`, `monthly_mode`, `nth_week`, `month_days` | | Snapshot of the rule fields; `unit` never changes |
+| `minimum`, `target`, `serving`, `frequency`, `schedule_days`, `times_per_period`, `monthly_mode`, `nth_week`, `month_days`, `follows_calendar` | | Snapshot of the rule fields; `unit` never changes |
 | `created_at` | datetime | |
 
 Unique on `(habit_id, effective_from)`. One version is written at creation
@@ -499,6 +505,33 @@ Unique on `(habit_id, horizon)`. Internal; the habit exposes its streaks.
 
 One open row per habit; a range is never empty. Internal: not serialized
 and not pulled; exported as `habit_archived_ranges`.
+
+### HabitCalendarDay
+
+| Field | Type | Notes |
+|---|---|---|
+| `id`, `user_id`, `habit_id` | | |
+| `date` | date | A closed local day of a calendar habit, or today once it pays |
+| `due` | boolean | Whether its series had an event that day, as the app knew it when the day closed |
+| `closed` | boolean, default true | False while the day is open: it stays due without its event while it still pays |
+
+Unique on `(habit_id, date)`. A closed day is never changed, since the event
+cache only goes back 30 days, except from not due to due for a session started before
+its event went and closed or sent later (R14, `HabitLostBlock`). Internal: not serialized and not
+pulled; its closed days are exported as `habit_calendar_days`.
+
+### HabitLostBlock
+
+| Field | Type | Notes |
+|---|---|---|
+| `id`, `user_id`, `habit_id` | | |
+| `start_at`, `end_at` | timestamptz | A block of the habit that had started when it left its series |
+| `lost_at` | timestamptz | When the server learned that it was gone |
+
+Unique on `(habit_id, start_at, end_at)`. It answers for the sessions
+started on the block and closed or sent later (R14). Times only, never the title. Internal: not
+serialized and not pulled; exported as `habit_lost_blocks` and deleted
+`CALENDAR_WINDOW_PAST_DAYS` after the block ended.
 
 ### Reminder
 

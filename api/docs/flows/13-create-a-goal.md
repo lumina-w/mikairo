@@ -90,8 +90,8 @@ metrics can be deleted (decision 3). From the first day of the period:
 | `GoalLock` does not exist | `GoalLock` in `gamification`, only read here: a locked horizon refuses new goals. Writing the lock (a failed goal's penalty) is flow 14, repurchasing it flow 19 |
 | A horizon closes with a result | A horizon cut short by linking the habit to a goal closes with result `dropped`: no streak, coins or bonus, and the evaluation skips it |
 
-Calendar habits keep a frequency until their due days come from the series
-events, which belongs to the focus session flow (16).
+Calendar habits have no frequency: their due days come from the events of
+their series (R14).
 
 ## API
 

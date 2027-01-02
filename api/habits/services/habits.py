@@ -44,8 +44,11 @@ from habits.schedule import (
     horizon_bounds,
     primary_horizon,
 )
+from habits.services.calendar_days import close_calendar_days, keep_lost_blocks
 from habits.services.rules import (
+    SCHEDULE_FIELDS,
     Errors,
+    follow_calendar,
     normalize_config,
     series_holder,
     series_taken,
@@ -311,7 +314,13 @@ def create_habit(user: Any, data: dict[str, Any]) -> Habit:
         errors.add("currency", "not_allowed", _("Only money habits use a currency."))
     _validate_extras(unit, repeatable, subcategory.allowed_units, data, errors)
 
-    config = normalize_config({k: data[k] for k in RULE_FIELDS if k in data})
+    rules = {k: data[k] for k in RULE_FIELDS if k in data}
+    if link_type == LinkType.CALENDAR:
+        rules = follow_calendar(rules)
+    elif "frequency" not in rules:
+        errors.add("frequency", "required", _("This field is required."))
+        rules["frequency"] = Frequency.DAILY
+    config = normalize_config(rules)
     validate_measure(kind, unit, repeatable, config, errors)
     _check_one_link(data, errors)
     checkpoint = _checkpoint_of(user, data.get("checkpoint"))
@@ -350,6 +359,7 @@ def create_habit(user: Any, data: dict[str, Any]) -> Habit:
                 description=data.get("description"),
                 link_type=link_type,
                 calendar_series_id=data.get("calendar_series"),
+                calendar_linked_at=timezone.now() if link_type == LinkType.CALENDAR else None,
                 unit=unit,
                 currency=currency,
                 extra_unit=data.get("extra_unit"),
@@ -464,12 +474,17 @@ def update_habit(habit: Habit, data: dict[str, Any]) -> Habit:
         validate_end(merged, habit.start_date, errors)
 
     rule_changes = {k: data[k] for k in RULE_FIELDS if k in data and k != "serving"}
+    follows = habit.link_type == LinkType.CALENDAR
+    if follows:  # its days come from the calendar, whatever frequency the client sends
+        rule_changes = {k: v for k, v in rule_changes.items() if k not in SCHEDULE_FIELDS}
     pending = scheduled_version(habit, today)
     base = pending.rule_values() if pending else habit.rule_values()
     new_config = base
     waits_for_horizon = False
     if rule_changes:
         new_config = normalize_config({**base, **rule_changes})
+        if follows:
+            new_config = follow_calendar(new_config)
         validate_measure(habit.kind, habit.unit, habit.repeatable, new_config, errors)
         waits_for_horizon = _limit_changes(habit, habit.rule_values(), new_config, errors)
         validate_schedule(habit.kind, new_config, bool(data.get("month_days_confirmed")), errors)
@@ -489,8 +504,15 @@ def update_habit(habit: Habit, data: dict[str, Any]) -> Habit:
         and habit.link_type == LinkType.CALENDAR
         and data["calendar_series"] != habit.calendar_series_id
     ):
+        # The days already over keep the events of the series they had.
+        close_calendar_days(habit, list(habit.config_versions.all()), today)
+        now = timezone.now()
+        if habit.calendar_series_id is not None:
+            old = registry.started_calendar_blocks(user, [habit.calendar_series_id], now)
+            keep_lost_blocks([habit], old, now)
         habit.calendar_series_id = data["calendar_series"]
         habit.calendar_link_broken = False
+        habit.calendar_linked_at = now
     try:
         with transaction.atomic():
             habit.save()
@@ -588,6 +610,9 @@ def _close_archived_range(habit: Habit, today: date) -> None:
 def unarchive_habit(habit: Habit) -> Habit:
     """Back to Today; a new horizon starts today when the last one has closed."""
     if habit.status == HabitStatus.ARCHIVED:
+        today = local_today(habit.user)
+        # The days already over close before the series changes or counts again.
+        close_calendar_days(habit, list(habit.config_versions.all()), today)
         habit.status = HabitStatus.ACTIVE
         habit.archived_at = None
         fields = ["status", "archived_at", "updated_at"]
@@ -600,8 +625,10 @@ def unarchive_habit(habit: Habit) -> Habit:
             habit.calendar_series_id = None
             habit.calendar_link_broken = True
             fields += ["calendar_series_id", "calendar_link_broken"]
+        if habit.link_type == LinkType.CALENDAR:
+            habit.calendar_linked_at = timezone.now()
+            fields.append("calendar_linked_at")
         habit.save(update_fields=fields)
-        today = local_today(habit.user)
         _close_archived_range(habit, today)
         if not HabitHorizon.objects.filter(habit=habit, end_date__gte=today).exists():
             open_horizon(habit, max(today, habit.start_date))

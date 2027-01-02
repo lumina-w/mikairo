@@ -47,9 +47,20 @@ class Errors:
             )
 
 
+def follow_calendar(config: dict[str, Any]) -> dict[str, Any]:
+    """The rules of a calendar habit: due on the days of its series, never on chosen ones (R14)."""
+    return {
+        **config,
+        **dict.fromkeys(SCHEDULE_FIELDS),
+        "frequency": Frequency.DAILY,
+        "follows_calendar": True,
+    }
+
+
 def normalize_config(config: dict[str, Any]) -> dict[str, Any]:
     """Clear the fields the frequency does not use and sort the day lists."""
     config = dict(config)
+    config.setdefault("follows_calendar", False)
     for name in ("serving", *SCHEDULE_FIELDS[1:]):
         config.setdefault(name, None)
     frequency = config["frequency"]

@@ -6,6 +6,7 @@ import {
   countPeriod,
   type HabitSummary,
   hasMissedDay,
+  type Kind,
   kindOf,
   occurring,
   type PeriodLine,
@@ -39,8 +40,6 @@ export interface CalendarFilters {
   active: boolean;
   /** The lines the filters let in, also the ones with nothing to show, which totals still count. */
   lines: PeriodLine[];
-  /** Whether a habit of a day passes the filters and has something to show in the period. */
-  shows: (habit: HabitSummary) => boolean;
   /** Whether a habit passes the filters, for data of another range, such as the trend. */
   includes: (habit: HabitSummary) => boolean;
   /** Lines sorted and grouped as the person chose. */
@@ -187,7 +186,6 @@ export function useCalendarFilters(
   const sort = sorts.find(({ value }) => value === preferences.sort) ?? byName;
 
   const known = new Set(lines.map((line) => line.habit.id));
-  const hidden = new Set(all.filter(({ occurs }) => !occurs).map((line) => line.habit.id));
   // A habit that ended before this period has no line here: only what it is can be checked.
   const includes = (item: HabitSummary) =>
     known.has(item.id) ||
@@ -199,7 +197,6 @@ export function useCalendarFilters(
     active: count > 0,
     lines,
     includes,
-    shows: (item) => includes(item) && !hidden.has(item.id),
     organized: (items) =>
       groupItems(
         sortItems(items, sort, (line) => line.habit.title, locale),
@@ -246,6 +243,9 @@ export function useCalendarFilters(
   };
 }
 
+/** The tabs of the week and of the month, in their order. */
+export const KINDS = ['build', 'quit'] as const satisfies readonly Kind[];
+
 /** The lines of one kind. */
-export const ofKind = (lines: readonly PeriodLine[], kind: 'build' | 'quit') =>
+export const ofKind = (lines: readonly PeriodLine[], kind: Kind) =>
   lines.filter((line) => kindOf(line.habit) === kind);
