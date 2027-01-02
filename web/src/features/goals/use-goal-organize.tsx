@@ -11,8 +11,11 @@ import type {
 } from '@/features/today/organize/organize';
 import { useAreaFilter } from '@/features/today/organize/use-area-filter';
 
-/** The sections of Goals: `weeks` holds the weekly goals of a month. */
-export type GoalSectionKind = 'due' | 'month' | 'week' | 'weeks';
+/**
+ * The sections of Goals: `weeks` holds the weekly goals of a month and `weekMonth` the goals of the
+ * month of a week.
+ */
+export type GoalSectionKind = 'due' | 'month' | 'week' | 'weekMonth' | 'weeks';
 
 /** The value of the goals with no objective or category. */
 const NONE = 'none';

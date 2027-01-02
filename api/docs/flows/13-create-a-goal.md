@@ -170,8 +170,11 @@ them offline.
   an objective, in Vision.
   - Week and Month step through periods (`?period_start=`), any past one and up
     to the next one. Month shows its goals and then the weekly goals of the
-    weeks that start in it (decision 5), each with "n of 3". A past period keeps
-    its goals with their result, archived ones included.
+    weeks that start in it (decision 5), each with "n of 3". Week shows its
+    goals and then the ones of its month, closed until they are opened: the
+    month the week starts in, as in Month. That section is left out when the
+    month has no goal, and counts neither for the limit nor for the empty week.
+    A past period keeps its goals with their result, archived ones included.
   - The goals to close come first in the current period, whatever their period.
   - Each section has its own filters, grouping, order and, from 1280 px, cards
     or a list, as each section of habits in Today.

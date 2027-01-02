@@ -27,18 +27,20 @@ const SECTION_ID = {
   month: 'goals',
   week: 'goalsWeek',
   weeks: 'goalsQuarter',
+  weekMonth: 'goalsWeekMonth',
 } as const satisfies Record<GoalSectionKind, string>;
 
 const NO_FILTERS: ChosenValues = {};
 
 /**
- * The goals of a week, or those of a month with its weeks below, after the ones to close. Each
- * section has its own filters, order and look, as the habits of Today.
+ * The goals of a week with those of its month below, or those of a month with its weeks, after the
+ * ones to close. Each section has its own filters, order and look, as the habits of Today.
  */
 export function GoalSections({
   tab,
   start,
   goals,
+  monthGoals,
   due,
   today,
   asked,
@@ -51,6 +53,8 @@ export function GoalSections({
   start: LocalDate;
   /** Every goal of the tab, also the ones to close. */
   goals: readonly Goal[];
+  /** The goals of the month a week starts in; the other tabs leave it empty. */
+  monthGoals: readonly Goal[];
   /** The goals to close, of any period. */
   due: readonly Goal[];
   today: LocalDate;
@@ -89,18 +93,32 @@ export function GoalSections({
         none=""
       />
       {tab === 'week' ? (
-        <GoalSection
-          {...shared}
-          key={keyOf(asked)}
-          kind="week"
-          title={t('sections.week')}
-          progress={ofLimit(weekly)}
-          goals={weekly}
-          hidden={nothing}
-          asked={asked}
-          search={search}
-          none={t('sections.noWeek')}
-        />
+        <>
+          <GoalSection
+            {...shared}
+            key={`week ${keyOf(askedOf('weekly'))}`}
+            kind="week"
+            title={t('sections.week')}
+            progress={ofLimit(weekly)}
+            goals={weekly}
+            hidden={nothing}
+            asked={askedOf('weekly')}
+            search={`${search}&horizon=weekly`}
+            none={t('sections.noWeek')}
+          />
+          <GoalSection
+            {...shared}
+            key={`weekMonth ${keyOf(askedOf('monthly'))}`}
+            kind="weekMonth"
+            title={t('sections.weekMonth')}
+            progress={ofLimit(monthGoals)}
+            goals={monthGoals}
+            hidden={monthGoals.length === 0}
+            asked={askedOf('monthly')}
+            search={`${search}&horizon=monthly`}
+            none=""
+          />
+        </>
       ) : null}
       {tab === 'month' ? (
         <>
@@ -244,7 +262,8 @@ function GoalSection({
           // Nothing is ticked off here: a group says how many goals it has.
           count: (items) => ({ done: 0, total: items.length, progress: countOf(items) }),
           render: (goal, headingLevel) => render(goal, look, headingLevel),
-        })}
+          // The goals of the month only go with the week, so they start closed.
+        }).map((group) => (kind === 'weekMonth' ? { ...group, daily: true } : group))}
       />
       {sheet}
     </>

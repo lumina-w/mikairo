@@ -245,11 +245,35 @@ describe('the Goals page (flow 13)', () => {
     expect(within(week).getByText('La de esta semana')).toBeInTheDocument();
     expect(within(week).getByText('La otra')).toBeInTheDocument();
     expect(screen.queryByText('La que viene')).not.toBeInTheDocument();
-    expect(screen.queryByText('La del mes')).not.toBeInTheDocument();
+    // The goals of its month go below, closed: only what is opened shows.
+    const month = screen.getByRole('region', { name: /^Metas de este mes/ });
+    expect(month).toHaveTextContent('1 de 3');
+    const area = within(month).getByRole('button', { name: /^Salud/ });
+    expect(area).toHaveAttribute('aria-expanded', 'false');
+    await user.click(area);
+    expect(await within(month).findByText('La del mes')).toBeInTheDocument();
+    expect(week).toHaveTextContent('2 de 3');
 
     cleanup();
     renderAt('/goals');
     expect(await screen.findByRole('tab', { name: 'Semana', selected: true })).toBeInTheDocument();
+  });
+
+  it('keeps the empty week in sight over the goals of the month it starts in', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-01T15:00:00Z') });
+    const december = { period_start: '2026-12-01', period_end: '2026-12-31' };
+    listing(
+      goalNow({ ...december, id: 'december', title: 'La de diciembre', status: 'approved' }),
+      goalNow({ id: 'january', title: 'La de enero' }),
+    );
+    const { user } = renderAt('/goals?view=week');
+    // The week of 28 December is of December, as in the tab Month.
+    const month = await screen.findByRole('region', { name: /^Metas de este mes/ });
+    expect(screen.queryByRole('region', { name: /^Metas de la semana/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Crear meta' })).toBeInTheDocument();
+    await user.click(within(month).getByRole('button', { name: /^Salud/ }));
+    expect(await within(month).findByText('La de diciembre')).toBeInTheDocument();
+    expect(screen.queryByText('La de enero')).not.toBeInTheDocument();
   });
 
   it('says why a full period takes no more goals', async () => {

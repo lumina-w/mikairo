@@ -109,6 +109,15 @@ function Goals() {
       ? goalViewOf(goal, today) === 'past'
       : viewHolds({ tab, start }, goal.horizon, goal.period_start),
   );
+  // A week is of the month it starts in, as in the tab Month.
+  const monthGoals =
+    tab === 'week'
+      ? goals.filter(
+          (goal) =>
+            goal.horizon === 'monthly' &&
+            viewHolds({ tab: 'month', start }, goal.horizon, goal.period_start),
+        )
+      : [];
   // What has to be closed is of an earlier period most times, so it shows in the current one.
   const due =
     !history && start === current ? goals.filter((goal) => inClosingWindow(goal, today)) : [];
@@ -213,6 +222,7 @@ function Goals() {
           tab={tab}
           start={start}
           goals={shown}
+          monthGoals={monthGoals}
           due={due}
           today={today}
           asked={asked}
