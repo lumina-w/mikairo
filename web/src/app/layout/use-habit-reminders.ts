@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNoticesHeld } from '@/app/layout/timer-lock-store';
 import { useMe } from '@/features/account/use-me';
 import {
   dueReminders,
@@ -22,17 +23,19 @@ const MAX_DELAY_MS = 2 ** 31 - 1;
  * Habit reminders (MVP item 3): local notifications at the reminder times in
  * the account timezone, from the reminders and habits pulled into Dexie. They
  * fire while the app or its service worker is alive; an occurrence older than
- * the grace window is missed rather than shown late (no server push in the MVP).
+ * the grace window is missed rather than shown late (no server push in the MVP). They wait while a
+ * timer locks the app.
  */
 export function useHabitReminders(): void {
   const me = useMe();
   const { t } = useTranslation('common');
+  const held = useNoticesHeld();
   const timeZone = me.data?.timezone;
   const reminders = useLiveQuery(() => db.reminders.toArray(), []);
   const habits = useLiveQuery(() => db.habits.toArray(), []);
 
   useEffect(() => {
-    if (!timeZone || !reminders || !habits) return;
+    if (held || !timeZone || !reminders || !habits) return;
     const rules: ReminderRule[] = reminders;
     const owners: ReminderHabit[] = habits;
     let timer: number | undefined;
@@ -78,5 +81,5 @@ export function useHabitReminders(): void {
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [timeZone, reminders, habits, t]);
+  }, [held, timeZone, reminders, habits, t]);
 }

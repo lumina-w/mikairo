@@ -1,10 +1,17 @@
 import { dismissToast, Toaster } from '@mikairo/ui';
-import { screen, waitFor, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
-import { Route, Routes } from 'react-router';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ShellStopwatch } from '@/app/layout/shell-stopwatch';
+import { TimerLock } from '@/app/layout/timer-lock';
+import { useTimerLockStore } from '@/app/layout/timer-lock-store';
+import { markStartedHere } from '@/features/stopwatch/open-run';
 import { StopwatchPage } from '@/features/stopwatch/stopwatch-page';
 import type { StopwatchRun } from '@/features/stopwatch/stopwatch-time';
+import { useTimerDialog } from '@/features/today/timer-dialog';
 import type { components } from '@/shared/api/schema.gen';
 import { example } from '@/mocks/examples';
 import { http } from '@/mocks/http';
@@ -12,7 +19,6 @@ import { mockSession } from '@/mocks/state';
 import { addDaysLocal, todayIn } from '@/shared/lib/dates';
 import { db, wipeLocalData } from '@/shared/offline/db';
 import { setupMockServer } from '@/test/msw';
-import { renderUi } from '@/test/render';
 import { expectNoAxeViolations } from '@/test/axe';
 
 type Habit = components['schemas']['Habit'];
@@ -54,18 +60,37 @@ const stretch: Habit = {
 };
 const localToday = todayIn('America/Bogota');
 
+/** The page with the window the shell draws over it. */
 function renderStopwatch(route = '/stopwatch') {
-  return renderUi(
-    <>
-      <Routes>
-        <Route path="/stopwatch" element={<StopwatchPage />} />
-        <Route path="*" element={null} />
-      </Routes>
-      <Toaster label="Notificaciones" />
-    </>,
-    { route },
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  const router = createMemoryRouter(
+    [
+      {
+        path: '/stopwatch',
+        element: (
+          <>
+            <StopwatchPage />
+            <ShellStopwatch />
+            <TimerLock />
+          </>
+        ),
+      },
+      { path: '*', element: null },
+    ],
+    { initialEntries: [route] },
   );
+  const view = render(
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router} />
+      <Toaster label="Notificaciones" />
+    </QueryClientProvider>,
+  );
+  return { user: userEvent.setup(), router, ...view };
 }
+
+const stopwatchWindow = () => screen.findByRole('dialog', { name: 'Cronómetro' });
 
 async function filterBySource(user: ReturnType<typeof renderStopwatch>['user'], source: string) {
   await user.click(screen.getByRole('button', { name: /^Filtrar/ }));
@@ -79,7 +104,8 @@ async function filterBySource(user: ReturnType<typeof renderStopwatch>['user'], 
 const runEntries = async () =>
   (await db.outbox.where('entity').equals('stopwatch_run').toArray()).map((entry) => entry.data);
 
-async function openRun(patch: Partial<StopwatchRun> = {}): Promise<StopwatchRun> {
+/** An open run, started on this device unless it says otherwise. */
+async function openRun(patch: Partial<StopwatchRun> = {}, here = true): Promise<StopwatchRun> {
   const started = new Date(Date.now() - 23 * 60_000).toISOString();
   const run: StopwatchRun = {
     id: '9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d',
@@ -97,6 +123,7 @@ async function openRun(patch: Partial<StopwatchRun> = {}): Promise<StopwatchRun>
     updated_at: started,
     ...patch,
   };
+  if (here) await markStartedHere(run.id);
   await db.stopwatch_runs.put(run);
   return run;
 }
@@ -105,6 +132,8 @@ beforeEach(async () => {
   dismissToast();
   await wipeLocalData();
   mockSession.signedIn = true;
+  useTimerDialog.setState({ target: null, opener: null });
+  useTimerLockStore.setState({ timers: {}, question: null });
   await db.habits.bulkPut([water, read, guitar]);
   server.use(http.get('/today', () => HttpResponse.json(example('getToday'))));
 });
@@ -120,21 +149,67 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
     await expectNoAxeViolations(container);
 
     await user.click(pick);
-    expect(await screen.findByRole('timer')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Iniciar' })).toHaveFocus();
+    const dialog = await stopwatchWindow();
+    expect(await within(dialog).findByRole('button', { name: 'Iniciar' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Ocultar cronómetro: Leer' }));
+    // Nothing runs yet, so it closes without asking.
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.queryByRole('timer')).toBeNull();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Cronómetro: Leer' })).toHaveFocus(),
+    );
   });
 
-  it('keeps the list while a run is open and says why no other habit can start', async () => {
-    await openRun();
-    const { user } = renderStopwatch();
-    const other = await screen.findByRole('button', { name: 'Cronómetro: Guitarra' });
-    expect(other).toHaveAttribute('aria-disabled', 'true');
-    await waitFor(() => expect(other).toHaveAccessibleDescription(/^Ya estás midiendo Leer\./));
-    await user.click(screen.getByRole('button', { name: 'Ver cronómetro: Leer' }));
-    expect(screen.getByRole('button', { name: 'Pausar' })).toHaveFocus();
+  describe('with a run started on another device', () => {
+    it('keeps the page free and says why no other habit can start', async () => {
+      await openRun({}, false);
+      renderStopwatch();
+      const other = await screen.findByRole('button', { name: 'Cronómetro: Guitarra' });
+      expect(other).toHaveAttribute('aria-disabled', 'true');
+      await waitFor(() =>
+        expect(other).toHaveAccessibleDescription(
+          'Ya estás midiendo Leer en otro dispositivo. Termínalo primero.',
+        ),
+      );
+      expect(screen.getByText('Hay un cronómetro abierto en otro dispositivo')).toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('opens its window from the notice, to close it freely or finish it', async () => {
+      await openRun({}, false);
+      const { user } = renderStopwatch();
+      await user.click(await screen.findByRole('button', { name: 'Ver cronómetro' }));
+      expect(
+        await within(await stopwatchWindow()).findByRole('button', { name: 'Pausar' }),
+      ).toBeInTheDocument();
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(await runEntries()).toEqual([]);
+
+      await user.click(screen.getByRole('button', { name: 'Ver cronómetro: Leer' }));
+      await user.click(await screen.findByRole('button', { name: 'Terminar y guardar' }));
+      const sheet = await screen.findByRole('dialog', { name: 'Registrar el tiempo' });
+      await user.click(within(sheet).getByRole('button', { name: 'Guardar' }));
+      await waitFor(async () =>
+        expect(await runEntries()).toEqual([expect.objectContaining({ status: 'stopped' })]),
+      );
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(screen.queryByText('Hay un cronómetro abierto en otro dispositivo')).toBeNull();
+    });
+
+    it('asks before it is left without saving', async () => {
+      await openRun({}, false);
+      const { user } = renderStopwatch();
+      await user.click(await screen.findByRole('button', { name: 'Ver cronómetro' }));
+      await user.click(await screen.findByRole('button', { name: 'Salir sin guardar' }));
+      const warning = await screen.findByRole('dialog', { name: '¿Salir sin guardar?' });
+      await user.click(within(warning).getByRole('button', { name: 'Salir y perder el tiempo' }));
+      await waitFor(async () =>
+        expect(await runEntries()).toEqual([expect.objectContaining({ status: 'discarded' })]),
+      );
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    });
   });
 
   it('waits for the start day of a habit that has not begun, and says which one', async () => {
@@ -154,13 +229,14 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
   });
 
   it('starts the habit Today sent, then pauses and resumes it offline', async () => {
-    const { user, container } = renderStopwatch(`/stopwatch?habit=${read.id}`);
+    const { user, router } = renderStopwatch(`/stopwatch?habit=${read.id}`);
     await user.click(await screen.findByRole('button', { name: 'Iniciar' }));
     await screen.findByRole('button', { name: 'Pausar' });
+    expect(router.state.location.search).toBe('');
     expect(await runEntries()).toEqual([
       expect.objectContaining({ habit: read.id, status: 'running', local_date: localToday }),
     ]);
-    await expectNoAxeViolations(container);
+    await expectNoAxeViolations(document.body);
 
     await user.click(screen.getByRole('button', { name: 'Pausar' }));
     await screen.findByRole('button', { name: 'Reanudar' });
@@ -177,7 +253,7 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
   it('stops with the measured minutes and logs them on the start day', async () => {
     await openRun();
     const { user } = renderStopwatch();
-    await user.click(await screen.findByRole('button', { name: 'Detener' }));
+    await user.click(await screen.findByRole('button', { name: 'Terminar y guardar' }));
     const sheet = await screen.findByRole('dialog', { name: 'Registrar el tiempo' });
     expect(within(sheet).getByText('Mediste 23 minutos de Leer.')).toBeInTheDocument();
     await user.click(within(sheet).getByRole('button', { name: 'Sumar un minuto' }));
@@ -206,7 +282,9 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
     expect(await screen.findByText('Registraste 24 minutos de Leer.')).toBeInTheDocument();
     // The time goes away with the run and its log shows in the times of the day.
     await waitFor(() => expect(screen.queryByRole('timer')).toBeNull());
-    expect(screen.getByRole('heading', { name: /^Tiempos de hoy · 24/ })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /^Tiempos de hoy · 24/ }),
+    ).toBeInTheDocument();
   });
 
   describe('what the day already has, in the stop sheet', () => {
@@ -232,8 +310,11 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
       await openRun({ local_date: startedOn });
       const { user } = renderStopwatch();
       // The progress of the panel shows that Today has loaded.
-      if (startedOn === localToday) await screen.findAllByText(`${String(total)} de 30 min`);
-      await user.click(await screen.findByRole('button', { name: 'Detener' }));
+      if (startedOn === localToday)
+        await within(await stopwatchWindow()).findByText(
+          new RegExp(`^${String(total)} min · mínimo 10 min · objetivo 30 min`),
+        );
+      await user.click(await screen.findByRole('button', { name: 'Terminar y guardar' }));
       return screen.findByRole('dialog', { name: 'Registrar el tiempo' });
     };
 
@@ -258,7 +339,7 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
   it('asks for the main value when the minutes are the extra unit', async () => {
     await openRun({ habit: guitar.id });
     const { user } = renderStopwatch();
-    await user.click(await screen.findByRole('button', { name: 'Detener' }));
+    await user.click(await screen.findByRole('button', { name: 'Terminar y guardar' }));
     const sheet = await screen.findByRole('dialog', { name: 'Registrar el tiempo' });
     await user.type(within(sheet).getByRole('textbox', { name: /Cantidad/ }), '3');
     await user.click(within(sheet).getByRole('button', { name: 'Noche' }));
@@ -275,12 +356,12 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
     });
   });
 
-  it('discards the run only after confirming', async () => {
+  it('leaves the run without saving only after the warning', async () => {
     await openRun();
     const { user } = renderStopwatch();
-    await user.click(await screen.findByRole('button', { name: 'Descartar' }));
-    const dialog = await screen.findByRole('alertdialog', { name: '¿Descartar el cronómetro?' });
-    await user.click(within(dialog).getByRole('button', { name: 'Descartar' }));
+    await user.click(await screen.findByRole('button', { name: 'Salir sin guardar' }));
+    const warning = await screen.findByRole('dialog', { name: '¿Salir sin guardar?' });
+    await user.click(within(warning).getByRole('button', { name: 'Salir y perder el tiempo' }));
     await waitFor(async () =>
       expect(await runEntries()).toEqual([expect.objectContaining({ status: 'discarded' })]),
     );
@@ -352,8 +433,11 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
       await logToday(read, 10);
       await openRun();
       const { user } = renderStopwatch();
-      expect(await screen.findByRole('heading', { name: /^Tiempos de hoy · 10/ })).toBeVisible();
-      await user.click(screen.getByRole('button', { name: 'Detener' }));
+      // The window hides the page from a screen reader.
+      expect(
+        await screen.findByRole('heading', { name: /^Tiempos de hoy · 10/, hidden: true }),
+      ).toBeVisible();
+      await user.click(await screen.findByRole('button', { name: 'Terminar y guardar' }));
       const sheet = await screen.findByRole('dialog', { name: 'Registrar el tiempo' });
       await user.click(within(sheet).getByRole('button', { name: 'Guardar' }));
       expect(
@@ -384,7 +468,7 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
     await db.habits.put(stretch);
     await openRun({ habit: stretch.id });
     const { user } = renderStopwatch();
-    await user.click(await screen.findByRole('button', { name: 'Detener' }));
+    await user.click(await screen.findByRole('button', { name: 'Terminar y guardar' }));
     const sheet = await screen.findByRole('dialog', { name: 'Registrar el tiempo' });
     expect(within(sheet).queryByRole('textbox', { name: /Cantidad/ })).toBeNull();
     await user.click(within(sheet).getByRole('button', { name: 'Guardar' }));
@@ -432,7 +516,10 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
           expect.objectContaining({ habit: read.id, status: 'running' }),
         ]),
       );
-      expect(await screen.findByRole('button', { name: 'Pausar' })).toBeInTheDocument();
+      // The dialog gives way to the window, which shows by itself.
+      const timing = await stopwatchWindow();
+      expect(await within(timing).findByRole('button', { name: 'Pausar' })).toBeInTheDocument();
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
     });
 
     it('narrows the habits by search, and says why a blocked one cannot be picked', async () => {
@@ -493,8 +580,8 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
       expect(await screen.findByText('Registraste 25 minutos de Guitarra.')).toBeInTheDocument();
     });
 
-    it('only logs minutes already done while a run is open', async () => {
-      await openRun();
+    it('only logs minutes already done while a run is open elsewhere', async () => {
+      await openRun({}, false);
       const { user } = renderStopwatch();
       const dialog = await openDialog(user);
       expect(within(dialog).getByRole('radio', { name: 'Medir ahora' })).toHaveAttribute(

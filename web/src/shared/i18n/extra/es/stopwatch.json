@@ -28,8 +28,8 @@
     "start": "Iniciar",
     "pause": "Pausar",
     "resume": "Reanudar",
-    "stop": "Detener",
-    "discard": "Descartar",
+    "stop": "Terminar y guardar",
+    "discard": "Salir sin guardar",
     "paused": "En pausa",
     "pickFirst": "Elige un hábito para empezar",
     "loggedToday": "Este hábito ya tiene su registro de hoy. Edítalo en Hoy.",
@@ -46,13 +46,6 @@
   "progress": {
     "label": "{{habit}} hoy",
     "text": "{{value}} de {{max}} {{unit}}"
-  },
-  "discardDialog": {
-    "title": "¿Descartar el cronómetro?",
-    "body": "El tiempo medido no se registra.",
-    "confirm": "Descartar",
-    "cancel": "Seguir midiendo",
-    "close": "Cerrar"
   },
   "stopSheet": {
     "title": "Registrar el tiempo",
@@ -83,19 +76,22 @@
   },
   "saved_one": "Registraste {{count}} minuto de {{habit}}.",
   "saved_other": "Registraste {{count}} minutos de {{habit}}.",
-  "discarded": "Descartaste el cronómetro.",
   "notification": {
     "body": "El cronómetro corre desde las {{time}}."
   },
-  "mini": {
-    "phase": "Cronómetro",
-    "paused": "En pausa",
-    "time": "{{elapsed}} medidos"
-  },
   "dialog": {
     "close": "Cerrar",
-    "keepsRunning": "Puedes cerrar esta ventana: el tiempo sigue contando.",
-    "other": "Ya estás midiendo {{running}}. Regístralo o descártalo antes de medir {{habit}}."
+    "other": "Ya estás midiendo {{running}} en otro dispositivo. Guárdalo o sal sin guardar antes de medir {{habit}}.",
+    "tabs": {
+      "label": "Partes de la ventana del cronómetro",
+      "time": "Cronómetro",
+      "day": "Hoy y reglas"
+    }
+  },
+  "elsewhere": {
+    "title": "Hay un cronómetro abierto en otro dispositivo",
+    "body": "Estás midiendo {{habit}}. Termínalo o sal de él para empezar otro aquí.",
+    "action": "Ver cronómetro"
   },
   "list": {
     "title": "Hábitos para medir"
@@ -126,8 +122,7 @@
   "card": {
     "pick": "Cronómetro",
     "view": "Ver cronómetro",
-    "hide": "Ocultar cronómetro",
-    "running": "Ya estás midiendo {{habit}}. Detenlo o descártalo primero."
+    "running": "Ya estás midiendo {{habit}} en otro dispositivo. Termínalo primero."
   },
   "register": {
     "title": "Registrar tiempo",

@@ -1,10 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback } from 'react';
-import { closeLocalNotification } from '@/features/notifications/local-notifications';
+import { forgetRun, markStartedHere, saveRun } from '@/features/stopwatch/open-run';
 import {
   elapsedSeconds,
-  isOpen,
   isTimed,
   measuredMinutes,
   pausedSecondsAt,
@@ -15,14 +14,9 @@ import { newLog, type Today, withTotal } from '@/features/today/use-today';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
 import { db } from '@/shared/offline/db';
-import { writeLocal } from '@/shared/offline/outbox';
 
 type Habit = components['schemas']['Habit'];
-type StopwatchRunSync = components['schemas']['StopwatchRunSync'];
 type Moment = components['schemas']['Moment'];
-
-/** The tag of the local notification of a running stopwatch, so a stop or discard removes it. */
-export const STOPWATCH_NOTIFICATION = 'kairo-stopwatch';
 
 /** What the stop sheet confirms (flow 09, step 4). */
 export interface StopInput {
@@ -31,15 +25,6 @@ export interface StopInput {
   value: number | null;
   moment: Moment | null;
   note: string;
-}
-
-/** The open run of this person, from this device or pulled from another; undefined while it loads. */
-export function useOpenRun(): StopwatchRun | null | undefined {
-  return useLiveQuery(
-    async () => (await db.stopwatch_runs.filter(isOpen).first()) ?? null,
-    [],
-    undefined,
-  );
 }
 
 /** The habits the stopwatch times (flow 09, step 1), in the order the person keeps them. */
@@ -52,6 +37,11 @@ export function useTimedHabits(): Habit[] | undefined {
     [],
     undefined,
   );
+}
+
+/** The habit of a run, also when it cannot be timed any more. */
+export function useHabitOf(run: StopwatchRun | null | undefined): Habit | undefined {
+  return useLiveQuery(async () => (run ? await db.habits.get(run.habit) : undefined), [run?.habit]);
 }
 
 /** Whether a habit that takes one log a day already has one on `date` (decision 2). */
@@ -70,28 +60,8 @@ export function useLoggedOn(habit: Habit | undefined, date: string | undefined):
   );
 }
 
-function syncState(run: StopwatchRun, extra: Partial<StopwatchRunSync> = {}): StopwatchRunSync {
-  return {
-    id: run.id,
-    habit: run.habit,
-    local_date: run.local_date,
-    started_at: run.started_at,
-    paused_at: run.paused_at,
-    paused_seconds: run.paused_seconds,
-    status: run.status,
-    stopped_at: run.stopped_at,
-    confirmed_minutes: run.confirmed_minutes,
-    updated_at: run.updated_at,
-    ...extra,
-  };
-}
-
-function save(run: StopwatchRun, extra?: Partial<StopwatchRunSync>) {
-  return writeLocal('stopwatch_run', 'upsert', run, syncState(run, extra));
-}
-
 /**
- * Start, pause, resume, stop and discard (flow 09). Every change goes to Dexie and the outbox
+ * Start, pause, resume and stop (flow 09). Every change goes to Dexie and the outbox
  * with the device instants, so the run keeps its time and its state offline (R13).
  */
 export function useStopwatchActions() {
@@ -114,18 +84,20 @@ export function useStopwatchActions() {
       created_at: now,
       updated_at: now,
     };
-    await save(run);
+    // Marked first, so the run locks this device from its first instant.
+    await markStartedHere(run.id);
+    await saveRun(run);
     return run;
   }, []);
 
   const pause = useCallback(async (run: StopwatchRun) => {
     const now = new Date().toISOString();
-    await save({ ...run, status: 'paused', paused_at: now, updated_at: now });
+    await saveRun({ ...run, status: 'paused', paused_at: now, updated_at: now });
   }, []);
 
   const resume = useCallback(async (run: StopwatchRun) => {
     const now = Date.now();
-    await save({
+    await saveRun({
       ...run,
       status: 'running',
       paused_seconds: pausedSecondsAt(run, now),
@@ -161,7 +133,7 @@ export function useStopwatchActions() {
       closed.log = log.id;
       // The log is not queued on its own: the pushed stop creates it on the server (flow 09).
       await db.habit_logs.put(log);
-      await save(closed, {
+      await saveRun(closed, {
         log_id: log.id,
         value: minutesAreValue ? null : input.value,
         moment: input.moment,
@@ -174,23 +146,11 @@ export function useStopwatchActions() {
             )
           : today,
       );
-      void closeLocalNotification(STOPWATCH_NOTIFICATION);
+      await forgetRun();
       return log;
     },
     [client],
   );
 
-  const discard = useCallback(async (run: StopwatchRun) => {
-    const now = Date.now();
-    await save({
-      ...run,
-      status: 'discarded',
-      paused_seconds: pausedSecondsAt(run, now),
-      paused_at: null,
-      updated_at: new Date(now).toISOString(),
-    });
-    void closeLocalNotification(STOPWATCH_NOTIFICATION);
-  }, []);
-
-  return { start, pause, resume, stop, discard };
+  return { start, pause, resume, stop };
 }

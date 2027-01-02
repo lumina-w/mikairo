@@ -10,22 +10,23 @@ interface TimerDialogStore {
   target: TimerTarget | null;
   /** What had the focus when it opened, to give it back. */
   opener: HTMLElement | null;
-  show: (target: TimerTarget) => void;
+  /** `opener` is for a control that closes with its own dialog; the focused one by default. */
+  show: (target: TimerTarget, opener?: HTMLElement | null) => void;
   close: () => void;
 }
 
 /**
- * The stopwatch or focus session open over Today (flows 09 and 16), for the cards, the detail and
- * the blocks to open and the page to draw. The time itself lives in Dexie and in the session
- * store, so closing the dialog stops nothing.
+ * The stopwatch or focus session to open over the page (flows 09 and 16), for the cards, the
+ * detail and the blocks to ask for. The shell draws the stopwatch and the page draws the session.
  */
 export const useTimerDialog = create<TimerDialogStore>((set) => ({
   target: null,
   opener: null,
-  show: (target) =>
+  show: (target, opener) =>
     set({
       target,
-      opener: document.activeElement instanceof HTMLElement ? document.activeElement : null,
+      opener:
+        opener ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null),
     }),
   close: () => set({ target: null }),
 }));

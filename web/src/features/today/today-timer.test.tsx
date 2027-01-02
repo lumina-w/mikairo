@@ -3,6 +3,7 @@ import { HttpResponse } from 'msw';
 import { useLocation } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
+import { ShellStopwatch } from '@/app/layout/shell-stopwatch';
 import { useSessionStore } from '@/features/sessions/session-store';
 import { addSessionToToday } from '@/features/today/session-in-today';
 import { useTimerDialog } from '@/features/today/timer-dialog';
@@ -51,6 +52,7 @@ const show = () =>
   renderUi(
     <>
       <TodayPage />
+      <ShellStopwatch />
       <Path />
     </>,
     { route: '/today' },
@@ -111,13 +113,13 @@ describe('timing from Today (flow 08)', { timeout: 20000 }, () => {
     expect(screen.getByTestId('path')).toHaveTextContent('/today');
   });
 
-  it('closes when the page goes away', async () => {
+  it('closes one that has not started when the page goes away', async () => {
     const view = show();
     await screen.findByRole('heading', { level: 1, name: 'Hoy' });
     await waitFor(() => expect(screen.getAllByText('Leer').length).toBeGreaterThan(0));
     act(() => useTimerDialog.getState().show({ kind: 'stopwatch', habit: read.habit }));
     view.unmount();
-    expect(useTimerDialog.getState().target).toBeNull();
+    await waitFor(() => expect(useTimerDialog.getState().target).toBeNull());
   });
 });
 

@@ -1,5 +1,6 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useTimerLockStore } from '@/app/layout/timer-lock-store';
 import { UpdatePrompt } from '@/app/layout/update-prompt';
 import { useSessionStore } from '@/features/sessions/session-store';
 import { renderUi } from '@/test/render';
@@ -37,6 +38,16 @@ describe('UpdatePrompt', () => {
     expect(update).toHaveAccessibleDescription('Se actualizará al terminar tu sesión de enfoque.');
     await user.click(update);
     expect(updateServiceWorker).not.toHaveBeenCalled();
+  });
+
+  it('waits while a timer locks the app', () => {
+    useTimerLockStore.setState({
+      timers: { run: { startedAt: new Date().toISOString(), leave: () => Promise.resolve() } },
+    });
+    renderUi(<UpdatePrompt />);
+    expect(screen.queryByRole('region', { name: 'Hay una versión nueva' })).toBeNull();
+    act(() => useTimerLockStore.setState({ timers: {} }));
+    expect(screen.getByRole('region', { name: 'Hay una versión nueva' })).toBeInTheDocument();
   });
 
   it('goes away on Later', async () => {

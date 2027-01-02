@@ -4,11 +4,13 @@ import { type ComponentProps, lazy, Suspense, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { isCurrent } from '@/app/layout/nav-current';
+import { askToLeave, isTimerLocked } from '@/app/layout/timer-lock-store';
 import { shellAlert } from '@/app/layout/shell-alert';
 import { useChooseTheme } from '@/app/layout/use-choose-theme';
 import type { ThemePreference } from '@/app/theme';
 import { type User, useMe, useUpdateMe } from '@/features/account/use-me';
 import { shownName } from '@/features/account/shown-name';
+import { runSync } from '@/shared/offline/sync-engine';
 
 const LogoutDialog = lazy(() =>
   import('@/features/auth/logout-dialog').then((m) => ({ default: m.LogoutDialog })),
@@ -60,6 +62,16 @@ function Account({ user }: { user: User }) {
   const themeLabel = useId();
   const { locale, theme } = user;
   const name = shownName(user);
+
+  const signOut = () => {
+    const timing = isTimerLocked();
+    askToLeave({
+      onLeft: () => {
+        // Signing out empties the device, so the end of the timer goes to the server first.
+        void (timing ? runSync() : Promise.resolve()).then(() => setLeaving(true));
+      },
+    });
+  };
 
   const changeLocale = (next: 'es' | 'en') => {
     const previous = locale;
@@ -115,7 +127,7 @@ function Account({ user }: { user: User }) {
             current: isCurrent(pathname, '/settings'),
           },
         ]}
-        signOut={{ label: t('settings:profile.signOut'), onSelect: () => setLeaving(true) }}
+        signOut={{ label: t('settings:profile.signOut'), onSelect: signOut }}
       >
         <LanguageSwitch
           label={t('settings:preferences.language')}

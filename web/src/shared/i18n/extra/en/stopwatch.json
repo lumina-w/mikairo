@@ -28,8 +28,8 @@
     "start": "Start",
     "pause": "Pause",
     "resume": "Resume",
-    "stop": "Stop",
-    "discard": "Discard",
+    "stop": "Finish and save",
+    "discard": "Leave without saving",
     "paused": "Paused",
     "pickFirst": "Pick a habit to start",
     "loggedToday": "This habit already has today's log. Edit it on Today.",
@@ -46,13 +46,6 @@
   "progress": {
     "label": "{{habit}} today",
     "text": "{{value}} of {{max}} {{unit}}"
-  },
-  "discardDialog": {
-    "title": "Discard the stopwatch?",
-    "body": "The time measured is not logged.",
-    "confirm": "Discard",
-    "cancel": "Keep timing",
-    "close": "Close"
   },
   "stopSheet": {
     "title": "Log the time",
@@ -83,19 +76,22 @@
   },
   "saved_one": "You logged {{count}} minute of {{habit}}.",
   "saved_other": "You logged {{count}} minutes of {{habit}}.",
-  "discarded": "You discarded the stopwatch.",
   "notification": {
     "body": "The stopwatch is running since {{time}}."
   },
-  "mini": {
-    "phase": "Stopwatch",
-    "paused": "Paused",
-    "time": "{{elapsed}} timed"
-  },
   "dialog": {
     "close": "Close",
-    "keepsRunning": "You can close this window: the time keeps counting.",
-    "other": "You are already timing {{running}}. Log it or discard it before timing {{habit}}."
+    "other": "You are already timing {{running}} on another device. Save it or leave it before timing {{habit}}.",
+    "tabs": {
+      "label": "Parts of the stopwatch window",
+      "time": "Stopwatch",
+      "day": "Today and rules"
+    }
+  },
+  "elsewhere": {
+    "title": "A stopwatch is open on another device",
+    "body": "You are timing {{habit}}. Finish it or leave it to start another one here.",
+    "action": "See stopwatch"
   },
   "list": {
     "title": "Habits to time"
@@ -126,8 +122,7 @@
   "card": {
     "pick": "Stopwatch",
     "view": "See stopwatch",
-    "hide": "Hide stopwatch",
-    "running": "You are already timing {{habit}}. Stop or discard it first."
+    "running": "You are already timing {{habit}} on another device. Finish it first."
   },
   "register": {
     "title": "Log time",

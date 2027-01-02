@@ -1,4 +1,5 @@
 import {
+  Banner,
   Button,
   EmptyState,
   HabitCardSkeleton,
@@ -8,8 +9,8 @@ import {
   Tabs,
   toast,
 } from '@mikairo/ui';
-import { ArrowUp, Plus, Timer, X } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { Plus, Timer } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { MainPage } from '@/app/layout/main-page';
@@ -18,6 +19,7 @@ import { useWeek } from '@/features/calendar/use-week';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
 import { disabledBy } from '@/features/stopwatch/disabled-by';
+import { useOpenRun, useRunHere } from '@/features/stopwatch/open-run';
 import { RegisterTimeDialog } from '@/features/stopwatch/register-time-dialog';
 import { startBlock } from '@/features/stopwatch/start-block';
 import { StopwatchSummary } from '@/features/stopwatch/stopwatch-summary';
@@ -26,8 +28,9 @@ import { TimeHistory } from '@/features/stopwatch/time-history';
 import { timedLogsOf, totalMinutes } from '@/features/stopwatch/timed-logs';
 import { TodayTimes } from '@/features/stopwatch/today-times';
 import { usePastTimes } from '@/features/stopwatch/use-past-times';
-import { useTimedHabits } from '@/features/stopwatch/use-stopwatch';
-import { useStopwatchRun } from '@/features/stopwatch/use-stopwatch-run';
+import { useStartRun } from '@/features/stopwatch/use-start-run';
+import { useHabitOf, useTimedHabits } from '@/features/stopwatch/use-stopwatch';
+import { useTimerDialog } from '@/features/today/timer-dialog';
 import { TodayHabitCard } from '@/features/today/today-habit-card';
 import { type HabitsView, TodayHabits } from '@/features/today/today-habits';
 import { TodayLogSheet } from '@/features/today/today-log-sheet';
@@ -48,10 +51,10 @@ const TABS = ['stopwatch', 'past'] as const;
 /**
  * The stopwatch (flow 09), in two tabs: Stopwatch and History (`?view=past`), the times of the days
  * before. The first has the sum of the day, the free habits counted in minutes by area and
- * category, as Today shows them, and the times of today. The time shows only for a picked habit or
- * an open run, over the list. "Log time" picks the habit in a dialog and times it or logs minutes
- * already done. The run lives in Dexie and the outbox, so it keeps its time with the app closed or
- * offline.
+ * category, as Today shows them, and the times of today. The time itself shows in the window of the
+ * shell: the button of a habit opens it, and so does `?habit=`. "Log time" picks the habit in a
+ * dialog and times it or logs minutes already done. A run started on another device shows as a
+ * notice, and no other can start.
  */
 export function StopwatchPage() {
   const { t, i18n } = useTranslation(['stopwatch', 'today', 'onboarding']);
@@ -69,29 +72,30 @@ export function StopwatchPage() {
   const { logServing, removeLog, saveLog } = useLogActions(localToday);
   const habits = useTimedHabits();
   const past = usePastTimes(localToday);
-  const [picked, setPicked] = useState<string | undefined>(params.get('habit') ?? undefined);
   const [registering, setRegistering] = useState(false);
   const [sheetFor, setSheetFor] = useState<TodayHabit | null>(null);
-  const timerId = useId();
-  const [asked, setAsked] = useState(0);
-  const clear = () => setPicked(undefined);
-  const {
-    run,
-    habit: timed,
-    start,
-    panel,
-    overlays,
-  } = useStopwatchRun({
-    picked: habits?.find((item) => item.id === picked),
-    onSaved: clear,
-    onDiscarded: clear,
-  });
+  const registerButton = useRef<HTMLButtonElement>(null);
+  const run = useOpenRun();
+  const here = useRunHere();
+  const timed = useHabitOf(run);
+  const start = useStartRun();
+  const showTimer = useTimerDialog((store) => store.show);
 
-  // The time is over the list: a habit picked further down brings the person to its first button.
+  // The habit of the address opens its window once; the address then lets it go.
+  const asked = params.get('habit');
+  const askedHabit = habits?.find((habit) => habit.id === asked);
   useEffect(() => {
-    if (asked > 0) document.getElementById(timerId)?.querySelector('button')?.focus();
-  }, [asked, timerId]);
-  const goToTimer = () => setAsked((count) => count + 1);
+    if (!askedHabit) return;
+    showTimer({ kind: 'stopwatch', habit: askedHabit });
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete('habit');
+        return next;
+      },
+      { replace: true },
+    );
+  }, [askedHabit, setParams, showTimer]);
 
   const goTo = (next: string) => {
     const moved = new URLSearchParams(params);
@@ -168,26 +172,18 @@ export function StopwatchPage() {
 
   const actionOf = ({ habit }: TodayHabit, view: HabitsView) => {
     const measuring = run?.habit === habit.id;
-    const open = !run && picked === habit.id;
-    const label = t(measuring ? 'card.view' : open ? 'card.hide' : 'card.pick');
-    const reason = measuring || open ? undefined : (running ?? blockOf(habit));
-    const variant = measuring || open ? 'secondary' : 'primary';
+    const label = t(measuring ? 'card.view' : 'card.pick');
+    const reason = measuring ? undefined : (running ?? blockOf(habit));
+    const variant = measuring ? 'secondary' : 'primary';
     const button = (
       <Button
         type="button"
         size="sm"
         variant={variant}
         fullWidth={view === 'list'}
-        icon={measuring ? ArrowUp : open ? X : Timer}
+        icon={Timer}
         aria-label={t('today:card.actionOf', { action: label, habit: habit.title })}
-        onClick={() => {
-          if (open) {
-            clear();
-            return;
-          }
-          if (!measuring) setPicked(habit.id);
-          goToTimer();
-        }}
+        onClick={() => showTimer({ kind: 'stopwatch', habit })}
         {...disabledBy(reason)}
       >
         {label}
@@ -205,7 +201,6 @@ export function StopwatchPage() {
   ) : (
     <Stack gap={6}>
       <StopwatchSummary items={items} minutes={totalMinutes(times)} known={data !== undefined} />
-      {run || timed ? <Stack id={timerId}>{panel}</Stack> : null}
       <TodayHabits
         id="timed"
         title={t('list.title')}
@@ -239,17 +234,13 @@ export function StopwatchPage() {
     </Stack>
   );
   const history = (
-    <Stack gap={6}>
-      {/* The shell hides its small timer on this page, so an open run shows in both tabs. */}
-      {run ? <Stack>{panel}</Stack> : null}
-      <TimeHistory
-        times={past}
-        branches={branches}
-        timeZone={timeZone}
-        saveLog={saveLog}
-        removeLog={removeLog}
-      />
-    </Stack>
+    <TimeHistory
+      times={past}
+      branches={branches}
+      timeZone={timeZone}
+      saveLog={saveLog}
+      removeLog={removeLog}
+    />
   );
 
   return (
@@ -258,31 +249,65 @@ export function StopwatchPage() {
       description={t('page.description')}
       actions={
         nothingToTime ? null : (
-          <Button type="button" icon={Plus} onClick={() => setRegistering(true)}>
+          <Button
+            ref={registerButton}
+            type="button"
+            icon={Plus}
+            onClick={() => setRegistering(true)}
+          >
             {t('register.title')}
           </Button>
         )
       }
     >
-      <Tabs
-        aria-label={t('tabs')}
-        invalidLabel={t('tabsInvalid')}
-        value={tab}
-        onValueChange={goTo}
-        items={TABS.map((item) => ({
-          value: item,
-          label: t(`views.${item}`),
-          panel: item === tab ? (tab === 'past' ? history : measure) : null,
-        }))}
-      />
-      {overlays}
+      <Stack gap={4}>
+        {run && here === null ? (
+          <Banner
+            tone="info"
+            title={t('elsewhere.title')}
+            action={
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                icon={Timer}
+                onClick={() =>
+                  showTimer({
+                    kind: 'stopwatch',
+                    habit: { id: run.habit, title: timed?.title ?? '' },
+                  })
+                }
+              >
+                {t('elsewhere.action')}
+              </Button>
+            }
+          >
+            {t('elsewhere.body', { habit: timed?.title ?? '' })}
+          </Banner>
+        ) : null}
+        <Tabs
+          aria-label={t('tabs')}
+          invalidLabel={t('tabsInvalid')}
+          value={tab}
+          onValueChange={goTo}
+          items={TABS.map((item) => ({
+            value: item,
+            label: t(`views.${item}`),
+            panel: item === tab ? (tab === 'past' ? history : measure) : null,
+          }))}
+        />
+      </Stack>
       {registering ? (
         <RegisterTimeDialog
           habits={habits}
           branches={branches}
           blockOf={blockOf}
           running={running}
-          onStart={start}
+          onStart={async (habit) => {
+            await start(habit);
+            // The dialog closes with its button, so the focus goes back to the one that opened it.
+            showTimer({ kind: 'stopwatch', habit }, registerButton.current);
+          }}
           onLog={async (habit, { minutes, value, moment, note }) => {
             const item = items.find((entry) => entry.habit.id === habit.id);
             if (!item) return;

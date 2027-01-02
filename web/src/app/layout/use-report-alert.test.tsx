@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -8,6 +8,7 @@ import { http } from '@/mocks/http';
 import type { components } from '@/shared/api/schema.gen';
 import { db } from '@/shared/offline/db';
 import { setupMockServer } from '@/test/msw';
+import { useTimerLockStore } from '@/app/layout/timer-lock-store';
 import { useReportAlert } from '@/app/layout/use-report-alert';
 
 const server = setupMockServer();
@@ -58,6 +59,21 @@ describe('useReportAlert (local report alert, flow 17 decision 7)', () => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
     await db.ui_state.clear();
+  });
+
+  it('waits for the end of the timer that locks the app', async () => {
+    vi.useFakeTimers({ now: MONDAY_0930, toFake: ['Date'] });
+    const { shown } = stubNotifications('granted');
+    useTimerLockStore.setState({
+      timers: { run: { startedAt: new Date().toISOString(), leave: () => Promise.resolve() } },
+    });
+    const served = accountServed();
+    renderHook(() => useReportAlert(), { wrapper });
+    await served;
+    await act(settle);
+    expect(shown).not.toHaveBeenCalled();
+    act(() => useTimerLockStore.setState({ timers: {} }));
+    await waitFor(() => expect(shown).toHaveBeenCalledWith('Tu reporte está listo', WEEK_BODY));
   });
 
   it('announces the closed week once per device at 09:00 on the first day of the week', async () => {

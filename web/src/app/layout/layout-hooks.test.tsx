@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { i18n } from '@/shared/i18n/i18n';
 import { setupMockServer } from '@/test/msw';
 import { useAccountPreferences } from '@/app/layout/use-account-preferences';
+import { releaseNotices, useTimerLockStore } from '@/app/layout/timer-lock-store';
 import { useRejectedChanges } from '@/app/layout/use-rejected-changes';
 import { useAchievedObjectives } from '@/app/layout/use-achieved-objectives';
 import { CHANGE_REJECTED, OBJECTIVE_ACHIEVED } from '@/shared/offline/sync-engine';
@@ -35,6 +36,31 @@ describe('layout hooks', () => {
     renderHook(() => useRejectedChanges());
     act(() => void window.dispatchEvent(new CustomEvent(CHANGE_REJECTED, { detail })));
     expect(await screen.findByText(message)).toBeInTheDocument();
+  });
+
+  it('keeps a refused change for the end of the timer that locks the app', async () => {
+    dismissToast();
+    useTimerLockStore.setState({
+      timers: { run: { startedAt: new Date().toISOString(), leave: () => Promise.resolve() } },
+    });
+    render(<Toaster label="Notificaciones" />);
+    renderHook(() => useRejectedChanges());
+    const refuse = (entity: string) =>
+      act(
+        () =>
+          void window.dispatchEvent(
+            new CustomEvent(CHANGE_REJECTED, { detail: { entity, code: 'validation_error' } }),
+          ),
+      );
+    refuse('habit_log');
+    refuse('stopwatch_run');
+    expect(await screen.findByText(/No pudimos guardar el cronómetro/)).toBeInTheDocument();
+    expect(screen.queryByText(/uno de tus cambios/)).toBeNull();
+    act(() => {
+      useTimerLockStore.setState({ timers: {} });
+      releaseNotices();
+    });
+    expect(await screen.findByText(/uno de tus cambios/)).toBeInTheDocument();
   });
 
   it('says that a record achieved an objective', async () => {

@@ -1,14 +1,6 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { useTimerDialog } from '@/features/today/timer-dialog';
 import { i18n } from '@/shared/i18n/i18n';
-
-const StopwatchDialog = lazy(async () => {
-  const [module] = await Promise.all([
-    import('@/features/stopwatch/stopwatch-dialog'),
-    i18n.loadNamespaces(['stopwatch', 'today', 'onboarding']),
-  ]);
-  return { default: module.StopwatchDialog };
-});
 
 const SessionDialog = lazy(async () => {
   const [module] = await Promise.all([
@@ -18,24 +10,34 @@ const SessionDialog = lazy(async () => {
   return { default: module.SessionDialog };
 });
 
-/** The stopwatch or the focus session over Today, without leaving the page (flow 08). */
+/**
+ * The focus session over the page, without leaving it (flow 08). The shell draws the stopwatch,
+ * which outlives the page once it runs; leaving the page closes one that has not started.
+ */
 export function TodayTimer() {
   const target = useTimerDialog((store) => store.target);
   const close = useTimerDialog((store) => store.close);
-  // Leaving Today closes it; the time goes on.
-  useEffect(() => close, [close]);
+  const session = target?.kind === 'session' ? target : null;
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      const { target: left } = useTimerDialog.getState();
+      // StrictMode mounts it twice, which is not leaving.
+      queueMicrotask(() => {
+        if (!mounted.current && useTimerDialog.getState().target === left) close();
+      });
+    };
+  }, [close]);
   // Its dialog steps aside for a sheet and forgets where the focus was.
   useEffect(() => {
-    if (!target) useTimerDialog.getState().opener?.focus();
-  }, [target]);
-  if (!target) return null;
+    if (!session) useTimerDialog.getState().opener?.focus();
+  }, [session]);
+  if (!session) return null;
   return (
     <Suspense fallback={null}>
-      {target.kind === 'stopwatch' ? (
-        <StopwatchDialog habit={target.habit} onClose={close} />
-      ) : (
-        <SessionDialog habits={target.habits} onClose={close} />
-      )}
+      <SessionDialog habits={session.habits} onClose={close} />
     </Suspense>
   );
 }

@@ -1,8 +1,13 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HeaderAccount } from '@/app/layout/header-account';
 import { shellAlert, useShellAlert } from '@/app/layout/shell-alert';
+import { TimerLock } from '@/app/layout/timer-lock';
+import { useTimerLockStore } from '@/app/layout/timer-lock-store';
 import type { User } from '@/features/account/use-me';
 import { example } from '@/mocks/examples';
 import { http, problem } from '@/mocks/http';
@@ -22,6 +27,7 @@ beforeEach(() => {
 afterEach(async () => {
   useSyncStore.getState().set({ state: 'synced', pendingCount: 0 });
   shellAlert.clear();
+  useTimerLockStore.setState({ timers: {}, question: null });
   await i18n.changeLanguage('es');
 });
 
@@ -75,5 +81,40 @@ describe('account menu of the header', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     expect(mockSession.signedIn).toBe(true);
+  });
+
+  it('asks about an open timer before signing out', async () => {
+    account();
+    const leave = vi.fn(() => {
+      useTimerLockStore.setState({ timers: {} });
+      return Promise.resolve();
+    });
+    useTimerLockStore.setState({
+      timers: { run: { startedAt: new Date(Date.now() - 600_000).toISOString(), leave } },
+    });
+    const router = createMemoryRouter([
+      {
+        path: '/',
+        element: (
+          <>
+            <HeaderAccount />
+            <TimerLock />
+          </>
+        ),
+      },
+    ]);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /^Cuenta de / }));
+    await user.click(await screen.findByRole('button', { name: 'Cerrar sesión' }));
+    const warning = await screen.findByRole('dialog', { name: '¿Salir sin guardar?' });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    await user.click(within(warning).getByRole('button', { name: 'Salir y perder el tiempo' }));
+    expect(await screen.findByRole('alertdialog', { name: '¿Cerrar sesión?' })).toBeInTheDocument();
+    expect(leave).toHaveBeenCalledOnce();
   });
 });

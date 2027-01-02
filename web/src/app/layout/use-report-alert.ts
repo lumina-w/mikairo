@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNoticesHeld } from '@/app/layout/timer-lock-store';
 import { useMe } from '@/features/account/use-me';
 import {
   alertEnabled,
@@ -21,18 +22,20 @@ const MAX_DELAY_MS = 2 ** 31 - 1;
  * time on the first day of a new week, month, quarter or year, when
  * `notify_reports` is on and the browser allows notifications. It is checked when the app opens
  * or becomes visible and at the computed instant while it stays open (no
- * server push in the MVP, so a closed app shows nothing).
+ * server push in the MVP, so a closed app shows nothing). It waits while a timer
+ * locks the app.
  */
 export function useReportAlert(): void {
   const me = useMe();
   const { t } = useTranslation('common');
+  const held = useNoticesHeld();
   const user = me.data;
   const enabled = alertEnabled(user, 'notify_reports');
   const timeZone = user?.timezone;
   const weekRule = weekRuleOf(user);
 
   useEffect(() => {
-    if (!enabled || !timeZone) return;
+    if (held || !enabled || !timeZone) return;
     let timer: number | undefined;
     let cancelled = false;
 
@@ -70,5 +73,5 @@ export function useReportAlert(): void {
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [enabled, timeZone, weekRule, t]);
+  }, [held, enabled, timeZone, weekRule, t]);
 }

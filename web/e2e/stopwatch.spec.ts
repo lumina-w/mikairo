@@ -7,21 +7,29 @@ test.describe('stopwatch (flow 09)', () => {
     await expect(page.getByRole('timer')).toBeHidden();
     await expectAccessible(page);
     await page.getByRole('button', { name: /^Cronómetro: Read/ }).click();
-    await page.getByRole('button', { name: 'Iniciar' }).click();
-    await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
+    const timing = page.getByRole('dialog', { name: 'Cronómetro' });
+    await timing.getByRole('button', { name: 'Iniciar' }).click();
+    await expect(timing.getByRole('button', { name: 'Pausar' })).toBeVisible();
     await expectAccessible(page);
 
-    // Away from its screen the run stays in the shell: floating below 768 px, in the header above.
+    // The run takes the whole app, on any address and after a reload.
     await page.goto('/today');
-    const timer = page.getByRole('link', { name: /Read/ });
-    await expect(timer).toBeVisible();
+    await expect(timing.getByRole('button', { name: 'Pausar' })).toBeVisible();
+    await timing.getByRole('tab', { name: 'Hoy y reglas' }).click();
     await expectAccessible(page);
-    await timer.click();
-    await expect(page).toHaveURL(/\/stopwatch$/);
+    await timing.getByRole('tab', { name: 'Cronómetro' }).click();
 
-    await page.getByRole('button', { name: 'Pausar' }).click();
-    await expect(page.getByRole('button', { name: 'Reanudar' })).toBeVisible();
-    await page.getByRole('button', { name: 'Detener' }).click();
+    // Leaving asks first, and going on changes nothing.
+    await page.keyboard.press('Escape');
+    const warning = page.getByRole('dialog', { name: '¿Salir sin guardar?' });
+    await expect(warning).toBeVisible();
+    await expectAccessible(page);
+    await warning.getByRole('button', { name: 'Seguir' }).click();
+    await expect(warning).toBeHidden();
+
+    await timing.getByRole('button', { name: 'Pausar' }).click();
+    await expect(timing.getByRole('button', { name: 'Reanudar' })).toBeVisible();
+    await timing.getByRole('button', { name: 'Terminar y guardar' }).click();
     const sheet = page.getByRole('dialog', { name: 'Registrar el tiempo' });
     await expect(sheet).toBeVisible();
     await expectAccessible(page);
@@ -29,7 +37,20 @@ test.describe('stopwatch (flow 09)', () => {
     await expect(sheet).toBeHidden();
     await expect(page.getByText('Registraste 1 minuto de Read.')).toBeVisible();
     await expect(page.getByRole('timer')).toBeHidden();
+    await page.goto('/stopwatch');
     await expect(page.getByRole('heading', { name: /^Tiempos de hoy/ })).toBeVisible();
+  });
+
+  test('loses the time of a run left from the warning', async ({ page }) => {
+    await page.goto('/stopwatch');
+    await page.getByRole('button', { name: /^Cronómetro: Read/ }).click();
+    await page.getByRole('button', { name: 'Iniciar' }).click();
+    await page.getByRole('button', { name: 'Salir sin guardar' }).click();
+    const warning = page.getByRole('dialog', { name: '¿Salir sin guardar?' });
+    await expect(warning.getByText(/^Llevas menos de un minuto/)).toBeVisible();
+    await warning.getByRole('button', { name: 'Salir y perder el tiempo' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByText('Aún no has registrado tiempo hoy.')).toBeVisible();
   });
 
   test('keeps the history in a tab of its own, in the address', async ({ page }) => {

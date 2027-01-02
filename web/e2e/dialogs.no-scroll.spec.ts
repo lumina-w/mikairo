@@ -180,7 +180,7 @@ for (const lang of ['es', 'en'] as const) {
     await dialog.getByRole('button', { name: /^(Iniciar|Start)$/ }).click();
     await dialog.getByRole('button', { name: /^(Pausar|Pause)$/ }).waitFor();
     await fitsInEveryPart(page, 'stopwatch');
-    await dialog.getByRole('button', { name: /^(Detener|Stop).*/ }).click();
+    await dialog.getByRole('button', { name: /^(Terminar|Finish).*/ }).click();
     const save = dialogOf(page).getByRole('button', { name: /^(Guardar|Save|Registrar|Log).*/ });
     await save.waitFor();
     await fitsInEveryPart(page, 'stopwatch, log');

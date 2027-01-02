@@ -11,7 +11,8 @@ import { MilestoneQueue } from '@/app/layout/milestone-queue';
 import { SessionRunner, ShellMiniTimer } from '@/app/layout/session-runner';
 import { ShellStopwatch } from '@/app/layout/shell-stopwatch';
 import { useMiniTimerShown } from '@/app/layout/use-mini-timer-shown';
-import { useStopwatchShown } from '@/app/layout/use-stopwatch-shown';
+import { TimerLock } from '@/app/layout/timer-lock';
+import { useTimerLocked } from '@/app/layout/timer-lock-store';
 import { ShellAlertBanner } from '@/app/layout/shell-alert-banner';
 import { useToasterPlacement } from '@/app/layout/toaster-placement';
 import { SessionExpired } from '@/app/layout/session-expired';
@@ -34,9 +35,8 @@ export function AppShell() {
   useReportAlert();
   useHabitReminders();
   const navigate = useNavigate();
-  const focusTimer = useMiniTimerShown();
-  const stopwatchTimer = useStopwatchShown();
-  const miniTimer = focusTimer || stopwatchTimer;
+  const miniTimer = useMiniTimerShown();
+  const locked = useTimerLocked();
   const setToasterPlacement = useToasterPlacement((state) => state.setPlacement);
   const session = useSessionExpired();
 
@@ -61,28 +61,20 @@ export function AppShell() {
       header={
         <Header
           onSyncClick={() => void navigate('/settings/sync')}
-          miniTimer={
-            <>
-              <ShellMiniTimer placement="header" />
-              <ShellStopwatch placement="header" />
-            </>
-          }
+          miniTimer={<ShellMiniTimer placement="header" />}
         />
       }
       bottomNav={<AppBottomNav />}
-      miniTimer={
-        focusTimer ? (
-          <ShellMiniTimer placement="floating" />
-        ) : stopwatchTimer ? (
-          <ShellStopwatch placement="floating" />
-        ) : undefined
-      }
+      miniTimer={miniTimer ? <ShellMiniTimer placement="floating" /> : undefined}
       overlays={
         <>
-          <FormDialogHost />
+          {/* It blocks the navigation too, and the router takes one blocker at a time. */}
+          {locked ? null : <FormDialogHost />}
           <SessionRunner />
           <UpdatePrompt />
           <MilestoneQueue />
+          <ShellStopwatch />
+          <TimerLock />
         </>
       }
     >
