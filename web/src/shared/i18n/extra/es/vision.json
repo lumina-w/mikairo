@@ -104,7 +104,9 @@
     "allButDropped": "Sin descartados",
     "allOpen": "Abiertos",
     "chosen_one": "{{count}} elegido",
-    "chosen_other": "{{count}} elegidos"
+    "chosen_other": "{{count}} elegidos",
+    "active": "Filtros activos",
+    "remove": "Quitar el filtro {{filter}}"
   },
   "card": {
     "figure": "{{value}} de {{target}}",
@@ -406,11 +408,8 @@
     "current": "Ir al trimestre actual",
     "firstQuarter": "Es el primer trimestre del año.",
     "lastQuarter": "Es el último trimestre del año.",
-    "list": "Planes del trimestre",
     "failed": "No pudimos cargar el plan.",
     "empty": "Este trimestre aún no tiene objetivos.",
-    "withoutTitle": "Sin objetivo este trimestre",
-    "othersHint": "Lo que tus objetivos del año piden en este trimestre. No dan ni quitan monedas.",
     "allAbove": "Todos los de este trimestre ya son objetivos principales.",
     "time": {
       "range": "Del {{from}} al {{to}}: {{when}}",
@@ -421,12 +420,7 @@
       "left_other": "quedan {{count}} días",
       "create": "Puedes crear objetivos para este trimestre hasta el {{date}}."
     },
-    "add": "Añadir objetivo de un periodo",
-    "addHint": "Divide el objetivo para planear este trimestre",
-    "nothing": "Sin meta, tareas ni rutina",
-    "goal": "Meta, {{progress}}",
-    "late_one": "{{count}} atrasada",
-    "late_other": "{{count}} atrasadas",
+    "nothing": "Sin meta, tareas, hábitos ni rutina",
     "expects": "{{value}} de {{expected}} esperados",
     "ended": "Terminó en {{value}} de {{expected}}",
     "savings": "Ahorro",
@@ -440,7 +434,92 @@
       "not_started": "Aún no empieza",
       "complete": "Completo"
     },
-    "savingsOverdue": "Vencido"
+    "savingsOverdue": "Vencido",
+    "rowTitle": "{{period}}: {{what}}",
+    "have": "Llevas {{value}}",
+    "tasks": "{{done}} de {{total}} tareas hechas",
+    "lateTasks_one": "{{count}} tarea atrasada",
+    "lateTasks_other": "{{count}} tareas atrasadas",
+    "lateCount_one": "{{count}} atrasado",
+    "lateCount_other": "{{count}} atrasados",
+    "savingsLate": "Ahorro atrasado",
+    "none": "Nada este trimestre",
+    "missing": "Sin objetivo este trimestre",
+    "missingHalf": "En el semestre: {{what}}",
+    "addShort": "Añadir",
+    "addTo": "Añadir objetivo del trimestre: {{objective}}",
+    "open": "Ver su plan",
+    "months": "Meses de {{objective}}",
+    "actionsOf": "Más acciones: {{title}} ({{objective}})",
+    "collapseAll": "Plegar todo",
+    "expandAll": "Desplegar todo",
+    "main": {
+      "badge": "Objetivo principal",
+      "expected": "Hoy deberías llevar {{value}}",
+      "months": "Avance por mes",
+      "toCome": "Aún no",
+      "noGoal": "Sin objetivo",
+      "behind": "Atrasado",
+      "close": "Cerrar objetivo",
+      "failed": "No pudimos cargar los objetivos principales.",
+      "offline": "Necesitas conexión para ver aquí los objetivos principales. Los que vienen de un objetivo del año están marcados en la lista.",
+      "from": "Podrás hacerlo principal desde el {{date}}.",
+      "closed": "Solo se podía hasta el {{date}}, antes de que empezara el trimestre.",
+      "standing": {
+        "approved": "Logrado",
+        "archived": "Archivado",
+        "due": "Por cerrar",
+        "failed": "No logrado",
+        "minimum": "Mínimo alcanzado",
+        "notStarted": "Sin empezar",
+        "progress": "En curso",
+        "rescheduled": "Reprogramado",
+        "target": "Valor objetivo alcanzado"
+      }
+    },
+    "detail": {
+      "summary": "Resumen",
+      "progress": "Avance",
+      "expected": "Lo que esperas",
+      "current": "Lo que llevas",
+      "state": "Cómo va",
+      "dates": "Fechas",
+      "range": "Del {{from}} al {{to}}",
+      "half": "Objetivo del semestre",
+      "habits": "Hábitos",
+      "goals": "Metas"
+    },
+    "guide": {
+      "title": "Cómo leer el trimestre",
+      "intro": "Arriba están tus objetivos principales. Debajo, lo que cada objetivo del año pide en este trimestre, por área. Toca uno para ver su plan.",
+      "what": "Qué es",
+      "how": "Cómo funciona",
+      "main": {
+        "title": "Objetivo principal",
+        "body": "Hasta tres por trimestre. Son los únicos que dan o quitan monedas, y se eligen antes de que empiece."
+      },
+      "quarter": {
+        "title": "Objetivo del trimestre",
+        "body": "Lo que un objetivo del año debe tener listo al final del trimestre. No da ni quita monedas."
+      },
+      "month": {
+        "title": "Objetivo del mes",
+        "body": "Lo mismo para un mes. Está dentro de su trimestre, que se abre con su flecha."
+      },
+      "half": {
+        "title": "Objetivo del semestre",
+        "body": "Lo que esperas al final de la mitad del año. Está en el resumen de cada trimestre."
+      },
+      "progress": {
+        "title": "Porcentaje",
+        "body": "Lo que llevas de lo que esperas. El de un área es el promedio de sus objetivos de esta lista."
+      },
+      "notes": {
+        "order": "Primero va lo atrasado: tareas vencidas o ahorro por debajo de lo previsto.",
+        "missing": "Los que no piden nada en este trimestre van al final de su área, con Añadir.",
+        "filters": "Los filtros cambian la lista, no los objetivos principales."
+      }
+    }
   },
   "review": {
     "title": "Revisión del trimestre",

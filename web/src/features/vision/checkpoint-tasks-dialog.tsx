@@ -18,7 +18,7 @@ const PAGE_SIZE = 6;
 type Task = TaskList['tasks'][number];
 
 /** Some of the tasks, each with its day, a page at a time. */
-function TaskRows({
+export function TaskRows({
   tasks,
   label,
   none,

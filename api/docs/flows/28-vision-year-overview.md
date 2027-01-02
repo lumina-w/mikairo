@@ -70,24 +70,27 @@ First delivery, steps 1 to 6; second delivery, steps 7 and 8.
    with the way to add one. "Complete all" shows the missing ones an objective
    with a measure reaches, each with its proposed amount, to change, leave out
    and save at once. Without any, it does not show.
-5. **Areas.** In the Year view: the heading of each area says its progress
-   against the pace, and the areas without objectives are listed under the grid,
-   each with the way to add one.
+5. **Areas.** In the Year view: the line of each area has its percentage of each
+   quarter and of the year, the hint of the last one says its pace, and the
+   areas without objectives are listed under the table, each with the way to add
+   one.
 6. **Views.** Board, **Year** (new) and Quarter (the Plan of flow 26, renamed).
-   Year has one row per objective, grouped by area, with its progress against
-   the pace and a cell per quarter. A cell says what the checkpoint expects, or
-   how it ended against it, and its state; the half-year checkpoint shows under
-   the one of the quarter it ends in. "How to read the year", closed at first,
-   explains it. On a phone each objective lists its quarters one per line:
+   Year is a table like the one of Calendar: a row per objective, in areas that
+   open and close, a column per quarter and the total of the year. A cell has
+   the mark of its state over what it expects, or how it ended against it. Its
+   hint says how much is done and when the quarter ends; pressing it opens the
+   detail, with the one of the half-year and a link to the objective. Pressing a
+   percentage opens the objectives behind it. The info button explains how to
+   read the table and works out an example, and a legend names the marks:
 
    | Cell | Meaning |
    |---|---|
    | Reached or missed | The checkpoint closed |
    | In progress | Its quarter is open |
    | Pending | Its quarter has not opened |
-   | Empty | No checkpoint in that quarter |
+   | Dash | Nothing expected in that quarter |
 
-   The heading of each quarter counts its checkpoints, which shows a year loaded
+   The heading of each quarter counts its objectives, which shows a year loaded
    into one quarter, and opens the Quarter view. A row opens the summary of its
    objective, as the board, the Quarter view and "Needs a decision" do.
 7. **Projection.** The page of a measured objective says where it leads: "At
@@ -135,8 +138,17 @@ One reason per objective, the first that applies. Only objectives in progress.
 
 ### The year view
 
-- A half-year checkpoint shows in its last quarter, marked as half-year. If that
-  quarter has its own too, both show, the one of the quarter first.
+- A half-year checkpoint has no cell: it is in the detail of its last quarter.
+- **Percentage of a quarter:** with a number, the way from the start value to the
+  expected one, up or down, between 0 and 100, with the current value or the
+  final one once closed. Without a number, 100 when it is done; otherwise its
+  done tasks over all, or the progress of the goal it became.
+- An area and the line of every objective are the plain average of the objectives
+  that expect something in that quarter. Total averages their progress of the
+  year, the number of the cover.
+- Only objectives in progress and achieved count, and an achieved one counts 100.
+  A quarter counts from its first day; before it, and with nothing to count, the
+  percentage is blank. With filters on, only what is on screen counts.
 - It keeps the filters of area, type and status. Past years can be read.
 
 ### Projection
@@ -233,8 +245,8 @@ New columns in `vision`:
 - **Order on a phone:** cover, needs a decision, coming up, views. From a tablet on the order
   is the same, and the rows of "Needs a decision" and "Coming up" go in two
   columns.
-- **Year on a phone:** the title over its four cells, and areas that open and
-  close, so 40 objectives stay readable.
+- **Year on a phone:** the names stay in place, the quarters scroll inside the
+  card, and areas open and close, so 40 objectives stay readable.
 - **States:** no vision and no objectives (only the cover and the way to start),
   nothing started, past year (no decisions or dates to come), next year (only
   counts, dates and areas), and offline (the last answer read, without actions).

@@ -166,19 +166,23 @@ test.describe('plan the year (flow 21)', () => {
     await expect(page.getByRole('button', { name: 'Filtrar', exact: true })).toBeVisible();
   });
 
-  test('sees the plans of a quarter together and opens one', async ({ page }) => {
+  test('sees what each objective has in a quarter and opens one', async ({ page }) => {
     await page.goto('/vision?year=2027');
     await page.getByRole('tab', { name: 'Trimestre' }).click();
     await expect(page).toHaveURL(/view=plan&quarter=1/);
-    const list = page.getByRole('list', { name: 'Planes del trimestre' });
-    await expect(list.getByRole('heading', { name: 'Comprar una guitarra' })).toBeVisible();
+    const list = page.getByRole('region', { name: /^Otros objetivos del trimestre/ });
+    await expect(list.getByRole('link', { name: 'Comprar una guitarra' })).toBeVisible();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Filtrar' }).click();
     await expect(page.getByRole('dialog', { name: 'Filtrar objetivos' })).toBeVisible();
     await expectAccessible(page);
     await page.keyboard.press('Escape');
-    await list.getByRole('link', { name: /^Tareas/ }).click();
-    await expect(page).toHaveURL(/\/vision\/objectives\/.*\/checkpoints\//);
+    await list
+      .getByRole('button', { name: /^Primer trimestre: / })
+      .first()
+      .click();
+    await expect(page.getByRole('dialog', { name: /^Primer trimestre: / })).toBeVisible();
+    await expectAccessible(page);
   });
 });
 

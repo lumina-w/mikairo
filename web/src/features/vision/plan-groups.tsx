@@ -1,18 +1,8 @@
-import type { ObjectivePlanCardGroup, ObjectivePlanCardLine } from '@mikairo/ui';
-import {
-  CalendarRange,
-  CircleCheck,
-  CircleX,
-  Flag,
-  Hourglass,
-  ListChecks,
-  Lock,
-  Wallet,
-} from 'lucide-react';
+import type { ObjectivePlanCardGroup } from '@mikairo/ui';
+import { CircleCheck, CircleX, Hourglass, Lock, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { formatMoney } from '@/features/savings/savings-text';
-import { type PlanItem, PlanItemLink } from '@/features/vision/objective-link';
 import type { PlanEntry } from '@/features/vision/plan-summary';
 import { useVisionText } from '@/features/vision/vision-format';
 
@@ -55,60 +45,11 @@ export function usePlanGroups() {
     };
   };
 
-  const checkpointGroup = (
-    { objective }: PlanEntry,
-    { checkpoint, state, goal, tasks, routine_lists: lists }: PlanLine,
-    onOpen: (item: PlanItem) => void,
-  ): ObjectivePlanCardGroup => {
-    const page = `/vision/objectives/${objective.id}/checkpoints/${checkpoint.id}`;
-    const lines: ObjectivePlanCardLine[] = [
-      ...(goal
-        ? [
-            {
-              id: 'goal',
-              icon: Flag,
-              label: goal.title,
-              detail: t('plan.goal', { progress: text.percent(goal.progress_pct) }),
-              link: <PlanItemLink item={{ kind: 'goal', id: goal.id }} onOpen={onOpen} />,
-            },
-          ]
-        : []),
-      ...(tasks.total > 0
-        ? [
-            {
-              id: 'tasks',
-              icon: ListChecks,
-              label: t('checkpoint.tasks'),
-              detail: t('checkpoint.tasksDone', { done: tasks.done, total: tasks.total }),
-              ...(tasks.late > 0 ? { alert: t('plan.late', { count: tasks.late }) } : {}),
-              link: <Link to={goal ? `/goals/${goal.id}?tab=plan` : page} />,
-            },
-          ]
-        : []),
-      ...(lists > 0
-        ? [
-            {
-              id: 'routine',
-              icon: CalendarRange,
-              label: t('checkpoint.routine'),
-              detail: t('checkpoint.routineLists', { count: lists }),
-              link: <Link to={goal ? `/goals/${goal.id}?tab=plan` : `${page}/routine`} />,
-            },
-          ]
-        : []),
-    ];
-    return {
-      ...headOf(objective, checkpoint, state),
-      lines,
-      ...(state === 'open' ? { emptyLabel: t('plan.nothing') } : {}),
-    };
-  };
-
-  const savingsGroup = ({
-    objective,
-    savings,
-  }: Pick<PlanEntry, 'objective' | 'savings'>): ObjectivePlanCardGroup[] => {
-    if (!savings) return [];
+  /** What the savings of an objective ask for in the quarter, and what is wrong with them. */
+  const savingsOf = (
+    objective: PlanEntry['objective'],
+    savings: NonNullable<PlanEntry['savings']>,
+  ): { detail: string; alert?: string } => {
     const money = (value: number) => formatMoney(value, objective.currency ?? 'cop', i18n.language);
     const alert =
       savings.state === 'overdue'
@@ -116,25 +57,35 @@ export function usePlanGroups() {
         : savings.state === 'behind'
           ? t('plan.savingsBehind', { amount: money(Math.abs(savings.balance)) })
           : undefined;
-    return [
-      {
-        id: 'savings',
-        lines: [
-          {
-            id: 'savings',
-            icon: Wallet,
-            label: t('plan.savings'),
-            detail:
-              savings.pending > 0
-                ? t('plan.savingsPending', { amount: money(savings.pending) })
-                : t(`plan.savingsState.${savings.state}`),
-            ...(alert ? { alert } : {}),
-            link: <Link to={`/vision/objectives/${objective.id}`} />,
-          },
-        ],
-      },
-    ];
+    return {
+      detail:
+        savings.pending > 0
+          ? t('plan.savingsPending', { amount: money(savings.pending) })
+          : t(`plan.savingsState.${savings.state}`),
+      ...(alert ? { alert } : {}),
+    };
   };
 
-  return { headOf, checkpointGroup, savingsGroup };
+  const savingsGroup = ({
+    objective,
+    savings,
+  }: Pick<PlanEntry, 'objective' | 'savings'>): ObjectivePlanCardGroup[] =>
+    savings
+      ? [
+          {
+            id: 'savings',
+            lines: [
+              {
+                id: 'savings',
+                icon: Wallet,
+                label: t('plan.savings'),
+                ...savingsOf(objective, savings),
+                link: <Link to={`/vision/objectives/${objective.id}`} />,
+              },
+            ],
+          },
+        ]
+      : [];
+
+  return { headOf, savingsGroup, savingsOf };
 }

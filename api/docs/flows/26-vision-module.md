@@ -32,26 +32,30 @@ mobile. It replaces decision 6 of
 2. **Board.** What flow 21 built: the objectives with their image and progress.
 3. **Plan** (the view Quarter). One quarter at a time, the current one first. It
    starts with its dates, the days left or until it starts, and until when it
-   takes objectives. Then, the objectives of the quarter, up to 3, with their progress and the
-   objective of the year each is for (R34); one can be created there without an
-   objective of the year. Each list says whether it gives or takes coins. Below,
-   with the filter button in the row of its title, each objective with another checkpoint in that
-   quarter shows:
-   - its checkpoint: what it expects, what it has and its state;
-   - "Make it an objective of the quarter", ahead of the quarter (R34) and while
-     there is room;
-   - its tasks: done of the total, and the late ones;
-   - its routine: how many lists its typical week has;
-   - its savings: what this period asks for and whether it is ahead or behind.
-4. **Open one.** A goal opens its summary over the page. Each other line opens the
-   page it already has: the tasks, the routine or the savings plan. Only the objectives of the quarter are
-   created and recorded in this view.
+   takes main objectives. Then, the main objectives of the quarter, up to 3, as
+   cards (owner, 01-01-2027):
+   - the image of its objective of the year, or the colour and icon of its area;
+   - its title, why it matters and the objective of the year it is for (R34);
+   - its progress, what it should have today and the progress of each of its
+     three months: its monthly goals or, without them, the objective of the month;
+   - what is late, and the button to record it or to close it.
+
+   One can be created there without an objective of the year, while the quarter
+   takes them. Below, the other objectives of the quarter, by area and under
+   their objective of the year, each in one row: what it expects, its state,
+   what it has and what is late. Its months are inside it, closed at first.
+   Areas open and close, one by one or all at once.
+4. **Open one.** A row opens its plan over the page: a summary (progress, dates,
+   half-year, routine, savings), its tasks, its habits and its goals of the
+   months and weeks, with the link to its page. Its menu has "Make it a main
+   objective", "Add tasks" and "Edit"; what cannot be done yet is disabled and
+   says why. A main objective opens the summary of its goal.
 5. **Filter.** The filters of the board work in both views and are kept when
    changing from one to the other. In Plan the quarter comes from the selector,
    and there is one more filter: with tasks, with a routine or with savings.
-6. **What is missing.** An objective without a checkpoint in the quarter goes
-   in a group at the end, "Without a checkpoint this quarter", closed and with
-   how many there are, with a link to add one. An open checkpoint without any plan says so.
+6. **What is missing.** An objective with nothing of its own in the quarter goes
+   last in its area, with what it expects in the half-year and a button to add
+   it. An open one without any plan says so.
 
 ## What exists and what changes
 
@@ -98,11 +102,12 @@ are read from the goal.
   and `/savings/:planId`. Notices and saved links to the old addresses keep
   working.
 - **States:** no vision, a quarter without anything, no match for the filters,
-  offline (read only, from what was pulled to the device).
-- **Components:** the navigation, the tabs, the period navigator and the filter
-  sheet exist. One new `@mikairo/ui` component: an
-  **objective plan card**, with the objective, its checkpoint and one line per
-  plan.
+  offline (read only, from what was pulled to the device). The main objectives
+  need a connection: without it, or when they fail, their section says so and the
+  ones that come from a checkpoint stay in the list, marked as main.
+- **Components:** the main objectives are `MainObjectiveCard` and the rest a
+  `GroupedSection` of `ListRow`, all of `@mikairo/ui`. `ObjectivePlanCard` stays
+  in the review of the quarter (flow 25).
 
 ## Owner decisions
 
@@ -114,13 +119,16 @@ Approved on 28-12-2026:
 3. **Vision opens on Board,** and remembers the last view on the device.
 4. **Plan shows one quarter,** not the whole year: four quarters of up to 40
    objectives do not read well on a phone.
-5. **Half-year checkpoints** show in both of their quarters, marked as such.
+5. **Half-year checkpoints** belong to both of their quarters. Since 01-01-2027
+   they show in the plan of a row, not as a row of their own.
 6. **Only active objectives** by default, as on the board.
-7. **Plan only reads** what an objective of the year has. Ticking tasks and
-   contributing stay in Today and in each page. Since 31-12-2026 the objectives
-   of the quarter are created and recorded here (R34).
-8. **Order inside Plan:** late tasks or savings behind first, then by priority
-   and by deadline.
+7. **Plan only reads** the tasks, the routine and the savings. Ticking tasks and
+   contributing stay in Today and in each page. Since 31-12-2026 the main
+   objectives are created and recorded here (R34), and since 01-01-2027 the
+   objective of a quarter or a month is added and edited here.
+8. **Order inside Plan:** by area, as in the life tree. Inside an area, late tasks
+   or savings behind first, then by priority and by deadline, and last what has
+   nothing in the quarter.
 9. **Plans outside the vision** (a month or a week with its own tasks) do not
    show here; they are in Goals.
 10. **Old addresses** lead to the new ones and are not removed.
@@ -133,8 +141,10 @@ Approved on 28-12-2026:
 - `savings` adds up the plans that run in the quarter, with their numbers of
   today, and takes the state that most needs a look.
 - The screens are `web/src/features/vision/vision-page.tsx`, `vision-board.tsx`
-  and `vision-plan.tsx`. The view is remembered in `kairo.visionView` of the
+  and `vision-plan.tsx`, which joins `main-objectives.tsx` and `plan-list.tsx`.
+  `goals/quarter-goals.ts` finds the goals of a quarter by the `quarter` of each
+  goal or, when it has none, by its objective and its dates. The view is remembered in `kairo.visionView` of the
   device.
-- A checkpoint with only linked habits says "No goal, tasks or routine": the
-  habits are in the page of the objective.
-- The savings line opens the objective, which lists its plans.
+- A checkpoint with only linked habits counts as planned: its habits are in its
+  plan.
+- The savings of a plan open the objective, which lists its plans.

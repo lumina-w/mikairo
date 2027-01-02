@@ -18,6 +18,7 @@ import { metricsOf, type OwnedMetric } from '@/features/goals/owned-metrics';
 import { GoalCover, GoalState } from '@/features/goals/goal-overview';
 import { inClosingWindow } from '@/features/goals/goal-periods';
 import { recordable } from '@/features/goals/goal-standing';
+import { goalsOfQuarter } from '@/features/goals/quarter-goals';
 import { RecordValue } from '@/features/goals/record-value';
 import {
   type Goal,
@@ -134,7 +135,23 @@ export function GoalSummaryDialog({
   const stageTo = stage?.goal
     ? `/goals/${stage.goal}`
     : objective && `/vision/objectives/${objective.id}`;
-  const steps = all.filter(({ parent }) => parent === goal.id);
+  const children = all.filter(({ parent }) => parent === goal.id);
+  // A main objective also gathers the goals of its objective that are for its quarter.
+  const steps =
+    goal.horizon === 'quarterly'
+      ? [
+          ...new Set([
+            ...goalsOfQuarter(all, {
+              goal: goal.id,
+              checkpoint: goal.checkpoint,
+              objective: goal.objective?.id,
+              from: goal.period_start,
+              to: goal.period_end,
+            }),
+            ...children,
+          ]),
+        ]
+      : children;
   const goalRow = (item: Goal, index: number, icon: typeof Target) => (
     <ListRow
       key={item.id}

@@ -91,7 +91,7 @@ already built or tested:
 |---|---|
 | Today | In progress; its last changes are not tested |
 | Calendar | In progress: everything approved up to 01-01-2027 is written; part of it waits outside the repository, and nothing is tested |
-| Vision | In progress: the main page, the detail of an objective and its tasks are reviewed and being built ([Vision](#vision)); savings, quarterly review, balance and weekly routine wait their turn |
+| Vision | In progress: the main page, the detail of an objective and its tasks are built and not tested ([Vision](#vision)); savings, quarterly review, balance and weekly routine wait their turn |
 | Goals | In progress; its new page, its form, the redesigned goal detail and the changes approved on 01-01-2027 are on the branch or listed below, not tested |
 | Habits | In progress: the page, the detail and the create and edit dialogs were redesigned and approved on 01-01-2027; written outside the repository, not tested |
 | Sessions | Not reviewed |
@@ -208,41 +208,28 @@ browser. Flow 09; the lock is in `web/docs/frontend-architecture.md`, "Focus loc
 
 ### Vision
 
-Everything the owner approved on 01-01-2027 is written, except the Quarter view.
-Nothing waits for the owner. By owner decision the last changes were never
-tested. The part that needs the new `ui/dist` is not on the branch: it waits as
-patches, only on the owner's computer, in `.git/vision-drafts/`, with a note for
-each one (`MONTHS.md`, `tasks.md`, `images-forms.md`, `detail-months-names.md`).
+Everything the owner approved on 01-01-2027 is on the branch, built with the
+`ui/dist` of `c6598de1`. By owner decision most of it was never tested: the dev
+server compiled every changed file, and nothing else was run after the drafts
+went in. Nothing waits for the owner.
 
-| Work | On the branch | Left |
-|---|---|---|
-| Achieved only when it is met | `0bb19b75`, `d8557369`, `c3ed4d94` | Run `vision.spec.ts` |
-| Images of an objective with title and description | `19a35372`, `140a053f` | See the 3, 2 and 1 columns in a browser |
-| New names (objective of the month, quarter, half-year; main objective) | `c06d1399` | Run its end-to-end tests |
-| Board: five cards per column, "Coming up" in two columns | `e9440a53`, `70f26211` | See it in a browser |
-| Objective form and savings dialog at 640 x 560, filter of the savings history | `5f6a3ce3`, `1e47e5f5`, `00b6bd96` | `objective-form-final-build.patch`; the last one was never run |
-| Library pieces | `2d94a36c`, `eadb02ce`, `6de3dc63`, `397ea3f7`, `ee4bf958`, `66a1c7ec`, `ecbb26d7`, `5dc317f9`, `8d3a5393` | Types of `GroupedSection` and the tests of `MainObjectiveCards` |
+| Work | On the branch |
+|---|---|
+| Achieved only when it is met | `0bb19b75`, `d8557369`, `c3ed4d94` |
+| Images of an objective with title and description, in 3, 2 or 1 columns | `19a35372`, `140a053f` |
+| New names (objective of the month, quarter, half-year; main objective) | `c06d1399` |
+| Board: five cards per column, "Coming up" in two columns | `e9440a53`, `70f26211` |
+| Objective form and savings dialog at 640 x 560, filter of the savings history | `5f6a3ce3`, `1e47e5f5`, `00b6bd96` |
+| Monthly objectives, the minimum per month and quarter, the plan locked until 3 days before | `7391e2aa` (`api`), `68ae1786` |
+| Year table, detail of an objective, tasks page and plan of a goal | `68ae1786` |
+| Quarter view | The commit that adds `plan-list.tsx` |
 
-- [ ] `ui`: **build `ui/dist` once**, with the library of every session. The owner
-  approved it for when all of them have finished writing.
-- [ ] `api`, `web`: **apply the patches right after the build**, in this order:
-  1. `1-month-api-and-lock.patch`: monthly objectives
-     (`vision/0008_month_checkpoints`), the minimum of one objective in each
-     quarter and month, the plan locked until 3 days before its period, and the
-     endpoint that completes every missing period at once. Before its last
-     rebase: 1828 tests passed and 1 of Goals failed.
-  2. `2-month-web.patch`: the detail of an objective (nine points), the missing
-     periods with "Complete all", and the months in the form.
-  3. `3-tasks-page.patch`: the tasks page, and the plan of a goal with the same
-     list. The types of `features/tasks` were never run.
-  4. The Year table: its patch has to be rebased on the three before it.
-  5. The Quarter view: still being written.
-  6. `objective-form-final-build.patch`: removes `compact`.
-  Then `pnpm run web:types`, the translations, the migration and `seed_demo`.
-- [ ] `web`, `api`: once applied, run the types first, then the whole suites, the
-  end-to-end tests (`vision.spec.ts`, `tasks.spec.ts`), the builds and
-  `docs_check`, and look at every page at 1280, 768 and 360 px. Nobody has seen
-  any of it in a browser.
+- [ ] `web`, `api`, `ui`: **test all of it**: the types first (`features/tasks`,
+  `features/vision` and `GroupedSection` were never checked), then lint, the
+  whole suites, `vision.spec.ts` and `tasks.spec.ts`, the builds and
+  `docs_check`. Before the last rebase the api had 1828 tests passed.
+- [ ] `web`: look at every page of Vision at 1280, 768 and 360 px, with the
+  filters of Board, Year and Quarter, dragging tasks and completing months.
 - [ ] The owner has not reviewed yet: savings, quarterly review, balance and
   weekly routine.
 

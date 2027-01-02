@@ -104,7 +104,9 @@
     "allButDropped": "All but dropped",
     "allOpen": "Open",
     "chosen_one": "{{count}} chosen",
-    "chosen_other": "{{count}} chosen"
+    "chosen_other": "{{count}} chosen",
+    "active": "Active filters",
+    "remove": "Remove the filter {{filter}}"
   },
   "card": {
     "figure": "{{value}} of {{target}}",
@@ -406,11 +408,8 @@
     "current": "Go to the current quarter",
     "firstQuarter": "It is the first quarter of the year.",
     "lastQuarter": "It is the last quarter of the year.",
-    "list": "Plans of the quarter",
     "failed": "We could not load the plan.",
     "empty": "This quarter has no objectives yet.",
-    "withoutTitle": "Without an objective this quarter",
-    "othersHint": "What your objectives of the year ask for in this quarter. They never give or take coins.",
     "allAbove": "All of this quarter are already main objectives.",
     "time": {
       "range": "{{from}} to {{to}}: {{when}}",
@@ -421,12 +420,7 @@
       "left_other": "{{count}} days left",
       "create": "You can create objectives for this quarter until {{date}}."
     },
-    "add": "Add an objective of a period",
-    "addHint": "Split the objective to plan this quarter",
-    "nothing": "No goal, tasks or routine",
-    "goal": "Goal, {{progress}}",
-    "late_one": "{{count}} late",
-    "late_other": "{{count}} late",
+    "nothing": "No goal, tasks, habits or routine",
     "expects": "{{value}} of {{expected}} expected",
     "ended": "Ended at {{value}} of {{expected}}",
     "savings": "Savings",
@@ -440,7 +434,92 @@
       "not_started": "Not started",
       "complete": "Complete"
     },
-    "savingsOverdue": "Overdue"
+    "savingsOverdue": "Overdue",
+    "rowTitle": "{{period}}: {{what}}",
+    "have": "You have {{value}}",
+    "tasks": "{{done}} of {{total}} tasks done",
+    "lateTasks_one": "{{count}} late task",
+    "lateTasks_other": "{{count}} late tasks",
+    "lateCount_one": "{{count}} late",
+    "lateCount_other": "{{count}} late",
+    "savingsLate": "Savings behind",
+    "none": "Nothing this quarter",
+    "missing": "No objective this quarter",
+    "missingHalf": "In the half-year: {{what}}",
+    "addShort": "Add",
+    "addTo": "Add an objective of the quarter: {{objective}}",
+    "open": "See its plan",
+    "months": "Months of {{objective}}",
+    "actionsOf": "More actions: {{title}} ({{objective}})",
+    "collapseAll": "Collapse all",
+    "expandAll": "Expand all",
+    "main": {
+      "badge": "Main objective",
+      "expected": "You should have {{value}} today",
+      "months": "Progress by month",
+      "toCome": "To come",
+      "noGoal": "No objective",
+      "behind": "Behind",
+      "close": "Close objective",
+      "failed": "We could not load the main objectives.",
+      "offline": "You need a connection to see the main objectives here. Those that come from an objective of the year are marked in the list.",
+      "from": "You can make it a main objective from {{date}}.",
+      "closed": "It was only possible until {{date}}, before the quarter started.",
+      "standing": {
+        "approved": "Reached",
+        "archived": "Archived",
+        "due": "To close",
+        "failed": "Missed",
+        "minimum": "Minimum reached",
+        "notStarted": "Not started",
+        "progress": "In progress",
+        "rescheduled": "Rescheduled",
+        "target": "Target reached"
+      }
+    },
+    "detail": {
+      "summary": "Summary",
+      "progress": "Progress",
+      "expected": "What you expect",
+      "current": "What you have",
+      "state": "How it is going",
+      "dates": "Dates",
+      "range": "From {{from}} to {{to}}",
+      "half": "Objective of the half-year",
+      "habits": "Habits",
+      "goals": "Goals"
+    },
+    "guide": {
+      "title": "How to read the quarter",
+      "intro": "On top are your main objectives. Below, what each objective of the year asks for in this quarter, by area. Tap one to see its plan.",
+      "what": "What it is",
+      "how": "How it works",
+      "main": {
+        "title": "Main objective",
+        "body": "Up to three a quarter. They are the only ones that give or take coins, and they are chosen before it starts."
+      },
+      "quarter": {
+        "title": "Objective of the quarter",
+        "body": "What an objective of the year should have ready by the end of the quarter. It never gives or takes coins."
+      },
+      "month": {
+        "title": "Objective of the month",
+        "body": "The same for a month. It is inside its quarter, which opens with its arrow."
+      },
+      "half": {
+        "title": "Objective of the half-year",
+        "body": "What you expect at the end of half the year. It is in the summary of each quarter."
+      },
+      "progress": {
+        "title": "Percentage",
+        "body": "What you have of what you expect. The one of an area is the average of its objectives in this list."
+      },
+      "notes": {
+        "order": "What is late goes first: overdue tasks or savings below the plan.",
+        "missing": "Those that ask for nothing in this quarter go at the end of their area, with Add.",
+        "filters": "The filters change the list, not the main objectives."
+      }
+    }
   },
   "review": {
     "title": "Quarterly review",
