@@ -29,30 +29,34 @@ its backlog (flow 15).
 
 1. **Open.** A checkpoint of an objective and a goal each have a list
    "Tasks". Empty, it says what it is for. The page of a checkpoint starts
-   with a card: the area, the objective (its link opens its summary), the days
-   of the checkpoint, what it expects at its end and how many tasks are done.
-2. **Add.** "Add task", at the end of the title line, opens a dialog with the
+   with a card: the image of the objective, its area, its title (its link opens
+   its summary), the days of the checkpoint, what it expects at its end, a ring
+   with how many tasks are done, and how many are late or for today.
+2. **Add.** "Add task", the primary button of the page, opens a dialog with the
    title (1 to 120 characters, digits allowed) and, optionally, a description,
-   a date inside the period and a section.
-3. **Sections.** Optional headings (1 to 80 characters), added from "More
-   actions" and shown side by side where there is room, after the tasks
-   without one.
+   a date inside the period and a section. Each section has its own "Add task",
+   which leaves the task in it. The title of a task opens its detail.
+3. **Sections.** Optional groups (1 to 80 characters), added from "More
+   actions" and shown in one column after the tasks without one. Each opens and
+   closes, with how many of its tasks are done; one button does it for all.
    Deleting one keeps its tasks, which move to the top.
-4. **Order.** Tasks and sections are dragged, or moved with "Move up" and
-   "Move down" from the keyboard and screen readers.
+4. **Order.** Tasks and sections are dragged, or moved with the arrow keys on
+   their handle or "Move up" and "Move down", and slide to their new place.
+   "Filter and organize" filters by status and date, and sorts by date. While a
+   filter or that order is on nothing can be moved, and the handle says why.
 5. **Its day.** A dated task shows in Today, in its own section under
    the habits, by area and objective or goal, whose name opens its list. It is
    ticked there and keeps its place.
 6. **Late.** A task not done after its date stays pending, marked "Late", and
    keeps showing in Today until it is done, moved to another day or left
    without a date.
-7. **Done.** Ticking works offline. A done task leaves the pending list and
-   shows in a collapsed "Done" group with its day; it can be unticked.
+7. **Done.** Ticking works offline. A done task is struck through and slides
+   down to a "Done" group at the end, closed at first, with its day; it can be unticked.
 8. **The checkpoint becomes the goal.** Its tasks move to the goal, as its
    habits do.
 9. **The period ends.** Pending tasks leave Today and stay in the closed
    checkpoint or goal, read only. The user can move them to a later
-   checkpoint of the same objective; rescheduling a failed goal takes them to
+   checkpoint of the same objective that is already open; rescheduling a failed goal takes them to
    the new goal. A moved task loses its date.
 
 ## What exists and what changes
@@ -102,10 +106,12 @@ change: `done`, resolved by the latest tick.
 | A sub-goal | `422 tasks_need_parent_goal` |
 | More than 100 tasks or 10 sections in a list | `422 task_limit_reached` with `limit` |
 | Any change once the checkpoint or goal is closed, or its objective is not active | `409 tasks_closed` |
+| Any change, a tick too, before the planning window of the checkpoint | `422 checkpoint_not_open` with `opens_on` |
 | A checkpoint that already became a goal | `422 checkpoint_not_plannable`; its tasks are in the goal |
 | An order that misses or adds an id | `400 validation_error` on `tasks` or `stages` |
 
-A tick made offline before the period closed and synced later is accepted.
+A tick made offline before the period closed and synced later is accepted. One
+made before the planning window is refused (`checkpoint_not_open`).
 
 ### Tests
 
@@ -148,10 +154,11 @@ A tick made offline before the period closed and synced later is accepted.
 
 Approved on 28-12-2026, with the component:
 
-1. **When they can be written.** From the first day of the year, for any
-   checkpoint, half-years included, even while it is locked. Only habits,
-   goals and routines wait for the window (R33), and a date can only fall
-   inside the period, so nothing is due early.
+1. **When they can be written.** From the planning window of the checkpoint on
+   (R33), half-years included, as its habits and its routine (owner,
+   01-01-2027; before, from the first day of the year). Tasks a locked one
+   already has are only read until then. A quarterly objective is planned
+   ahead (R34), so its tasks do not wait. A date only falls inside the period.
 2. **Which goals.** Weekly, monthly and quarterly goals. A sub-goal has no
    list of its own: its tasks go in its goal.
 3. **Late tasks stay in Today** until they are done, moved or left without a
@@ -196,10 +203,12 @@ Approved on 28-12-2026, with the component:
   through the outbox, with or without a connection; a refused one goes back to
   what the task was and is reported in Settings, Sync.
 - Order changes by dragging the handle with a mouse, a pen or a finger, with the
-  arrow keys on it or with the menu, as in the backlog. Its sections may sit
-  side by side, so it has its own hook
+  arrow keys on it or with the menu, as in the backlog. The new order shows at
+  once and is saved after, one at a time
   (`web/src/features/tasks/use-task-drag.ts`).
   Escape during a drag leaves the list as it was.
+- The list is one `GroupedSection` with `softOrder`, the same on the page of a
+  checkpoint and in the Plan tab of a goal (`task-board.tsx`).
 - `tasks_count` and `tasks_done` of a checkpoint count only its own list; once
   it is the goal they are in the goal. The sync entity does not carry them:
   the client counts the tasks it has.

@@ -6,8 +6,9 @@ import pytest
 
 from gamification.models import CoinTransaction
 from habits.models import HabitConfigVersion
+from plans.models import Task
 from tracking.models import PeriodResult
-from vision.models import Objective, ObjectiveReading
+from vision.models import Checkpoint, Objective, ObjectiveReading
 from vision.tests.test_vision_api import (
     achievement,
     clock,
@@ -257,11 +258,12 @@ class TestToday:
         for checkpoint, title, due in (
             (0, "Ahora", None),
             (0, "Con fecha", "2027-01-20"),
-            (1, "Despues", None),
         ):
             url = f"{API}/checkpoints/{item['checkpoints'][checkpoint]['id']}/tasks"
             data = {"title": title, "due_date": due}
             auth_client.post(url, data, headers={"Idempotency-Key": str(uuid.uuid4())})
+        later = Checkpoint.objects.get(id=item["checkpoints"][1]["id"])
+        Task.objects.create(user=later.user, checkpoint=later, title="Despues")
         data = self.read(auth_client)
         assert [task["title"] for task in data["undated_tasks"]] == ["Ahora"]
         assert data["undated_tasks"][0]["due_date"] is None

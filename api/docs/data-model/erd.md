@@ -687,7 +687,7 @@ saved before that. In the database, so backups and the purge cover it.
 | Field | Type | Notes |
 |---|---|---|
 | `objective_id` | FK | One live row per objective, `span` and `period_start` |
-| `span`, `period_start`, `period_end` | | `half_year` or `quarter`, calendar periods |
+| `span`, `period_start`, `period_end` | | `half_year`, `quarter` or `month`, calendar periods |
 | `expected_value`, `expected_text`, `done` | | A value for a measure, a text and a mark for an achievement |
 | `result`, `final_value`, `closed_at` | | `pending` until the job closes it as `reached` or `missed` |
 | `deleted_at` | timestamp | Soft delete |

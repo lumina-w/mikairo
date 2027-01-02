@@ -13,6 +13,7 @@ from core.models import lock_change_seq
 from core.time import local_midnight, local_today
 from goals.models import Goal
 from vision.models import Checkpoint
+from vision.services.periods import opens_on
 
 Kind = Literal["checkpoint", "goal"]
 
@@ -94,9 +95,25 @@ def tasks_closed() -> ApiError:
     )
 
 
+def _opens_on(owner: Owner) -> date | None:
+    """The first day its tasks change (R35). Those of a goal never wait: it is planned ahead."""
+    if owner.kind == "goal":
+        return None
+    return opens_on(owner.row.span, owner.row.period_start)
+
+
+def ensure_unlocked(owner: Owner, day: date) -> None:
+    opens = _opens_on(owner)
+    if opens is not None and day < opens:
+        from vision.services.checkpoints import not_open
+
+        raise not_open(owner.row.span, owner.row.period_start)
+
+
 def editable_owner(user: Any, kind: Kind, owner_id: Any, ticking: bool = False) -> Owner:
     """Lock and return the owner whose list changes, after the change_seq lock (ADR 0013). In
-    the closing window of a goal its tasks are only ticked: its period ended (R26)."""
+    the closing window of a goal its tasks are only ticked: its period ended (R26). A
+    checkpoint waits for its planning window (R33)."""
     lock_change_seq()
     owner = owner_for(user, kind, owner_id, lock=True)
     over = kind == "goal" and not ticking and owner.row.period_end < local_today(user)
@@ -108,6 +125,7 @@ def editable_owner(user: Any, kind: Kind, owner_id: Any, ticking: bool = False) 
             ErrorCode.CHECKPOINT_NOT_PLANNABLE,
             _("This checkpoint is the goal of the quarter: its tasks are there."),
         )
+    ensure_unlocked(owner, local_today(user))
     return owner
 
 
@@ -125,6 +143,7 @@ def current_owner(user: Any, checkpoint_id: Any) -> Owner:
 
 
 def is_editable(owner: Owner) -> bool:
-    return owner.closed_at is None and not (
-        owner.kind == "checkpoint" and _goal_of(owner.row) is not None
-    )
+    opens = _opens_on(owner)
+    if owner.closed_at is not None or (opens and local_today(owner.row.user) < opens):
+        return False
+    return owner.kind == "goal" or _goal_of(owner.row) is None

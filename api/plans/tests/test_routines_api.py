@@ -269,6 +269,7 @@ class TestWhere:
 
     def test_deleted_with_its_checkpoint(self, vision, auth_client):
         first, _second = plan(auth_client)
+        plan(auth_client)  # the quarter keeps one
         habit = gym(auth_client, checkpoint=first)
         ok(save(auth_client, first, lst(habit)))
         assert auth_client.delete(f"{API}/checkpoints/{first}").status_code == 204

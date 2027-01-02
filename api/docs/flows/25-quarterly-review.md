@@ -41,7 +41,10 @@ Rules: R38 of `api/docs/product/business-rules.md`, item 21 of
    checkpoint of the same objective.
 6. **Leave and come back.** Each decision is saved when it is made. Closing the
    review keeps the rest for later.
-7. **End.** A summary of what was decided. The review can be read again from
+7. **Months.** The review counts the quarter and the half-year. A month closes by
+   itself; its pending tasks are among those of its quarter, and "Spread it" also
+   fills the later months.
+8. **End.** A summary of what was decided. The review can be read again from
    the closed checkpoint of each objective.
 
 ## What is missing and where it goes
@@ -55,7 +58,7 @@ choices are:
 | Choice | What it does | In the example, with $2,400,000 by the fourth quarter |
 |---|---|---|
 | **Catch up in the next one** | Later checkpoints stay as they are | $1,200,000 in the second: $800,000 to go in that quarter |
-| **Spread it** | Later checkpoints are split evenly from today's value to the target | $1,067,000, $1,733,000 and $2,400,000: $667,000 each |
+| **Spread it** | Later checkpoints, months included, are split evenly from today's value to the target | $1,067,000, $1,733,000 and $2,400,000: $667,000 each |
 | **Change the objective** | Opens its form: another target or deadline | As the user writes it |
 
 With savings plans, "Spread it" uses the amounts of the plans. An experience or
@@ -101,7 +104,7 @@ A new notice, `review_open`, once per quarter.
 - It opens the day after the quarter in the user's timezone, and never before
   its checkpoints have closed.
 - `spread` going up, going down, with savings plans, after the deadline and
-  with a half-year checkpoint.
+  with half-year and month checkpoints.
 - Past checkpoints keep their value and result whatever is decided.
 - Deciding again replaces the decision; no coins, streaks or goals change.
 - One notice per quarter, and none for someone without a vision.

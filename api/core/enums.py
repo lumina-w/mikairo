@@ -183,6 +183,7 @@ OPEN_OBJECTIVE = (ObjectiveStatus.PLANNED, ObjectiveStatus.ACTIVE)
 class CheckpointSpan(models.TextChoices):
     HALF_YEAR = "half_year", "half_year"
     QUARTER = "quarter", "quarter"
+    MONTH = "month", "month"
 
 
 class CheckpointResult(models.TextChoices):

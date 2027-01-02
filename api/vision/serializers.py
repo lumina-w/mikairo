@@ -294,12 +294,19 @@ class UpcomingEventSerializer(serializers.Serializer):
     kind = serializers.ChoiceField(choices=UpcomingKind.choices)
     count = serializers.IntegerField(min_value=1)
     quarter = serializers.IntegerField(min_value=1, max_value=4, allow_null=True)
+    month = serializers.IntegerField(min_value=1, max_value=12, allow_null=True)
     title = serializers.CharField(allow_null=True)
 
 
 class UpcomingSerializer(serializers.Serializer):
     date = serializers.DateField()
     events = UpcomingEventSerializer(many=True)
+
+
+class MissingPeriodSerializer(serializers.Serializer):
+    span = serializers.ChoiceField(choices=CheckpointSpan.choices)
+    period_start = serializers.DateField()
+    period_end = serializers.DateField()
 
 
 class OverviewAreaSerializer(serializers.Serializer):
@@ -327,6 +334,7 @@ class VisionOverviewSerializer(serializers.Serializer):
     counts = OverviewCountsSerializer()
     attention = AttentionSerializer(many=True)
     upcoming = UpcomingSerializer(many=True)
+    missing = MissingPeriodSerializer(many=True)
     areas = OverviewAreaSerializer(many=True)
 
 
@@ -588,6 +596,10 @@ class CheckpointInputSerializer(serializers.Serializer):
     )
 
 
+class CheckpointBulkSerializer(serializers.Serializer):
+    checkpoints = CheckpointInputSerializer(many=True, min_length=1, max_length=18)  # type: ignore[call-arg]
+
+
 class ObjectiveUpdateSerializer(serializers.Serializer):
     area = serializers.ChoiceField(choices=LifeAreaKey.choices, required=False)
     title = serializers.CharField(min_length=3, max_length=80, required=False)
@@ -621,7 +633,7 @@ class ObjectiveCreateSerializer(ObjectiveUpdateSerializer):
     type = serializers.ChoiceField(choices=ObjectiveType.choices)
     title = serializers.CharField(min_length=3, max_length=80)
     why = serializers.CharField(min_length=1, max_length=500)
-    checkpoints = CheckpointInputSerializer(many=True, required=False, max_length=6)  # type: ignore[call-arg]
+    checkpoints = CheckpointInputSerializer(many=True, required=False, max_length=18)  # type: ignore[call-arg]
 
 
 class ObjectiveAchieveSerializer(serializers.Serializer):

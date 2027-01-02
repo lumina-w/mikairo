@@ -64,7 +64,12 @@ First delivery, steps 1 to 6; second delivery, steps 7 and 8.
    dialog with each one, its area and what it expects against what it has; a
    quarter to plan also leads to the Quarter view. With more than four events,
    "See everything coming up" opens all of them by month. A dialog closes before
-   the summary of an objective opens.
+   the summary of an objective opens. The checkpoints of a month close with the
+   name of their month, and no event says that a month opens.
+   **What is missing:** the quarters and the months without a checkpoint (R33), each
+   with the way to add one. "Complete all" shows the missing ones an objective
+   with a measure reaches, each with its proposed amount, to change, leave out
+   and save at once. Without any, it does not show.
 5. **Areas.** In the Year view: the heading of each area says its progress
    against the pace, and the areas without objectives are listed under the grid,
    each with the way to add one.
@@ -120,7 +125,7 @@ One reason per objective, the first that applies. Only objectives in progress.
 | Order | Reason | When | Leads to |
 |---|---|---|---|
 | 1 | Its deadline passed | The day after it | The objective: achieve it if it is met, change the date or drop |
-| 2 | It missed its checkpoint | While the review of that quarter is open and the objective has no decision in it | The review, at that objective |
+| 2 | It missed its checkpoint of the quarter or the half-year | While the review of that quarter is open and the objective has no decision in it | The review, at that objective |
 | 3 | It is behind | As defined above | The objective |
 | 4 | Nothing recorded for four weeks | Since the last record, or since it started | The objective |
 

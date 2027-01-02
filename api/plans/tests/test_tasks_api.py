@@ -40,6 +40,12 @@ def add(client, owner, title="Comprar los pasajes", kind="checkpoints", **over):
     return client.post(f"{API}/{kind}/{owner}/tasks", {"title": title, **over})
 
 
+def stored(checkpoint, title="Ya estaba", **over):
+    """A task written before the lists waited for their window."""
+    row = Checkpoint.objects.get(id=checkpoint)
+    return str(Task.objects.create(user=row.user, checkpoint=row, title=title, **over).id)
+
+
 def ok(response, status=200):
     assert response.status_code == status, response.json()
     return response.json()
@@ -99,20 +105,64 @@ def next_quarter_goal(client, checkpoint, **over):
 
 
 class TestList:
-    def test_a_locked_checkpoint_takes_tasks_from_the_first_day(self, vision, auth_client):
+    def test_a_checkpoint_takes_tasks_from_its_window(self, vision, auth_client, clock):
         _data, (first, second) = trip(auth_client)
+        clock(2027, 3, 28)
+        refused = add(auth_client, second)
+        assert (refused.status_code, refused.json()["code"]) == (422, "checkpoint_not_open")
+        assert refused.json()["opens_on"] == "2027-03-29"
+        clock(2027, 3, 29)
         body = ok(add(auth_client, second, due_date="2027-04-10"), 201)
         assert body["checkpoint"] == second and body["goal"] is None and body["editable"]
         assert (body["first_day"], body["last_day"]) == (Q2, "2027-06-30")
         assert titles(body) == ["Comprar los pasajes"]
         assert ok(auth_client.get(f"{API}/checkpoints/{first}/tasks"))["tasks"] == []
 
-    def test_a_half_year_takes_tasks(self, vision, auth_client):
+    def test_a_half_year_takes_tasks(self, vision, auth_client, clock):
         data = achievement(
             auth_client,
             checkpoints=[{"span": "half_year", "period_start": Q3, "expected_text": "Listo"}],
         )
-        ok(add(auth_client, data["checkpoints"][0]["id"]), 201)
+        half = data["checkpoints"][0]["id"]
+        assert add(auth_client, half).json()["code"] == "checkpoint_not_open"
+        clock(2027, 6, 28)
+        ok(add(auth_client, half), 201)
+
+    def test_the_tasks_of_a_locked_checkpoint_are_only_read(self, vision, auth_client, user):
+        _data, (first, second) = trip(auth_client)
+        task = stored(second, due_date="2027-04-10")
+        pending = ok(add(auth_client, first), 201)["tasks"][0]["id"]
+        stage = TaskStage.objects.create(user=user, checkpoint_id=second, title="Viaje")
+        url = f"{API}/checkpoints/{second}"
+        order = {"stages": [str(stage.id)], "tasks": [{"id": task, "stage": None}]}
+        for response in (
+            auth_client.patch(f"{API}/tasks/{task}", {"title": "Otra"}),
+            auth_client.patch(f"{API}/tasks/{task}", {"done": True}),
+            auth_client.delete(f"{API}/tasks/{task}"),
+            auth_client.post(f"{url}/task-stages", {"title": "Otra"}),
+            auth_client.patch(f"{API}/task-stages/{stage.id}", {"title": "Otra"}),
+            auth_client.delete(f"{API}/task-stages/{stage.id}"),
+            auth_client.put(f"{url}/tasks/order", order),
+            auth_client.post(f"{url}/tasks/move", {"tasks": [pending]}),
+        ):
+            assert (response.status_code, response.json()["code"]) == (422, "checkpoint_not_open")
+        body = ok(auth_client.get(f"{url}/tasks"))
+        assert titles(body) == ["Ya estaba"] and body["editable"] is False
+
+    def test_another_users_locked_checkpoint_is_not_found(
+        self, vision, auth_client, api_client, other_user
+    ):
+        _data, (_first, second) = trip(auth_client)
+        api_client.force_login(other_user)
+        assert add(api_client, second).status_code == 404
+
+    def test_the_objective_of_a_coming_quarter_takes_them(self, vision, auth_client):
+        """It is planned ahead (R34): its tasks do not wait, and it brings the stored ones."""
+        _data, (_first, second) = trip(auth_client)
+        stored(second)
+        goal = next_quarter_goal(auth_client, second)["id"]
+        body = ok(add(auth_client, goal, kind="goals"), 201)
+        assert titles(body) == ["Ya estaba", "Comprar los pasajes"]
 
     @pytest.mark.parametrize(
         ("over", "field"),
@@ -131,8 +181,9 @@ class TestList:
         assert response.status_code == 400
         assert list(response.json()["errors"]) == [field]
 
-    def test_the_deadline_bounds_the_date(self, vision, auth_client):
+    def test_the_deadline_bounds_the_date(self, vision, auth_client, clock):
         data = objective(auth_client, deadline="2027-08-15")
+        clock(2027, 7, 1)
         response = add(auth_client, data["checkpoints"][0]["id"], due_date="2027-08-16")
         assert response.json()["errors"]["due_date"][0]["code"] == "outside_period"
 
@@ -282,8 +333,8 @@ class TestGoal:
 
     def test_deleting_that_goal_gives_them_back(self, vision, auth_client, clock):
         _data, (_first, second) = trip(auth_client)
-        ok(add(auth_client, second), 201)
         clock(2027, 3, 29)
+        ok(add(auth_client, second), 201)
         goal = next_quarter_goal(auth_client, second)["id"]
         assert auth_client.delete(f"{API}/goals/{goal}").status_code == 204
         body = ok(auth_client.get(f"{API}/checkpoints/{second}/tasks"))
@@ -383,10 +434,10 @@ class TestGoal:
 
 class TestProgress:
     def test_an_achievement_moves_with_its_tasks(self, vision, auth_client):
-        data, (first, second) = trip(auth_client)
+        data, (first, _second) = trip(auth_client)
         assert progress(auth_client, data) == 0
         one = ok(add(auth_client, first), 201)["tasks"][0]["id"]
-        two = ok(add(auth_client, second), 201)["tasks"][0]["id"]
+        two = ok(add(auth_client, first), 201)["tasks"][1]["id"]
         ok(auth_client.patch(f"{API}/tasks/{one}", {"done": True}))
         assert progress(auth_client, data) == 50
         ok(auth_client.delete(f"{API}/tasks/{two}"))
@@ -397,22 +448,24 @@ class TestProgress:
 
     def test_it_counts_the_tasks_of_the_goal_too(self, vision, auth_client, clock):
         data, (first, second) = trip(auth_client)
-        ok(add(auth_client, second), 201)
+        stored(second)
         task = ok(add(auth_client, first), 201)["tasks"][0]["id"]
         quarter_goal(auth_client, first, clock)
         ok(auth_client.patch(f"{API}/tasks/{task}", {"done": True}))
         assert progress(auth_client, data) == 50
 
     def test_deleting_a_checkpoint_leaves_its_tasks_out(self, vision, auth_client):
+        trip(auth_client)  # the quarter keeps one
         data, (first, second) = trip(auth_client)
         one = ok(add(auth_client, first), 201)["tasks"][0]["id"]
-        ok(add(auth_client, second), 201)
+        stored(second)
         ok(auth_client.patch(f"{API}/tasks/{one}", {"done": True}))
         assert auth_client.delete(f"{API}/checkpoints/{second}").status_code == 204
         assert progress(auth_client, data) == 100
 
-    def test_a_measured_objective_does_not_move(self, vision, auth_client):
+    def test_a_measured_objective_does_not_move(self, vision, auth_client, clock):
         data = objective(auth_client)
+        clock(2027, 7, 1)
         task = ok(add(auth_client, data["checkpoints"][0]["id"]), 201)["tasks"][0]["id"]
         ok(auth_client.patch(f"{API}/tasks/{task}", {"done": True}))
         assert progress(auth_client, data) == 0
@@ -489,6 +542,15 @@ class TestSync:
         before = push(auth_client, task, datetime(2027, 3, 31, 20, tzinfo=UTC), done=True)
         assert before["status"] == "applied"
         assert progress(auth_client, data) == 100
+
+    def test_a_tick_made_before_the_window_is_refused(self, vision, auth_client, clock):
+        _data, (_first, second) = trip(auth_client)
+        task = stored(second)
+        clock(2027, 4, 2)
+        early = push(auth_client, task, datetime(2027, 3, 29, 4, tzinfo=UTC), done=True)
+        assert (early["status"], early["code"]) == ("rejected", "checkpoint_not_open")
+        on_time = push(auth_client, task, datetime(2027, 3, 29, 6, tzinfo=UTC), done=True)
+        assert on_time["status"] == "applied"
 
     def test_a_task_is_not_deleted_by_push_nor_ticked_by_another_user(
         self, vision, auth_client, api_client, other_user

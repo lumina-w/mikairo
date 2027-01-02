@@ -1,4 +1,4 @@
-"""Periods of the vision: half-years, quarters, the planning window (R33) and what an ended or
+"""Periods of the vision: half-years, quarters, months, the planning window (R33) and what an ended or
 started period no longer takes (R32, R34)."""
 
 from datetime import date, datetime, timedelta
@@ -14,6 +14,7 @@ from core.time import local_today
 WINDOW_DAYS: dict[str, int] = {
     CheckpointSpan.HALF_YEAR: 3,
     CheckpointSpan.QUARTER: 3,
+    CheckpointSpan.MONTH: 3,
     GoalHorizon.QUARTERLY: 3,
     GoalHorizon.MONTHLY: 3,
     GoalHorizon.WEEKLY: 2,
@@ -21,7 +22,13 @@ WINDOW_DAYS: dict[str, int] = {
 # An objective of the quarter is created at least 48 hours before the quarter starts (R34), so
 # its last whole day is three days before the first one of the quarter.
 QUARTER_NOTICE_DAYS = 3
-SPAN_MONTHS: dict[str, int] = {CheckpointSpan.HALF_YEAR: 6, CheckpointSpan.QUARTER: 3}
+SPAN_MONTHS: dict[str, int] = {
+    CheckpointSpan.HALF_YEAR: 6,
+    CheckpointSpan.QUARTER: 3,
+    CheckpointSpan.MONTH: 1,
+}
+# The year needs a checkpoint in each period of these spans, of any objective (R33).
+REQUIRED_SPANS = (CheckpointSpan.QUARTER, CheckpointSpan.MONTH)
 
 
 def span_bounds(span: str, start: date) -> tuple[date, date] | None:

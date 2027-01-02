@@ -14,6 +14,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from core.errors import ApiError, ErrorCode
+from core.time import local_date_of
 from habits.services.rules import Errors
 from plans.models import Task, TaskStage
 from plans.services.owners import (
@@ -21,6 +22,7 @@ from plans.services.owners import (
     Owner,
     current_owner,
     editable_owner,
+    ensure_unlocked,
     is_editable,
     owner_for,
     owner_of,
@@ -375,6 +377,7 @@ def push_tick(user: Any, values: dict[str, Any], ticked_at: datetime) -> tuple[T
     closed_at = owner.closed_at
     if closed_at is not None and ticked_at >= closed_at:
         raise tasks_closed()
+    ensure_unlocked(owner, local_date_of(user, ticked_at))
     if values["done"] != (task.done_at is not None):
         fields = _tick(task, values["done"], ticked_at)
         task.save(update_fields=[*fields, "updated_at"])

@@ -128,8 +128,8 @@ Approved on 28-12-2026:
 ## How it is built (28-12-2026)
 
 - `vision/selectors/plan.py`, in a fixed number of queries.
-- An objective may have two checkpoints in a quarter: its own and the one of the
-  half-year.
+- An objective may have up to five checkpoints in a quarter: the one of the
+  half-year, its own and those of its three months, in that order.
 - `savings` adds up the plans that run in the quarter, with their numbers of
   today, and takes the state that most needs a look.
 - The screens are `web/src/features/vision/vision-page.tsx`, `vision-board.tsx`

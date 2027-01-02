@@ -193,8 +193,9 @@ deletion answers `sensitive_consent_required` while that consent is withdrawn.
 | DELETE | `/objective-readings/{id}` | | Remove a value | `objective_not_active`, `vision_year_closed` | |
 | POST | `/objectives/{id}/images` | | Add an image (multipart `image`, `title` and `description`, all mandatory), up to three | `validation_error`, `payload_too_large`, `image_limit_reached`, `vision_year_closed` | |
 | GET, PATCH, DELETE | `/vision-images/{id}` | | The WebP bytes, its title and description (only an image of an objective, never left empty), or remove it | `validation_error`, `not_found`, `vision_year_closed` | |
-| POST | `/objectives/{id}/checkpoints` | | Add a half-year or a quarter | `validation_error`, `objective_not_active`, `checkpoint_period_invalid`, `checkpoint_period_taken` | R33 |
-| PATCH, DELETE | `/checkpoints/{id}` | | Until its period ends | `validation_error`, `checkpoint_closed`, `objective_in_use` | R33 |
+| POST | `/objectives/{id}/checkpoints` | | Add a half-year, a quarter or a month | `validation_error`, `objective_not_active`, `checkpoint_period_invalid`, `checkpoint_period_taken` | R33 |
+| POST | `/objectives/{id}/checkpoints/bulk` | | Add several at once, all or nothing | `validation_error`, `objective_not_active`, `checkpoint_period_invalid`, `checkpoint_period_taken` | R33 |
+| PATCH, DELETE | `/checkpoints/{id}` | | Until its period ends; the only one of a quarter or a month is not deleted | `validation_error`, `checkpoint_closed`, `checkpoint_required`, `objective_in_use` | R33 |
 
 `POST /goals`, `POST /habits` and `PATCH /habits/{id}` take `checkpoint`
 (`checkpoint_not_open`, `checkpoint_not_plannable`, R34).
@@ -203,18 +204,19 @@ deletion answers `sensitive_consent_required` while that consent is withdrawn.
 
 Flow 22. Edited online; only the tick works offline (R30). Pulled by sync as
 `task_stage` and `task`. Every write answers the whole list. Once the period
-is over or the objective is not active they answer `tasks_closed`; a
+is over or the objective is not active they answer `tasks_closed`; before the
+planning window of a checkpoint, `checkpoint_not_open` with `opens_on`; a
 checkpoint that became a goal answers `checkpoint_not_plannable` and a
 sub-goal `tasks_need_parent_goal`.
 
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
-| GET, POST | `/checkpoints/{id}/tasks`, `/goals/{id}/tasks` | none | Sections and tasks in order, or add a task `{title, description, stage, due_date}` | `validation_error`, `task_limit_reached`, `tasks_closed` | R35 |
-| POST | `/checkpoints/{id}/task-stages`, `/goals/{id}/task-stages` | | Add a section `{title}` | `validation_error`, `task_limit_reached`, `tasks_closed` | R35 |
-| PUT | `/checkpoints/{id}/tasks/order`, `/goals/{id}/tasks/order` | | The whole order, every id once | `validation_error`, `tasks_closed` | |
-| POST | `/checkpoints/{id}/tasks/move` | | Bring pending tasks of the same objective, without their date | `validation_error`, `task_limit_reached`, `tasks_closed` | R35 |
-| PATCH, DELETE | `/tasks/{id}` | | Edit `{title, description, stage, due_date, done}` or delete | `validation_error`, `tasks_closed` | R35 |
-| PATCH, DELETE | `/task-stages/{id}` | | Rename, or delete and keep its tasks | `validation_error`, `tasks_closed` | |
+| GET, POST | `/checkpoints/{id}/tasks`, `/goals/{id}/tasks` | none | Sections and tasks in order, or add a task `{title, description, stage, due_date}` | `validation_error`, `task_limit_reached`, `tasks_closed`, `checkpoint_not_open` | R35 |
+| POST | `/checkpoints/{id}/task-stages`, `/goals/{id}/task-stages` | | Add a section `{title}` | `validation_error`, `task_limit_reached`, `tasks_closed`, `checkpoint_not_open` | R35 |
+| PUT | `/checkpoints/{id}/tasks/order`, `/goals/{id}/tasks/order` | | The whole order, every id once | `validation_error`, `tasks_closed`, `checkpoint_not_open` | |
+| POST | `/checkpoints/{id}/tasks/move` | | Bring pending tasks of the same objective, without their date | `validation_error`, `task_limit_reached`, `tasks_closed`, `checkpoint_not_open` | R35 |
+| PATCH, DELETE | `/tasks/{id}` | | Edit `{title, description, stage, due_date, done}` or delete | `validation_error`, `tasks_closed`, `checkpoint_not_open` | R35 |
+| PATCH, DELETE | `/task-stages/{id}` | | Rename, or delete and keep its tasks | `validation_error`, `tasks_closed`, `checkpoint_not_open` | |
 
 ## Routines
 

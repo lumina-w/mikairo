@@ -1359,7 +1359,7 @@ export interface paths {
     put?: never;
     /**
      * Push a batch of offline operations
-     * @description Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16), outcome metric readings (`metric_reading`, flow 20), ticked tasks (`task`, flow 22) ticked routine items (`routine_mark`, flow 23) savings movements (`savings_movement`, flow 24: each keeps its own id, so two devices add up, and they are deleted online) and values of an objective (`objective_reading`, flow 27: one per day, a newer value replaces the stored one, whose id the device takes; deleted online) only; other entities are edited online. A routine mark is one per item and day: a new id for a day that has one changes that row, whose id the device takes; the latest tick wins, and one made after the week of its day ended, for a future day or for another weekday answers `routine_day_closed`. A task takes only its tick: `updated_at` says when it was made, the latest tick wins over an earlier one whatever was edited in between, one made after the list closed answers `tasks_closed`, and a `delete` is `rejected`. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`. While the sensitive data consent is withdrawn every operation but a `delete` is `rejected` with `sensitive_consent_required`, and the device keeps it queued until the consent is given again (flow 05).
+     * @description Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16), outcome metric readings (`metric_reading`, flow 20), ticked tasks (`task`, flow 22) ticked routine items (`routine_mark`, flow 23) savings movements (`savings_movement`, flow 24: each keeps its own id, so two devices add up, and they are deleted online) and values of an objective (`objective_reading`, flow 27: one per day, a newer value replaces the stored one, whose id the device takes; deleted online) only; other entities are edited online. A routine mark is one per item and day: a new id for a day that has one changes that row, whose id the device takes; the latest tick wins, and one made after the week of its day ended, for a future day or for another weekday answers `routine_day_closed`. A task takes only its tick: `updated_at` says when it was made, the latest tick wins over an earlier one whatever was edited in between, one made after the list closed answers `tasks_closed`, one made before the planning window of its checkpoint `checkpoint_not_open`, and a `delete` is `rejected`. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`. While the sensitive data consent is withdrawn every operation but a `delete` is `rejected` with `sensitive_consent_required`, and the device keeps it queued until the consent is given again (flow 05).
      *
      *     **Permission:** Authenticated user; every item must belong to them (others answer `rejected` `not_found`).
      *
@@ -1737,7 +1737,7 @@ export interface paths {
     };
     /**
      * The year of a vision at a glance
-     * @description Flow 28 (`api/docs/flows/28-vision-year-overview.md`). How the year goes against its expected pace, what needs a decision, the next three dates and the eight areas. Objectives to start and dropped ones do not count in the progress. It only reads.
+     * @description Flow 28 (`api/docs/flows/28-vision-year-overview.md`). How the year goes against its expected pace, what needs a decision, the next three dates, the quarters and months without a checkpoint (`missing`, R33) and the eight areas. Objectives to start and dropped ones do not count in the progress. It only reads.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -1793,7 +1793,7 @@ export interface paths {
     };
     /**
      * What a quarter of the vision has
-     * @description Flow 26 (`api/docs/flows/26-vision-module.md`). Each objective with its checkpoints of the quarter, the half-year that holds it included, and what each one has: the goal it became, its tasks and its routine, which are the ones of that goal once it exists. `savings` adds up the plans that run in the quarter, with their numbers of today. It only reads.
+     * @description Flow 26 (`api/docs/flows/26-vision-module.md`). Each objective with its checkpoints of the quarter, the half-year that holds it first and its months last, and what each one has: the goal it became, its tasks and its routine, which are the ones of that goal once it exists. `savings` adds up the plans that run in the quarter, with their numbers of today. It only reads.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -2275,13 +2275,37 @@ export interface paths {
     put?: never;
     /**
      * Add a checkpoint
-     * @description R33. A half-year or a quarter of the vision's year that starts by the deadline and has not ended (`checkpoint_period_invalid`), one per period (`checkpoint_period_taken`). A measured objective expects a value of its range, an achievement a text. Answers the objective.
+     * @description R33. A half-year, a quarter or a month of the vision's year that starts by the deadline and has not ended (`checkpoint_period_invalid`), one per period (`checkpoint_period_taken`). A measured objective expects a value of its range, an achievement a text. Answers the objective.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
      *     **Rate limit scope:** `user`.
      */
     post: operations['createCheckpoint'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/objectives/{id}/checkpoints/bulk': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add several checkpoints at once
+     * @description R33. Adds from 1 to 18 checkpoints of one objective, each with the rules of `createCheckpoint`. All or nothing: if one is refused, none is added. A field error names its place, such as `checkpoints.2.expected_value`. Answers the objective.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createCheckpoints'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2300,7 +2324,7 @@ export interface paths {
     post?: never;
     /**
      * Delete a checkpoint
-     * @description Until its period ends, without an active goal or a calendar habit.
+     * @description Until its period ends, without an active goal or a calendar habit (`objective_in_use`). The only one of a quarter or a month in the year stays until another objective has one there (`checkpoint_required`, R33); those of dropped objectives do not count.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -2329,7 +2353,7 @@ export interface paths {
     };
     /**
      * The tasks of a checkpoint
-     * @description Flow 22 (`api/docs/flows/22-task-plan.md`, R35). Sections and tasks in order, done ones included (`done_at`). `editable` is false once its period or goal is closed, its objective is not active, or the checkpoint became the goal of the quarter, whose list is then the one to use. A sub-goal has no list (`tasks_need_parent_goal`).
+     * @description Flow 22 (`api/docs/flows/22-task-plan.md`, R35). Sections and tasks in order, done ones included (`done_at`). `editable` is false before the planning window of a checkpoint and once its period or goal is closed, its objective is not active, or the checkpoint became the goal of the quarter, whose list is then the one to use. A sub-goal has no list (`tasks_need_parent_goal`).
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -2339,7 +2363,7 @@ export interface paths {
     put?: never;
     /**
      * Add a task to a checkpoint
-     * @description Flow 22. Added at the end of its `stage`, at most 100 live tasks (`task_limit_reached` with `limit`). `due_date` falls between `first_day` and `last_day` of the list. A checkpoint takes tasks from the first day of the year, before its planning window too. Online only (R30). Answers the whole list.
+     * @description Flow 22. Added at the end of its `stage`, at most 100 live tasks (`task_limit_reached` with `limit`). `due_date` falls between `first_day` and `last_day` of the list. A checkpoint takes tasks, and every other change of its list, from its planning window on (`checkpoint_not_open` with `opens_on`, R33). Online only (R30). Answers the whole list.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -2545,7 +2569,7 @@ export interface paths {
     };
     /**
      * The tasks of a goal
-     * @description Flow 22 (`api/docs/flows/22-task-plan.md`, R35). Sections and tasks in order, done ones included (`done_at`). `editable` is false once its period or goal is closed, its objective is not active, or the checkpoint became the goal of the quarter, whose list is then the one to use. A sub-goal has no list (`tasks_need_parent_goal`).
+     * @description Flow 22 (`api/docs/flows/22-task-plan.md`, R35). Sections and tasks in order, done ones included (`done_at`). `editable` is false before the planning window of a checkpoint and once its period or goal is closed, its objective is not active, or the checkpoint became the goal of the quarter, whose list is then the one to use. A sub-goal has no list (`tasks_need_parent_goal`).
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -2555,7 +2579,7 @@ export interface paths {
     put?: never;
     /**
      * Add a task to a goal
-     * @description Flow 22. Added at the end of its `stage`, at most 100 live tasks (`task_limit_reached` with `limit`). `due_date` falls between `first_day` and `last_day` of the list. A checkpoint takes tasks from the first day of the year, before its planning window too. Online only (R30). Answers the whole list.
+     * @description Flow 22. Added at the end of its `stage`, at most 100 live tasks (`task_limit_reached` with `limit`). `due_date` falls between `first_day` and `last_day` of the list. A checkpoint takes tasks, and every other change of its list, from its planning window on (`checkpoint_not_open` with `opens_on`, R33). Online only (R30). Answers the whole list.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -4312,6 +4336,7 @@ export interface components {
       | 'checkpoint_not_open'
       | 'checkpoint_not_plannable'
       | 'checkpoint_closed'
+      | 'checkpoint_required'
       | 'image_limit_reached'
       | 'tasks_need_parent_goal'
       | 'task_limit_reached'
@@ -4814,7 +4839,7 @@ export interface components {
       /** Format: date-time */
       readonly updated_at: string;
     };
-    /** @description The part of an objective expected by the end of a half-year or a quarter (R33). */
+    /** @description The part of an objective expected by the end of a half-year, a quarter or a month (R33). */
     Checkpoint: {
       /** @description Its own live tasks, done ones included; once it became a goal they are in the goal. */
       tasks_count: number;
@@ -4856,6 +4881,9 @@ export interface components {
       readonly goal: string | null;
       readonly habits: string[];
     };
+    CheckpointBulk: {
+      checkpoints: components['schemas']['CheckpointInput'][];
+    };
     CheckpointInput: {
       span: components['schemas']['CheckpointSpan'];
       /** Format: date */
@@ -4865,7 +4893,7 @@ export interface components {
       expected_text?: string | null;
     };
     /** @enum {string} */
-    CheckpointSpan: 'half_year' | 'quarter';
+    CheckpointSpan: 'half_year' | 'quarter' | 'month';
     /** @enum {string} */
     CheckpointState: 'locked' | 'open' | 'reached' | 'missed';
     CheckpointUpdate: {
@@ -5221,6 +5249,8 @@ export interface components {
       count: number;
       /** @description Null for a deadline. */
       quarter: number | null;
+      /** @description The month that closes, when what closes are its checkpoints; null otherwise. */
+      month: number | null;
       /** @description The objective, when there is only one. */
       title: string | null;
     };
@@ -5228,6 +5258,14 @@ export interface components {
       /** Format: date */
       date: string;
       events: components['schemas']['VisionUpcomingEvent'][];
+    };
+    /** @description A quarter or a month without a checkpoint of any objective (R33). */
+    MissingPeriod: {
+      span: components['schemas']['CheckpointSpan'];
+      /** Format: date */
+      period_start: string;
+      /** Format: date */
+      period_end: string;
     };
     VisionOverviewArea: {
       area: components['schemas']['LifeAreaKey'];
@@ -5252,6 +5290,8 @@ export interface components {
       /** @description In order; empty for a year that is not the current one. */
       attention: components['schemas']['VisionAttention'][];
       upcoming: components['schemas']['VisionUpcoming'][];
+      /** @description The quarters, then the months, that have not ended and have no checkpoint yet. Nothing is refused for it. */
+      missing: components['schemas']['MissingPeriod'][];
       /** @description The eight areas, in the order of the life tree. */
       areas: components['schemas']['VisionOverviewArea'][];
     };
@@ -6426,7 +6466,7 @@ export interface components {
       link_type: components['schemas']['LinkType'];
       /**
        * Format: uuid
-       * @description An open quarterly checkpoint of the vision, of any area, instead of `goal` (R34, `checkpoint_not_open` with `opens_on`, `checkpoint_not_plannable`). The habit is due from the first day of its period and its horizon is that period.
+       * @description An open quarter or month of the vision, of any area, instead of `goal` (R34, `checkpoint_not_open` with `opens_on`, `checkpoint_not_plannable`). The habit is due from the first day of its period and its horizon is that period.
        */
       checkpoint?: string | null;
       /**
@@ -6482,7 +6522,7 @@ export interface components {
       description?: string | null;
       /**
        * Format: uuid
-       * @description An open quarterly checkpoint of the vision, of any area, instead of `goal` (R34, `checkpoint_not_open` with `opens_on`, `checkpoint_not_plannable`). The habit is due from the first day of its period and its horizon is that period.
+       * @description An open quarter or month of the vision, of any area, instead of `goal` (R34, `checkpoint_not_open` with `opens_on`, `checkpoint_not_plannable`). The habit is due from the first day of its period and its horizon is that period.
        */
       checkpoint?: string | null;
       /**
@@ -13234,9 +13274,17 @@ export interface operations {
            *               "kind": "checkpoints_close",
            *               "count": 2,
            *               "quarter": 2,
+           *               "month": null,
            *               "title": null
            *             }
            *           ]
+           *         }
+           *       ],
+           *       "missing": [
+           *         {
+           *           "span": "month",
+           *           "period_start": "2027-08-01",
+           *           "period_end": "2027-08-31"
            *         }
            *       ],
            *       "areas": [
@@ -15374,6 +15422,124 @@ export interface operations {
          *     }
          */
         'application/json': components['schemas']['CheckpointInput'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *       "year": 2027,
+           *       "area": "leisure",
+           *       "type": "material",
+           *       "title": "Comprar una guitarra",
+           *       "why": "Quiero tocar con mis amigos",
+           *       "verification": "La factura de la compra",
+           *       "item_model": "Acústica de concierto",
+           *       "resources": null,
+           *       "first_day": "2027-01-01",
+           *       "deadline": "2027-12-31",
+           *       "priority": "high",
+           *       "unit": "money",
+           *       "currency": "cop",
+           *       "direction": "up",
+           *       "start_value": 0,
+           *       "minimum": 2400000,
+           *       "target": 2400000,
+           *       "habit": null,
+           *       "current_value": 600000,
+           *       "progress_pct": 25,
+           *       "status": "active",
+           *       "sort_order": 0,
+           *       "achieved_on": null,
+           *       "drop_note": null,
+           *       "started_on": "2027-01-01",
+           *       "images": [
+           *         {
+           *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "title": "Mi acústica",
+           *           "description": "La que probé en la tienda"
+           *         }
+           *       ],
+           *       "created_at": "2026-12-28T12:00:00Z",
+           *       "updated_at": "2027-02-10T12:00:00Z",
+           *       "expected_pct": 11.23,
+           *       "pace": "on_pace",
+           *       "met": false,
+           *       "savings_plans": 0,
+           *       "checkpoints": [
+           *         {
+           *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "span": "quarter",
+           *           "period_start": "2027-01-01",
+           *           "period_end": "2027-03-31",
+           *           "opens_on": "2026-12-29",
+           *           "expected_value": 600000,
+           *           "expected_text": null,
+           *           "done": false,
+           *           "final_value": null,
+           *           "closed_at": null,
+           *           "created_at": "2026-12-28T12:00:00Z",
+           *           "updated_at": "2026-12-28T12:00:00Z",
+           *           "state": "open",
+           *           "goal": null,
+           *           "habits": [
+           *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *           ],
+           *           "tasks_count": 3,
+           *           "tasks_done": 1,
+           *           "routine_lists": 0
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Objective'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createCheckpoints: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "checkpoints": [
+         *         {
+         *           "span": "quarter",
+         *           "period_start": "2027-04-01",
+         *           "expected_value": 120000000
+         *         },
+         *         {
+         *           "span": "month",
+         *           "period_start": "2027-04-01",
+         *           "expected_value": 80000000
+         *         }
+         *       ]
+         *     }
+         */
+        'application/json': components['schemas']['CheckpointBulk'];
       };
     };
     responses: {

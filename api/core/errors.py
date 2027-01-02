@@ -67,6 +67,7 @@ class ErrorCode:
     CHECKPOINT_NOT_OPEN = "checkpoint_not_open"
     CHECKPOINT_NOT_PLANNABLE = "checkpoint_not_plannable"
     CHECKPOINT_CLOSED = "checkpoint_closed"
+    CHECKPOINT_REQUIRED = "checkpoint_required"
     IMAGE_LIMIT_REACHED = "image_limit_reached"
     TASKS_NEED_PARENT_GOAL = "tasks_need_parent_goal"
     TASK_LIMIT_REACHED = "task_limit_reached"
@@ -180,6 +181,7 @@ TITLES: dict[str, Any] = {
     ErrorCode.CHECKPOINT_NOT_OPEN: _("The checkpoint is not open yet"),
     ErrorCode.CHECKPOINT_NOT_PLANNABLE: _("The checkpoint takes no plan"),
     ErrorCode.CHECKPOINT_CLOSED: _("The checkpoint has ended"),
+    ErrorCode.CHECKPOINT_REQUIRED: _("The period needs a checkpoint"),
     ErrorCode.IMAGE_LIMIT_REACHED: _("Image limit reached"),
     ErrorCode.TASKS_NEED_PARENT_GOAL: _("A sub-goal has no tasks of its own"),
     ErrorCode.TASK_LIMIT_REACHED: _("Task limit reached"),

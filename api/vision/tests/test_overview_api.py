@@ -113,6 +113,7 @@ class TestPace:
         found = read(auth_client, row["id"])
         assert (found["expected_pct"], found["pace"]) == (0, None)
         checkpoint = row["checkpoints"][0]["id"]
+        clock(2027, 3, 29)  # its window opens
         ok(auth_client.post(f"{API}/checkpoints/{checkpoint}/tasks", {"title": "Reservar"}), 201)
         assert read(auth_client, row["id"])["pace"] == "behind"
 
@@ -236,19 +237,94 @@ class TestUpcoming:
         assert overview(auth_client)["upcoming"] == [
             {
                 "date": "2027-03-29",
-                "events": [{"kind": "quarter_opens", "count": 1, "quarter": 2, "title": "Uno"}],
+                "events": [
+                    {
+                        "kind": "quarter_opens",
+                        "count": 1,
+                        "quarter": 2,
+                        "month": None,
+                        "title": "Uno",
+                    }
+                ],
             },
             {
                 "date": "2027-03-31",
                 "events": [
-                    {"kind": "checkpoints_close", "count": 2, "quarter": 1, "title": None},
-                    {"kind": "deadline", "count": 1, "quarter": None, "title": "Dos"},
+                    {
+                        "kind": "checkpoints_close",
+                        "count": 2,
+                        "quarter": 1,
+                        "month": None,
+                        "title": None,
+                    },
+                    {
+                        "kind": "deadline",
+                        "count": 1,
+                        "quarter": None,
+                        "month": None,
+                        "title": "Dos",
+                    },
                 ],
             },
             {
                 "date": "2027-06-30",
-                "events": [{"kind": "checkpoints_close", "count": 1, "quarter": 2, "title": "Uno"}],
+                "events": [
+                    {
+                        "kind": "checkpoints_close",
+                        "count": 1,
+                        "quarter": 2,
+                        "month": None,
+                        "title": "Uno",
+                    }
+                ],
             },
+        ]
+
+    def test_a_month_closes_with_its_name_and_never_opens(self, vision, auth_client):
+        months = [
+            {"span": "month", "period_start": f"2027-0{m}-01", "expected_value": 10 * m}
+            for m in (1, 2, 3)
+        ]
+        quarter = {"span": "quarter", "period_start": Q1, "expected_value": 30}
+        counted(auth_client, title="Uno", checkpoints=[quarter, *months])
+        found = [
+            (day["date"], [(e["kind"], e["month"]) for e in day["events"]])
+            for day in overview(auth_client)["upcoming"]
+        ]
+        assert found == [
+            ("2027-01-31", [("checkpoints_close", 1)]),
+            ("2027-02-28", [("checkpoints_close", 2)]),
+            ("2027-03-31", [("checkpoints_close", None), ("checkpoints_close", 3)]),
+        ]
+
+
+class TestMissing:
+    """R33: every quarter and month that has not ended needs a checkpoint of any objective."""
+
+    def test_what_has_none_and_has_not_ended(self, vision, auth_client, clock):
+        def missing():
+            return [(m["span"], m["period_start"]) for m in overview(auth_client)["missing"]]
+
+        assert len(missing()) == 16
+        counted(
+            auth_client,
+            checkpoints=[
+                {"span": "quarter", "period_start": "2027-10-01", "expected_value": 90},
+                {"span": "month", "period_start": "2027-11-01", "expected_value": 80},
+            ],
+        )
+        dropped = counted(
+            auth_client,
+            area="money",
+            checkpoints=[{"span": "month", "period_start": "2027-12-01", "expected_value": 90}],
+        )
+        ok(auth_client.post(f"{API}/objectives/{dropped}/drop", {}))
+        clock(2027, 9, 30)
+        assert missing() == [
+            ("quarter", "2027-07-01"),
+            ("month", "2027-09-01"),
+            ("month", "2027-10-01"),
+            ("month", "2027-12-01"),
         ]
 
 

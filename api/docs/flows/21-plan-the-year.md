@@ -53,18 +53,19 @@ R34 of `api/docs/product/business-rules.md`, item 19 of
 
    The current value comes from the total of one linked habit or from values
    the user records, one per day, as goal readings do.
-5. **Split into checkpoints.** Half-years and quarters up to the deadline,
+5. **Split into checkpoints.** Half-years, quarters and months up to the deadline,
    each with the value expected at its end, or a text for an experience. The
    app proposes an even split of the measure and the user edits it. A
-   checkpoint is optional: an objective may have only some of them.
+   checkpoint is optional: an objective may have only some of them, as long as
+   each quarter and each month of the year has one of any objective (R33).
 6. **Wait.** A checkpoint shows "Opens on 28 June" until its planning window.
-7. **Plan it.** A quarterly checkpoint offers its habits from the window on, and the
-   objective of the quarter only ahead of it:
+7. **Plan it.** A quarter or a month offers its habits, tasks and routine from the
+   window on, and a quarter can become a main objective only ahead of it:
    - **Create a habit** (flow 06), of any area, build or quit, free or
      calendar. It starts on the first day of the period, or today if the
      period already started.
    - **Link a habit** that already exists.
-   - **Make it an objective of the quarter** (flow 13), prefilled with the
+   - **Make it a main objective** (flow 13), only a quarter, prefilled with the
      objective's area, texts and measure. The quarter takes up to 3, created
      during the quarter before and at least 48 hours before it starts (R34).
 8. **Follow.** The board shows each card with its progress against the
@@ -108,6 +109,7 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 | `POST /objectives/{id}/achieve`, `/drop`, `/reopen` | Change its state |
 | `GET`, `POST /objectives/{id}/readings`, `DELETE /objective-readings/{id}` | Recorded values, one per day |
 | `POST /objectives/{id}/checkpoints`, `PATCH`, `DELETE /checkpoints/{id}` | Checkpoints |
+| `POST /objectives/{id}/checkpoints/bulk` | Several checkpoints at once, all or nothing |
 | `PUT`, `DELETE /visions/{year}/cover`, `POST /objectives/{id}/images`, `GET`, `PATCH`, `DELETE /vision-images/{id}` | Images, multipart; `PATCH` takes their title and description |
 | `POST /goals` | Gains `checkpoint` |
 | `POST /habits`, `PATCH /habits/{id}` | Gain `checkpoint` |
@@ -127,10 +129,11 @@ Every write of this flow is online (R30), and is refused with
 | Two checkpoints of an objective for the same period, or one after the deadline | `409 checkpoint_period_taken`, `422 checkpoint_period_invalid` |
 | Creating or linking a habit before the window | `422 checkpoint_not_open` with `opens_on` |
 | Same, on a half-year, a closed checkpoint or one that already has its goal | `422 checkpoint_not_plannable` |
-| Making it an objective of the quarter before the previous quarter, or less than 48 hours before it starts | `422 goal_period_invalid`, with `closes_on` when it is late (R34) |
+| Making it a main objective of the quarter before the previous quarter, or less than 48 hours before it starts | `422 goal_period_invalid`, with `closes_on` when it is late (R34) |
 | The quarter already has 3 parent goals | `422 goal_limit_reached` (R34) |
 | `goal` and `checkpoint` on the same habit | `400 validation_error` on `checkpoint` |
 | Changing or deleting a checkpoint that has ended | `409 checkpoint_closed` |
+| Deleting the only one of a quarter or a month that has not ended | `409 checkpoint_required` |
 | Editing or recording a value on an objective that is not active, except a value from the offline queue on an achieved one | `422 objective_not_active` |
 | Achieving one that is not met | `422 objective_not_met` |
 | Recording a value on an achievement, or when a habit counts it | `422 objective_computed` |
@@ -185,8 +188,9 @@ Every write of this flow is online (R30), and is refused with
 
 Approved on 28-12-2026:
 
-1. A checkpoint is called "etapa" in Spanish; the stages of a session backlog
-   become "sección".
+1. The stages of a session backlog are "sección". A checkpoint was called
+   "etapa" in Spanish until 01-01-2027; now it is an objective of its period:
+   "Objetivo del semestre", "Objetivo del trimestre" or "Objetivo del mes".
 2. A calendar habit may link to an open checkpoint, without a goal.
 3. Up to 3 images per objective, plus the cover.
 4. An objective may end on any day.

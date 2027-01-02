@@ -205,7 +205,8 @@ Approved on 28-12-2026, with the component:
 - The lists live in one JSON column of the version, because they are always
   read and saved whole and a saved week never changes. The proposal had two
   more tables for them.
-- Only a quarter of the vision has a routine: half-years take no habits (R34).
+- Only a quarter or a month of the vision has a routine: half-years take no
+  habits (R34).
 - A list kept as it was is not checked again against its habit, so one that
   its habit left behind never blocks saving the others. `in_today` marks it.
 - In the last week of a period there is no next week left: the routine cannot

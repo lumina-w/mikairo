@@ -406,8 +406,8 @@ nearest minute (at least 1) and logged on the day it started.
 - One vision per calendar year with objectives in the eight areas, images and
   four types (material, physical, measurable, experience or achievement), at
   most five active per area.
-- Half-year and quarter checkpoints for the whole year, with a planning window
-  before each period.
+- Half-year, quarter and month checkpoints for the whole year, with a planning
+  window before each period and at least one in every quarter and month.
 - The year at a glance (flow 28, added on 30-12-2026): a summary against the
   expected pace, what needs a decision, the next dates, the areas and a view of
   the four quarters; then a projection, the balance of the year and carrying an

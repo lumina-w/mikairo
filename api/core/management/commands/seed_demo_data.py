@@ -873,6 +873,11 @@ def half(start: date, value: int | None = None, text: str | None = None) -> dict
     return {**quarter(start, value, text), "span": "half_year"}
 
 
+def months(values: dict[int, int]) -> list[dict[str, Any]]:
+    """The months of 2027 with what each one expects."""
+    return [{**quarter(date(2027, m, 1), v), "span": "month"} for m, v in values.items()]
+
+
 H1, H2, Q1, Q2 = date(2027, 1, 1), date(2027, 7, 1), date(2027, 1, 1), date(2027, 4, 1)
 Q3_27, Q4_27 = date(2027, 7, 1), date(2027, 10, 1)
 
@@ -1092,7 +1097,12 @@ OBJECTIVES: dict[int, dict[str, dict[str, Any]]] = {
                 "minimum": 18000,
                 "target": 21000,
                 "deadline": "2027-09-30",
-                "checkpoints": [quarter(Q1, 8000), quarter(Q2, 14000), quarter(Q3_27, 21000)],
+                "checkpoints": [
+                    quarter(Q1, 8000),
+                    quarter(Q2, 14000),
+                    quarter(Q3_27, 21000),
+                    *months({1: 4000, 2: 6000, 3: 8000}),
+                ],
             },
         },
         "sleep_well": {
@@ -1163,6 +1173,7 @@ OBJECTIVES: dict[int, dict[str, dict[str, Any]]] = {
                     half(H2, 3600000),
                     quarter(Q3_27, 2700000),
                     quarter(Q4_27, 3600000),
+                    *months({m: 300000 * m for m in range(1, 13)}),
                 ],
             },
         },

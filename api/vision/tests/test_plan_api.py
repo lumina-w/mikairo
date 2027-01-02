@@ -88,6 +88,24 @@ def test_half_years_show_in_both_quarters_and_the_rest_without_a_checkpoint(visi
     assert spans[3] == []
 
 
+def test_the_months_of_a_quarter_come_last(vision, auth_client):
+    trip(
+        auth_client,
+        ("month", "2027-05-01"),
+        ("month", Q2),
+        ("quarter", Q2),
+        ("half_year", Q1),
+        ("month", "2027-07-01"),
+    )
+    found = plan(auth_client, 2)["objectives"][0]["checkpoints"]
+    assert [(c["checkpoint"]["span"], c["checkpoint"]["period_start"]) for c in found] == [
+        ("half_year", Q1),
+        ("quarter", Q2),
+        ("month", Q2),
+        ("month", "2027-05-01"),
+    ]
+
+
 def saving(client, **over):
     target = ok(
         client.post(

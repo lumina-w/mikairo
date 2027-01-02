@@ -361,6 +361,9 @@ class TestCheckpoints:
             ("quarter", "2027-05-01", 422),
             ("quarter", "2027-10-01", 422),  # after the deadline
             ("quarter", Q3, 409),
+            ("month", "2027-07-01", 201),  # inside the quarter it already has
+            ("month", "2027-07-02", 422),
+            ("month", "2027-10-01", 422),
         ],
     )
     def test_periods(self, vision, auth_client, span, start, status):
@@ -373,8 +376,119 @@ class TestCheckpoints:
         url = f"{API}/checkpoints/{checkpoint['id']}"
         edited = auth_client.patch(url, {"expected_value": 45000}).json()
         assert edited["checkpoints"][0]["expected_value"] == 45000
+        objective(auth_client)  # another one for the same quarter (R33)
         assert auth_client.delete(url).status_code == 204
         assert auth_client.delete(url).status_code == 404
+
+
+MONTH = {"span": "month", "period_start": "2027-07-01", "expected_value": 20000}
+
+
+class TestMonths:
+    """R33: a month has its own window and plans, and the year keeps one in each period."""
+
+    def test_its_plans_wait_for_its_own_window(self, vision, auth_client, clock):
+        august = {"span": "month", "period_start": "2027-08-01", "expected_value": 30000}
+        [row] = objective(auth_client, checkpoints=[august])["checkpoints"]
+        assert (row["period_end"], row["opens_on"], row["state"]) == (
+            "2027-08-31",
+            "2027-07-29",
+            "locked",
+        )
+        edited = auth_client.patch(f"{API}/checkpoints/{row['id']}", {"expected_value": 35000})
+        assert edited.status_code == 200
+        clock(2027, 7, 28)
+        tasks = f"{API}/checkpoints/{row['id']}/tasks"
+        assert code(new_habit(auth_client, checkpoint=row["id"])) == "checkpoint_not_open"
+        assert code(auth_client.post(tasks, {"title": "Grabar"})) == "checkpoint_not_open"
+        clock(2027, 7, 29)
+        habit = new_habit(auth_client, checkpoint=row["id"]).json()
+        assert (habit["start_date"], habit["checkpoint"]) == ("2027-08-01", row["id"])
+        horizon = HabitHorizon.objects.get(habit_id=habit["id"])
+        assert (horizon.start_date, horizon.end_date) == (date(2027, 8, 1), date(2027, 8, 31))
+        assert auth_client.post(tasks, {"title": "Grabar"}).status_code == 201
+
+    def test_several_are_added_at_once(self, vision, auth_client):
+        data = objective(auth_client, checkpoints=[])
+        rows = [MONTH, {**MONTH, "span": "quarter", "expected_value": 30000}]
+        response = auth_client.post(
+            f"{API}/objectives/{data['id']}/checkpoints/bulk", {"checkpoints": rows}
+        )
+        assert response.status_code == 201
+        saved = {(c["span"], c["expected_value"]) for c in response.json()["checkpoints"]}
+        assert saved == {("month", 20000), ("quarter", 30000)}
+
+    @pytest.mark.parametrize(
+        ("wrong", "status", "error"),
+        [
+            ({"expected_value": 60000}, 400, "validation_error"),
+            ({"period_start": "2027-10-01"}, 422, "checkpoint_period_invalid"),
+            ({"period_start": "2027-07-01"}, 409, "checkpoint_period_taken"),
+        ],
+    )
+    def test_one_refused_adds_none(self, vision, auth_client, wrong, status, error):
+        data = objective(auth_client, checkpoints=[])
+        rows = [MONTH, {**MONTH, "period_start": "2027-08-01", **wrong}]
+        response = auth_client.post(
+            f"{API}/objectives/{data['id']}/checkpoints/bulk", {"checkpoints": rows}
+        )
+        assert (response.status_code, code(response)) == (status, error)
+        if status == 400:
+            assert list(response.json()["errors"]) == ["checkpoints.1.expected_value"]
+        assert not Checkpoint.objects.filter(objective_id=data["id"]).exists()
+
+    @pytest.mark.parametrize("size", [0, 19])
+    def test_from_1_to_18_at_once(self, vision, auth_client, size):
+        url = f"{API}/objectives/{objective(auth_client)['id']}/checkpoints/bulk"
+        assert auth_client.post(url, {"checkpoints": [MONTH] * size}).status_code == 400
+
+    def test_several_need_a_session_and_their_owner(
+        self, vision, auth_client, api_client, other_user
+    ):
+        data = objective(auth_client, checkpoints=[])
+        url = f"{API}/objectives/{data['id']}/checkpoints/bulk"
+        assert api_client.post(url, {"checkpoints": [MONTH]}).status_code in (401, 403)
+        api_client.force_login(other_user)
+        assert api_client.post(url, {"checkpoints": [MONTH]}).status_code == 404
+        assert not Checkpoint.objects.filter(objective_id=data["id"]).exists()
+
+    def test_it_never_becomes_a_goal(self, vision, auth_client, clock):
+        [row] = objective(auth_client, checkpoints=[MONTH])["checkpoints"]
+        clock(2027, 6, 28)
+        response = auth_client.post(
+            f"{API}/goals", goal_body(row["id"]), headers={"Idempotency-Key": "month-goal-0001"}
+        )
+        assert code(response) == "checkpoint_not_plannable"
+
+    @pytest.mark.parametrize("span", ["quarter", "month"])
+    def test_the_last_one_of_a_period_stays(self, vision, auth_client, span):
+        row = {**MONTH, "span": span}
+        first, second = (
+            objective(auth_client, checkpoints=[row])["checkpoints"][0]["id"] for _ in range(2)
+        )
+        assert auth_client.delete(f"{API}/checkpoints/{first}").status_code == 204
+        response = auth_client.delete(f"{API}/checkpoints/{second}")
+        assert (response.status_code, code(response)) == (409, "checkpoint_required")
+
+    def test_a_dropped_objective_neither_counts_nor_waits(self, vision, auth_client):
+        kept, dropped = (objective(auth_client, checkpoints=[MONTH]) for _ in range(2))
+        auth_client.post(f"{API}/objectives/{dropped['id']}/drop", {})
+        url = f"{API}/checkpoints/"
+        response = auth_client.delete(f"{url}{kept['checkpoints'][0]['id']}")
+        assert code(response) == "checkpoint_required"
+        assert auth_client.delete(f"{url}{dropped['checkpoints'][0]['id']}").status_code == 204
+        assert auth_client.delete(f"{API}/objectives/{kept['id']}").status_code == 204
+
+    def test_a_half_year_is_not_required(self, vision, auth_client):
+        row = {"span": "half_year", "period_start": "2027-01-01", "expected_value": 2000}
+        [checkpoint] = objective(auth_client, checkpoints=[row])["checkpoints"]
+        assert auth_client.delete(f"{API}/checkpoints/{checkpoint['id']}").status_code == 204
+
+    def test_it_closes_on_its_own(self, vision, auth_client, clock, user):
+        [row] = objective(auth_client, checkpoints=[MONTH])["checkpoints"]
+        evaluate_user(user, clock(2027, 8, 1))
+        found = Checkpoint.objects.get(id=row["id"])
+        assert (found.result, found.closed_at is not None) == ("missed", True)
 
 
 class TestWindow:

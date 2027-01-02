@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -16,13 +17,14 @@ from core.enums import (
     GoalStatus,
     LinkType,
     NotificationType,
+    ObjectiveStatus,
 )
 from core.errors import ApiError, ErrorCode
 from core.models import lock_change_seq
 from core.time import local_today
 from habits.services.rules import Errors
-from vision.models import Checkpoint, Objective
-from vision.services.periods import opens_on, span_bounds
+from vision.models import Checkpoint, Objective, Vision
+from vision.services.periods import REQUIRED_SPANS, opens_on, span_bounds
 from vision.services.progress import reached, value_on
 
 
@@ -72,13 +74,13 @@ def not_open(kind: str, period_start: date) -> ApiError:
 
 
 def plannable(user: Any, checkpoint_id: Any, windowed: bool = True) -> Checkpoint:
-    """An open quarterly checkpoint of an active objective, with no goal of its own:
-    the only kind that takes habits or becomes the goal of the quarter. The goal has its own
-    dates (R34), so it is not `windowed`."""
+    """An open quarter or month of an active objective, with no goal of its own: the only
+    kinds that take habits and a routine. Only a quarter becomes the goal of the quarter, which
+    has its own dates (R34), so it is not `windowed`."""
     checkpoint = checkpoint_for(user, checkpoint_id)
     today = local_today(user)
     if (
-        checkpoint.span != CheckpointSpan.QUARTER
+        checkpoint.span not in (REQUIRED_SPANS if windowed else (CheckpointSpan.QUARTER,))
         or checkpoint.result != CheckpointResult.PENDING
         or checkpoint.period_end < today
         or not checkpoint.objective.is_open
@@ -87,7 +89,9 @@ def plannable(user: Any, checkpoint_id: Any, windowed: bool = True) -> Checkpoin
         raise ApiError(
             422,
             ErrorCode.CHECKPOINT_NOT_PLANNABLE,
-            _("Only an open quarter of an active objective, without a goal, takes a plan."),
+            _(
+                "Only an open quarter or month of an active objective, without a goal, takes a plan."
+            ),
         )
     if windowed and state_of(checkpoint, today) == "locked":
         raise not_open(checkpoint.span, checkpoint.period_start)
@@ -127,7 +131,7 @@ def add_checkpoint(objective: Objective, data: dict[str, Any], prefix: str = "")
         raise ApiError(
             422,
             ErrorCode.CHECKPOINT_PERIOD_INVALID,
-            _("Choose a half-year or a quarter of the year, up to the deadline."),
+            _("Choose a half-year, a quarter or a month of the year, up to the deadline."),
         )
     errors = Errors()
     expected = _clean_expected(objective, data, errors)
@@ -146,6 +150,13 @@ def add_checkpoint(objective: Objective, data: dict[str, Any], prefix: str = "")
         raise ApiError(
             409, ErrorCode.CHECKPOINT_PERIOD_TAKEN, _("That period already has a checkpoint.")
         ) from exc
+
+
+@transaction.atomic
+def add_checkpoints(objective: Objective, rows: list[dict[str, Any]]) -> None:
+    """Adds all of them or, if one is refused, none (R33)."""
+    for index, row in enumerate(rows):
+        add_checkpoint(objective, row, prefix=f"checkpoints.{index}.")
 
 
 def _raise_prefixed(errors: Errors, prefix: str) -> None:
@@ -228,10 +239,34 @@ def remove(checkpoints: list[Checkpoint]) -> None:
         checkpoint.save(update_fields=["deleted_at", "updated_at"])
 
 
+def _ensure_not_last(checkpoint: Checkpoint) -> None:
+    """The last one of a quarter or a month stays, so the year keeps its minimum (R33). Those of
+    a dropped objective do not count."""
+    objective = checkpoint.objective
+    if checkpoint.span not in REQUIRED_SPANS or objective.status == ObjectiveStatus.DROPPED:
+        return
+    Vision.objects.select_for_update().get(id=objective.vision_id)
+    others = Checkpoint.objects.filter(
+        objective__vision=objective.vision_id,
+        objective__deleted_at__isnull=True,
+        deleted_at__isnull=True,
+        span=checkpoint.span,
+        period_start=checkpoint.period_start,
+    ).exclude(Q(id=checkpoint.id) | Q(objective__status=ObjectiveStatus.DROPPED))
+    if not others.exists():
+        raise ApiError(
+            409,
+            ErrorCode.CHECKPOINT_REQUIRED,
+            _("It is the only one of its period. Add one from another objective there first."),
+        )
+
+
 @transaction.atomic
 def delete_checkpoint(checkpoint: Checkpoint) -> None:
     _ensure_not_closed(checkpoint)
+    lock_change_seq()  # before the row lock (ADR 0013, lock order)
     ensure_free([checkpoint])
+    _ensure_not_last(checkpoint)
     remove([checkpoint])
 
 

@@ -55,6 +55,11 @@ urlpatterns = [
         f"{OBJECTIVE}/checkpoints", views.CheckpointListView.as_view(), name="objective-checkpoints"
     ),
     path(
+        f"{OBJECTIVE}/checkpoints/bulk",
+        views.CheckpointBulkView.as_view(),
+        name="objective-checkpoints-bulk",
+    ),
+    path(
         "objective-readings/<uuid:id>",
         views.ObjectiveReadingDetailView.as_view(),
         name="objective-reading-detail",

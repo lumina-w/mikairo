@@ -765,9 +765,20 @@ to 25). Each rule gets its edge cases in its flow
 
 ### R33. Checkpoints and the planning window
 
-- An objective is split into half-year and quarter checkpoints, all writable
-  from the first day of the year.
-- Habits and routines of a checkpoint, and the months and weeks for an
+- An objective is split into half-year, quarter and month checkpoints, all
+  writable from the first day of the year: each one can be created, edited and
+  deleted until its period ends.
+- The year needs at least one checkpoint in every quarter and every month, of
+  any objective (owner, 01-01-2027). Periods that ended are not asked for, and
+  those of a dropped objective do not count. Nothing is refused for it: Vision
+  says which ones are missing. Only the last one of a quarter or a month cannot
+  be deleted until another objective has one there; deleting or dropping a whole
+  objective is always allowed.
+- The missing periods can be completed at once for an objective with a measure
+  (owner, 01-01-2027): each one proposes its even split, every value can be
+  changed or left out, and all are saved or none. An achievement is written one
+  period at a time.
+- Habits, routines and tasks of a checkpoint, and the months and weeks for an
   objective, can be created only from their planning window on: 3 days before a
   quarter or a month, 2 days before a week, in the user's timezone (R1). A
   quarterly objective has its own dates (R34).
@@ -795,10 +806,10 @@ that day is due from 1 July.
 - Each period of a horizon takes up to 3 goals, and each one pays or deducts
   its full coins: 3 quarterly objectives, 3 goals per month and 3 per week. The
   other checkpoints of the quarter are only followed. Sub-goals do not count.
-- A quarterly checkpoint has its own plans and habits, and gives them to
-  the quarterly goal it becomes. Its habits always follow R18. A calendar habit
+- A quarter and a month have their own plans and habits. A quarter gives its
+  own to the quarterly goal it becomes; a month never becomes a goal. Its habits always follow R18. A calendar habit
   needs a goal or an open checkpoint.
-- A month or a week may be for one open objective of its year. It takes the
+- A goal of a month or a week may be for one open objective of its year. It takes the
   objective's area, its checkpoint of that quarter if there is one and, a
   month, the quarterly goal that checkpoint became as the goal above. It never
   takes the tasks or habits of the checkpoint. Goals under it have the same
@@ -824,8 +835,9 @@ that day is due from 1 July.
   sections, each with an optional date inside the period. A sub-goal has none.
 - A task has a title and an optional description of up to 280 characters. It
   has no subtasks.
-- They can be written from the first day of the year, before the planning
-  window opens (R33).
+- The tasks of a checkpoint are written, changed and ticked only from its
+  planning window on (R33; owner, 01-01-2027). Before it they are only read. A
+  quarterly objective is planned ahead (R34), so its tasks do not wait.
 - A dated task shows in Today on its day; a late one stays pending, is marked
   late and shows in Today until it is done, moved or left without a date.
 - A checkpoint that becomes the goal gives it its tasks, and a failed goal its
@@ -871,7 +883,7 @@ for 200,000 a month. If the first month has nothing, the next ones ask for
 
 ### R37. Routine
 
-- A goal, or an open quarter of the vision, may have a typical week: lists of
+- A goal, or an open quarter or month of the vision, may have a typical week: lists of
   a weekday, each tied to a habit linked there and due that day, at most one
   per habit and day, 3 lists a day and 20 items a list. A sub-goal has none.
 - An item has a text and a done mark. Ticking never logs the habit and a log

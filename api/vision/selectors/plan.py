@@ -14,7 +14,7 @@ from plans.services.savings import with_figures
 from vision.models import Objective, Vision
 from vision.selectors.visions import objectives_of
 from vision.services.checkpoints import state_of
-from vision.services.periods import quarter_bounds
+from vision.services.periods import SPAN_MONTHS, quarter_bounds
 from vision.services.progress import expected_pct
 
 # Of several savings plans, the state that most needs a look.
@@ -30,14 +30,18 @@ NO_TASKS = {"done": 0, "total": 0, "late": 0}
 
 
 def vision_plan(vision: Vision, quarter: int) -> dict[str, Any]:
-    """Each objective with its checkpoints of the quarter, half-years included, and what each has.
+    """Each objective with its checkpoints of the quarter, the half-year first and the months
+    last, and what each has.
     The plans of a checkpoint that became the goal of the quarter are the ones of the goal."""
     user = vision.user
     today = local_today(user)
     start, end = quarter_bounds(vision.year, quarter)
     objectives = list(objectives_of(user).filter(vision=vision))
     chosen = {
-        o.id: [c for c in o.live_checkpoints if c.period_start <= start and c.period_end >= end]  # type: ignore[attr-defined]
+        o.id: sorted(
+            (c for c in o.live_checkpoints if c.period_start <= end and c.period_end >= start),  # type: ignore[attr-defined]
+            key=lambda c: (-SPAN_MONTHS[c.span], c.period_start),
+        )
         for o in objectives
     }
     goals = {c.id: goal_of_loaded(c) for rows in chosen.values() for c in rows}

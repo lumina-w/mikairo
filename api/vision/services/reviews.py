@@ -103,7 +103,7 @@ def notify_review(user: Any, today: date) -> None:
 def spread_values(
     objective: Objective, period_end: date, later: list[Checkpoint]
 ) -> dict[Any, int]:
-    """What each later checkpoint would expect if the rest of the way is split evenly by quarter
+    """What each later checkpoint would expect if the rest of the way is split evenly by month
     from the value of today, or what its savings plans say."""
     if not objective.is_measured or not later:
         return {}
@@ -134,8 +134,7 @@ def spread_values(
 
 
 def _index(day: date) -> int:
-    year, quarter = quarter_of(day)
-    return year * 4 + quarter
+    return day.year * 12 + day.month
 
 
 def later_checkpoints(objective: Objective, period_end: date) -> list[Checkpoint]:
@@ -327,7 +326,12 @@ def _item(
     savings: dict[str, Any] | None,
     tasks: list[Task],
 ) -> dict[str, Any]:
-    closed = [c for c in objective.live_checkpoints if c.period_end == end]
+    # Its last month closes the same day, but the review is of the quarter.
+    closed = [
+        c
+        for c in objective.live_checkpoints
+        if c.period_end == end and c.span != CheckpointSpan.MONTH
+    ]
     later = [
         c
         for c in objective.live_checkpoints
@@ -348,10 +352,14 @@ def _item(
 
 
 def _pending_tasks(objectives: list[Objective], start: date, end: date) -> dict[Any, list[Task]]:
-    """The pending tasks of the closed checkpoints, or of the goal the quarter became."""
+    """The pending tasks of the closed checkpoints, the months of the quarter included, or of
+    the goal the quarter became."""
     rows = (
         Task.objects.filter(
-            Q(checkpoint__objective__in=objectives, checkpoint__period_end=end)
+            Q(
+                checkpoint__objective__in=objectives,
+                checkpoint__period_end__range=(start, end),
+            )
             | Q(
                 goal__checkpoint__objective__in=objectives,
                 goal__horizon=GoalHorizon.QUARTERLY,

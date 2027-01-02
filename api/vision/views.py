@@ -21,6 +21,7 @@ from vision.selectors.plan import vision_plan
 from vision.selectors.visions import objectives_of, years_of
 from vision.serializers import (
     BalanceInputSerializer,
+    CheckpointBulkSerializer,
     CheckpointInputSerializer,
     CheckpointUpdateSerializer,
     CurrentReviewSerializer,
@@ -50,6 +51,7 @@ from vision.serializers import (
 from vision.services.balance import carry_objective, write_balance
 from vision.services.checkpoints import (
     add_checkpoint,
+    add_checkpoints,
     checkpoint_for,
     delete_checkpoint,
     update_checkpoint,
@@ -455,6 +457,20 @@ class CheckpointListView(APIView):
     def post(self, request: Request, id: str) -> Response:
         objective = objective_for(request.user, id)
         add_checkpoint(objective, _valid(CheckpointInputSerializer, request))
+        return Response(_objective_out(request.user, objective.id), status=201)
+
+
+class CheckpointBulkView(APIView):
+    @extend_schema(
+        operation_id="createCheckpoints",
+        tags=["vision"],
+        request=CheckpointBulkSerializer,
+        responses={201: ObjectiveSerializer},
+    )
+    @requires_sensitive_consent
+    def post(self, request: Request, id: str) -> Response:
+        objective = objective_for(request.user, id)
+        add_checkpoints(objective, _valid(CheckpointBulkSerializer, request)["checkpoints"])
         return Response(_objective_out(request.user, objective.id), status=201)
 
 

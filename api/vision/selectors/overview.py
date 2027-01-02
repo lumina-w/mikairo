@@ -25,7 +25,15 @@ from plans.models import SavingsMovement, Task
 from tracking.models import HabitLog
 from vision.models import Objective, ObjectiveReading, ObjectiveReview, Vision
 from vision.selectors.visions import objectives_of
-from vision.services.periods import opens_on, quarter_before, quarter_bounds, quarter_of
+from vision.services.periods import (
+    REQUIRED_SPANS,
+    SPAN_MONTHS,
+    opens_on,
+    quarter_before,
+    quarter_bounds,
+    quarter_of,
+    span_bounds,
+)
 from vision.services.progress import (
     expected_pct,
     pace_between,
@@ -60,6 +68,7 @@ def vision_overview(vision: Vision) -> dict[str, Any]:
         # Another year has nothing to decide now: the review of its last quarter has its own way.
         "attention": _attention(user, objectives, today) if vision.year == today.year else [],
         "upcoming": _upcoming(objectives, today),
+        "missing": missing_periods(vision.year, objectives, today),
         "areas": areas_of(objectives, today),
     }
 
@@ -130,7 +139,9 @@ def _missed(objectives: list[Objective], today: date) -> dict[Any, date]:
         for o in objectives
         if o.id not in decided
         and any(
-            c.period_end == end and c.result == CheckpointResult.MISSED
+            c.period_end == end
+            and c.span != CheckpointSpan.MONTH
+            and c.result == CheckpointResult.MISSED
             for c in o.live_checkpoints  # type: ignore[attr-defined]
         )
     }
@@ -208,24 +219,26 @@ def _habit_owners(user: Any, objectives: list[Objective], ids: list[Any]) -> dic
 
 def _upcoming(objectives: list[Objective], today: date) -> list[dict[str, Any]]:
     """The next dates of what is still open; what falls on one day goes together."""
-    days: dict[date, dict[tuple[str, int | None], list[str]]] = defaultdict(
+    days: dict[date, dict[tuple[str, int | None, int | None], list[str]]] = defaultdict(
         lambda: defaultdict(list)
     )
     for objective in objectives:
         if objective.status not in OPEN_OBJECTIVE:
             continue
         if objective.deadline >= today:
-            days[objective.deadline][(UpcomingKind.DEADLINE, None)].append(objective.title)
+            days[objective.deadline][(UpcomingKind.DEADLINE, None, None)].append(objective.title)
         for checkpoint in objective.live_checkpoints:  # type: ignore[attr-defined]
             if checkpoint.result != CheckpointResult.PENDING:
                 continue
             quarter = quarter_of(checkpoint.period_end)[1]
             if checkpoint.period_end >= today:
-                key = (UpcomingKind.CHECKPOINTS_CLOSE, quarter)
+                of_month = checkpoint.span == CheckpointSpan.MONTH
+                month = checkpoint.period_end.month if of_month else None
+                key = (UpcomingKind.CHECKPOINTS_CLOSE, quarter, month)
                 days[checkpoint.period_end][key].append(objective.title)
             opens = opens_on(checkpoint.span, checkpoint.period_start)
             if checkpoint.span == CheckpointSpan.QUARTER and opens > today:
-                days[opens][(UpcomingKind.QUARTER_OPENS, quarter)].append(objective.title)
+                days[opens][(UpcomingKind.QUARTER_OPENS, quarter, None)].append(objective.title)
     kinds = list(UpcomingKind)
     return [
         {
@@ -235,15 +248,40 @@ def _upcoming(objectives: list[Objective], today: date) -> list[dict[str, Any]]:
                     "kind": kind,
                     "count": len(titles),
                     "quarter": quarter,
+                    "month": month,
                     "title": titles[0] if len(titles) == 1 else None,
                 }
-                for (kind, quarter), titles in sorted(
-                    days[day].items(), key=lambda item: kinds.index(UpcomingKind(item[0][0]))
+                for (kind, quarter, month), titles in sorted(
+                    days[day].items(),
+                    key=lambda item: (kinds.index(UpcomingKind(item[0][0])), item[0][2] or 0),
                 )
             ],
         }
         for day in sorted(days)[:UPCOMING_DATES]
     ]
+
+
+# ---------------------------------------------------------------- what is missing
+
+
+def missing_periods(
+    year: int, objectives: Iterable[Objective], today: date
+) -> list[dict[str, Any]]:
+    """The quarters and months of the year that have not ended and have no checkpoint of any
+    objective (R33). Those of a dropped objective do not count."""
+    taken = {
+        (c.span, c.period_start)
+        for o in objectives
+        if o.status != ObjectiveStatus.DROPPED
+        for c in o.live_checkpoints  # type: ignore[attr-defined]
+    }
+    found = []
+    for span in REQUIRED_SPANS:
+        for month in range(1, 13, SPAN_MONTHS[span]):
+            bounds = span_bounds(span, date(year, month, 1))
+            if bounds is not None and bounds[1] >= today and (span, bounds[0]) not in taken:
+                found.append({"span": span, "period_start": bounds[0], "period_end": bounds[1]})
+    return found
 
 
 # ---------------------------------------------------------------------- the areas

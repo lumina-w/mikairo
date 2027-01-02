@@ -7,6 +7,7 @@ import pytest
 from accounts.tests.factories import UserFactory
 from gamification.models import CoinTransaction
 from notifications.models import Notification
+from plans.models import Task
 from tracking.services.evaluation import evaluate_user
 from vision.models import Checkpoint, Objective, ObjectiveReview
 from vision.services.export import export_reviews
@@ -195,6 +196,37 @@ class TestMissing:
         body = ok(decide(auth_client, target, decision="adjust", missing="spread"))
         assert body["objectives"][0]["checkpoints"][0]["missing"] == 2_000
         assert expected(target) == [77_000, 76_000, 70_000]
+
+    def test_months_are_not_in_it_and_the_later_ones_are_spread(self, vision, auth_client, clock):
+        months = [("2027-03-01", 300_000), ("2027-04-01", 900_000), ("2027-05-01", 1_000_000)]
+        target = guitar(
+            auth_client,
+            checkpoints=[
+                {"span": "quarter", "period_start": Q1, "expected_value": 600_000},
+                {"span": "quarter", "period_start": "2027-10-01", "expected_value": 2_400_000},
+                *(
+                    {"span": "month", "period_start": start, "expected_value": value}
+                    for start, value in months
+                ),
+            ],
+        )
+        reading(auth_client, target, 600_000)
+        march = Checkpoint.objects.get(objective=target, span="month", period_start="2027-03-01")
+        Task.objects.create(user=march.user, checkpoint=march, title="Reservar")
+        clock(2027, 4, 2)
+        [item] = ok(read(auth_client))["objectives"]
+        assert [c["checkpoint"]["span"] for c in item["checkpoints"]] == ["quarter"]
+        assert [t["title"] for t in item["pending_tasks"]] == ["Reservar"]
+        ok(decide(auth_client, target, decision="adjust", missing="spread"))
+        later = {
+            str(c.period_start): c.expected_value
+            for c in Checkpoint.objects.filter(objective=target, period_start__gte=Q2)
+        }
+        assert later == {  # 200,000 a month, from April to December
+            "2027-04-01": 800_000,
+            "2027-05-01": 1_000_000,
+            "2027-10-01": 2_400_000,
+        }
 
     def test_spread_stops_at_the_deadline(self, vision, auth_client, clock):
         target = guitar(

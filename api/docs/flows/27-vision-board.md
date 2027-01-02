@@ -49,7 +49,7 @@ values are recorded.
    | Relevant | Why does it matter? | Why, priority (next to the deadline when it is edited) |
    | Time-bound | When do you want it? | Deadline, with the days left and the pace it takes, such as "about 200,000 each month", and the half-years; then the quarters, already split |
 
-4. **Ground it.** From an open quarter of the objective: a habit, a goal, tasks,
+4. **Ground it.** From an open quarter or month of the objective: a habit, a goal, tasks,
    a routine or savings. They are created there and live in their own module.
 5. **Follow.** The page of the objective is read only below its definition:
    - progress against the expected pace;
