@@ -614,7 +614,6 @@ describe('an objective (flow 21)', () => {
     ).toBeVisible();
     expect(within(dialog).queryByRole('combobox', { name: /Área/ })).not.toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
-    await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
     expect(within(dialog).getByRole('textbox', { name: /^Título/ })).toHaveValue(guitar.title);
   });
 
