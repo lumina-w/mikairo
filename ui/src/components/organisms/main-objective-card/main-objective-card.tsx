@@ -291,3 +291,30 @@ export function MainObjectiveCard({
     </Card>
   );
 }
+
+export interface MainObjectiveCardsProps {
+  /** The id of the title of the section, which names the list. */
+  'aria-labelledby': string;
+  /** The cards, each one with `as="li"`. */
+  children: ReactNode;
+}
+
+/**
+ * The main objectives of a quarter side by side: three columns from 768 px of the space it has, two
+ * from 480 px and one below, so a card never gets too narrow for its ring and its months.
+ */
+export function MainObjectiveCards({
+  'aria-labelledby': labelledBy,
+  children,
+}: MainObjectiveCardsProps) {
+  return (
+    <div className="@container min-w-0">
+      <ul
+        aria-labelledby={labelledBy}
+        className="m-0 grid list-none grid-cols-1 gap-4 p-0 @regular:grid-cols-2 @tablet:grid-cols-3"
+      >
+        {children}
+      </ul>
+    </div>
+  );
+}

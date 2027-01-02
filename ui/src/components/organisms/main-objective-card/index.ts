@@ -1,4 +1,7 @@
-export { MainObjectiveCard } from '@/components/organisms/main-objective-card/main-objective-card';
+export {
+  MainObjectiveCard,
+  MainObjectiveCards,
+} from '@/components/organisms/main-objective-card/main-objective-card';
 export type {
   MainObjectiveCardArea,
   MainObjectiveCardElement,
@@ -6,4 +9,5 @@ export type {
   MainObjectiveCardMonth,
   MainObjectiveCardNotice,
   MainObjectiveCardProps,
+  MainObjectiveCardsProps,
 } from '@/components/organisms/main-objective-card/main-objective-card';

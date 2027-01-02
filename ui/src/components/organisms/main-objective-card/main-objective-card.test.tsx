@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   MainObjectiveCard,
   type MainObjectiveCardProps,
+  MainObjectiveCards,
 } from '@/components/organisms/main-objective-card';
 import { contrastRatio } from '@/foundations/contrast';
 import tokens from '@/tokens/tokens.json';
@@ -143,6 +144,21 @@ describe('MainObjectiveCard', () => {
     );
     const list = screen.getByRole('list', { name: 'Main objectives' });
     expect(list.querySelector(':scope > li')).toBeInTheDocument();
+  });
+
+  it('sits beside the others in a named list of one, two or three columns', () => {
+    render(
+      <>
+        <h2 id="main">Main objectives</h2>
+        <MainObjectiveCards aria-labelledby="main">
+          <MainObjectiveCard {...shop} as="li" />
+          <MainObjectiveCard {...shop} as="li" title="Learn to sail" />
+        </MainObjectiveCards>
+      </>,
+    );
+    const list = screen.getByRole('list', { name: 'Main objectives' });
+    expect(list.querySelectorAll(':scope > li')).toHaveLength(2);
+    expect(list).toHaveClass('grid-cols-1', '@regular:grid-cols-2', '@tablet:grid-cols-3');
   });
 
   it('keeps its texts at 4.5:1 on the tint of every area, in light and dark (WCAG 1.4.3)', () => {
