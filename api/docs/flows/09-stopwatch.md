@@ -32,16 +32,16 @@ and R30 of `api/docs/product/business-rules.md`, item 18 of
 
 1. **Pick the habit.** From the Stopwatch tab, which shows the active free
    habits whose unit or extra unit is `minutes` by area and category, as Today
-   does: the button of a card shows the time of that habit over the list, and
-   "Log time" picks the habit in a dialog. Or from the habit's card in
-   Today, which opens the stopwatch in a dialog over Today. Calendar habits use focus sessions instead (R16).
-2. **Start.** The run starts at once. The screen shows the elapsed time, the
-   habit with its category and its progress today. Only one run per user; while
-   one is open the Stopwatch tab shows it over the list, and no other habit can
-   start.
+   does, or from the habit's card in Today: its button opens the window of the
+   stopwatch over the page. "Log time" picks the habit in a dialog. Calendar
+   habits use focus sessions instead (R16).
+2. **Start.** The run starts at once. The window shows the elapsed time, the
+   habit with its category and its progress today, with the words of its card.
+   Only one run per user. From then on the window covers the whole app on the
+   device that started it, until the run is saved or left (decision 6).
 3. **Pause and resume**, as many times as needed. The elapsed time leaves
    out the pauses.
-4. **Stop.** The screen proposes the measured minutes (rounded to the
+4. **Finish and save.** The screen proposes the measured minutes (rounded to the
    nearest minute, half up, at least 1) and the user confirms or adjusts them.
    - When the habit already has something logged today, the screen also says how
      much ("20 of 30 min"), so the person knows what the run adds to. A run
@@ -55,8 +55,9 @@ and R30 of `api/docs/product/business-rules.md`, item 18 of
      Today.
    The log goes on the day the run started, even when it is stopped after
    midnight.
-5. **Discard.** A running or paused run can be thrown away; nothing is
-   logged. After the first minute it costs 2 coins (decision 5).
+5. **Leave without saving.** Nothing is logged, and after the first minute it
+   costs 2 coins (decision 5). The button, the X, Escape, Back and log out ask
+   the same first: "Keep going" or "Leave and lose the time".
 6. **Log minutes already done.** "Log time" also takes minutes without a
    run: the habit and "Already done" first, then the minutes (1 to 1440), the
    main value when the minutes are the extra unit, and an optional moment and
@@ -64,7 +65,8 @@ and R30 of `api/docs/product/business-rules.md`, item 18 of
    manual log of today (flow 08).
 7. **Away from the app.** The run keeps counting with the app closed or
    offline, because the time comes from timestamps. A local notification
-   shows that it is running.
+   shows that it is running. Closing or reloading the app is not leaving: the
+   window is there on return.
 
 ## API
 
@@ -151,23 +153,20 @@ idempotent replays, the export section and user scoping.
 
 ### Route
 
-`/stopwatch`, and a start button on free Time habits in Today, which opens
-`StopwatchDialog` over the page (owner, 30-12-2026). Both draw the same parts,
-from `useStopwatchRun`. Closing the dialog leaves the run going; logging the time
-of its habit closes it. With a run of another habit open, the dialog shows that
-run and says so.
+`/stopwatch`, and a start button on free Time habits in Today. Both open
+`StopwatchDialog`, the window of the stopwatch, which the shell draws over any
+page (`app/layout/shell-stopwatch.tsx`, owner, 01-01-2027). It has two tabs: the
+time with its buttons, and "Today and rules", the day of the habit and its rules as
+the detail of Today says them. Before the run starts it closes freely.
 
 The page has two tabs, kept in the address: Stopwatch and History
-(`?view=past`). An open run shows in both, since the shell hides its small timer
-on this page.
+(`?view=past`). Neither shows the time. With a run started on another device, both
+show a notice with a button that opens its window.
 
-**Stopwatch.** It shows no time until a habit is picked or a run is open; after
-saving or discarding, the time goes away. `/stopwatch?habit=<id>` opens with that
-habit picked. From the top:
+**Stopwatch.** `/stopwatch?habit=<id>` opens the window of that habit. From the top:
 
 - The sum of the day: how many of the habits due are met and the minutes logged
   today. Only minutes count, as the unit of the habit or as its extra unit.
-- The time of the picked habit or the open run.
 - The habits with the cards, the list, the filters and the groups of Today
   (`TodayHabits`, section `timed`). The card of a monthly habit says how its
   month goes.
@@ -198,8 +197,17 @@ page, with a filter by source. Each says so when it has no times.
 - The run lives in Dexie with its outbox entries; the elapsed time is
   `now - started_at - paused_seconds` (minus the current pause), redrawn
   each second while visible, never counted with intervals.
-- Opening the app with an open run (this device or, after a pull, another)
-  goes back to it.
+- **Started on this device:** the window covers every route, also after a reload
+  or a direct address, through the focus lock of the shell
+  (`web/docs/frontend-architecture.md`, "Focus lock"). There is no mini timer, and
+  the notices of the shell wait until it ends. An expired login is not leaving.
+- **Started on another device** (after a pull): nothing is locked. The window
+  opens from the notice or the card of its habit and closes freely; no other
+  habit can start, with its reason. Leaving it without saving asks the same.
+- **The warning** says that the time does not count and what it costs: the coins
+  of the wallet (`focus_leave_coins`), nothing in the first minute, and no number
+  when the amount is unknown. Offline it says the coins go when it syncs.
+- Cancelling the stop sheet goes back to the window.
 - On stop, the log is written to Dexie at once with the run's `log_id`
   ("Sin sincronizar" until pushed).
 - A habit whose `start_date` is still ahead can be picked, but Start stays
@@ -231,3 +239,6 @@ banner. Requested once the owner approves.
    Free in the first 60 seconds by wall clock, and when the server closes the
    run. Saving, also early, costs nothing. The same holds for focus sessions
    (flow 16).
+6. **A run takes the whole app** (01-01-2027) on the device that started it, so
+   nobody leaves it by accident. Another device stays free, and can finish or
+   leave it.

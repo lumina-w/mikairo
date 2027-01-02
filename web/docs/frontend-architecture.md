@@ -15,6 +15,7 @@ boundary.
 <!-- toc -->
 - [Routes](#routes)
 - [Pages and dialogs](#pages-and-dialogs)
+- [Focus lock](#focus-lock)
 - [History](#history)
 - [State management](#state-management)
 - [Offline layer and outbox](#offline-layer-and-outbox)
@@ -110,6 +111,45 @@ habit outside Today, Calendar, Vision, Reports and the page of a goal. Until
 then those open the page. The page of a goal takes its links from
 `useGoalLinks`. In Vision the title stays a link (`ObjectiveLink`): a press
 opens the dialog, and Ctrl or the middle button opens the page apart.
+
+## Focus lock
+
+Approved by the owner on 01-01-2027. A timer started on this device takes the
+whole app until its time is saved or the person accepts to lose it (flow 09; focus
+sessions, flow 16, are to follow). `app/layout/timer-lock-store.ts` is the shared
+part and knows no feature:
+
+| Export | What it does |
+|---|---|
+| `useLockTimer({ open, startedAt, leave })` | Registers a timer. `open` is `undefined` while it is read (notices wait, nothing locks), then `true` or `false`. `leave` closes it without its time |
+| `askToLeave({ timer, onLeft, onStay })` | The only way out without saving. Shows the warning; on leaving it awaits `leave` and then runs `onLeft`. With no open timer `onLeft` runs at once. `timer` is for one that does not lock, such as a run of another device |
+| `whenUnlocked(notice)` | Runs a toast now or when the lock ends |
+| `useNoticesHeld()`, `useTimerLocked()` | Whether the notices wait, and whether the app is locked |
+
+`<TimerLock />` is in the shell. It draws the warning with its cost, which it works
+out from `startedAt` and the wallet, and blocks Back and every link. A navigation
+that replaces the address goes through, since those are redirects of the app. The
+router takes one blocker at a time, so `FormDialogHost` is not drawn meanwhile.
+
+The feature draws its own window, a modal `Dialog`, from a component of the shell,
+and calls `askToLeave()` from its `onClose`. The window can step aside for a sheet:
+the lock follows `open`, not the window. Model: `app/layout/shell-stopwatch.tsx`.
+
+```tsx
+export function ShellSession() {
+  const { active, restored } = useSessionStore();
+  useLockTimer({
+    open: restored ? active !== null : undefined,
+    startedAt: active ? new Date(active.startedAt).toISOString() : undefined,
+    leave: () => useSessionStore.getState().leave(),
+  });
+  // While `active`: <SessionDialog onClose={() => askToLeave()} />
+}
+```
+
+A new notice of the shell asks `useNoticesHeld()` or goes through `whenUnlocked`.
+Signing out asks through the lock; an expired login takes the shell away, which
+closes nothing.
 
 ## History
 
