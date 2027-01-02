@@ -94,7 +94,7 @@ already built or tested:
 | Vision | In progress: the main page, the detail of an objective and its tasks are built and not tested ([Vision](#vision)); savings, quarterly review, balance and weekly routine wait their turn |
 | Goals | In progress; its new page, its form, the redesigned goal detail and the changes approved on 01-01-2027 are on the branch or listed below, not tested |
 | Habits | In progress: the page, the detail and the create and edit dialogs were redesigned and approved on 01-01-2027; on the branch, never run; the owner still has to try them |
-| Sessions | Not reviewed |
+| Sessions | In progress: redesigned and approved on 01-01-2027, on the branch and not tested; the owner still has to try it ([Sessions](#sessions-what-the-owner-asked-for-and-is-not-finished-01-01-2027)) |
 | Stopwatch | In progress: reviewed on 01-01-2027 and everything approved built, not tested; the owner still has to try it ([Stopwatch](#stopwatch)) |
 | Reports | In progress: reviewed on 01-01-2027 and its changes built, not tested; the owner still has to try it |
 | Shop | In progress: second redesign of 01-01-2027 on the branch, not tested; the owner still has to try it ([Shop](#shop)) |
@@ -104,11 +104,11 @@ already built or tested:
 
 The session of a page in progress updates its row when its work is pushed.
 
-- [ ] `web`, `ui`, `api`: **review, redesign and validate** Habits, Sessions,
-  Stopwatch, Reports, Shop, Profile, Settings and Notifications, one by one with
-  the owner. The items below that name one of these pages are part of its review.
-- [ ] `web`, `ui`: **build `ui/dist` and run the types and unit tests first**
-  (31-12-2026). The type errors found that evening are fixed, two of them in
+- [ ] `web`, `ui`, `api`: **review, redesign and validate** Profile, Settings and
+  Notifications, and validate the pages in progress, one by one with the owner. The items below that name one of these pages are part of its review.
+- [ ] `web`, `ui`: **run the types and unit tests first** (31-12-2026).
+  `ui/dist` was built on 01-01-2027 from `c6598de1`, with every `ui` change of that
+  day, so the items below that ask to build it first only need their checks. The type errors found that evening are fixed, two of them in
   `e2e/`, without a last full run. The title of a habit or a goal with an info
   button is now inline text with the role of a button (`title-button.tsx`): run the
   tests of `HabitCard`, `HabitLogRow` and Goals ("shows a goal with where it sits"
