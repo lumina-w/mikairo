@@ -17,7 +17,7 @@ interface TimerDialogStore {
 
 /**
  * The stopwatch or focus session to open over the page (flows 09 and 16), for the cards, the
- * detail and the blocks to ask for. The shell draws the stopwatch and the page draws the session.
+ * detail and the blocks to ask for. The shell draws both.
  */
 export const useTimerDialog = create<TimerDialogStore>((set) => ({
   target: null,

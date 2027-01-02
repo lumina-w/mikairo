@@ -3,6 +3,7 @@ import { HttpResponse } from 'msw';
 import { useLocation } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
+import { ShellSession } from '@/app/layout/shell-session';
 import { ShellStopwatch } from '@/app/layout/shell-stopwatch';
 import { useSessionStore } from '@/features/sessions/session-store';
 import { addSessionToToday } from '@/features/today/session-in-today';
@@ -53,6 +54,7 @@ const show = () =>
     <>
       <TodayPage />
       <ShellStopwatch />
+      <ShellSession />
       <Path />
     </>,
     { route: '/today' },
