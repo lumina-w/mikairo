@@ -93,7 +93,7 @@ already built or tested:
 | Calendar | In progress: everything approved up to 01-01-2027 is on the branch; the owner still has to try it |
 | Vision | In progress: the main page, the detail of an objective and its tasks are built and not tested ([Vision](#vision)); savings, quarterly review, balance and weekly routine wait their turn |
 | Goals | In progress; its new page, its form, the redesigned goal detail and the changes approved on 01-01-2027 are on the branch or listed below, not tested |
-| Habits | In progress: the page, the detail and the create and edit dialogs were redesigned and approved on 01-01-2027; written outside the repository, not tested |
+| Habits | In progress: the page, the detail and the create and edit dialogs were redesigned and approved on 01-01-2027; on the branch, never run; the owner still has to try them |
 | Sessions | Not reviewed |
 | Stopwatch | In progress: reviewed on 01-01-2027 and everything approved built, not tested; the owner still has to try it ([Stopwatch](#stopwatch)) |
 | Reports | In progress: reviewed on 01-01-2027 and its changes built, not tested; the owner still has to try it |
@@ -568,78 +568,31 @@ went in. Nothing waits for the owner.
   button when it is alone.
 - [ ] `web`: redesign the weekly routine of a checkpoint (flow 23): the proposal
   waits for the owner, after the other pages of Vision.
-- [ ] `web`: **test the base of the new Habits page** (flow 07), pushed without
-  its tests by owner decision (30-12-2026). It is in
-  `web/src/features/habits/habit-list/` and `habit-summary/`: filters, groups and
-  sorts, "To review", the load of every habit in one request, the content of a
-  card, the texts (`habitList.json`) and `HabitSummaryDialog`. A first version of
-  the lists passed 68 tests and lint, then changed. Never run: types and build of
-  the final version, and the tests of the card content and of the dialog. It
-  needs `useAllGoals` of Goals and the detail dialog and habit plan of Today on
-  the branch: without them `web` does not build.
-- [ ] `ui`, `web`: **finish the redesign of Habits** (flows 06 and 07; owner,
-  01-01-2027). Everything below is approved. The code is written and has never been
-  run: no types, lint, unit tests, end-to-end, build or browser, only Prettier.
-  - **Where it is:** in
-    `/home/wavival/Projects/luminaw/mikairo-habits-drafts-2027-01-01`, on the
-    machine of the owner, with the paths of the repository: `page/`, `form/` and
-    `detail/` (the last two with their starting files in `base/`). It stays out of
-    `web/src` because the page needs a build of `ui/dist` with `71ad9eda` and
-    `f640b75e`, and the other two go on top of the commit of Calendar
-    (`follows_calendar`, migration `habits/0015`). `mikairo-habits-patch-2026-12-31`
-    is the first version, kept only until this one is on the branch.
-  - **Order:** build of `ui/dist`, Vision, Calendar, then Habits. From the root of
-    the repository, run `apply.py` of that folder, which merges the three drafts
-    with the branch and only reports; with `--write` it writes them and deletes the
-    three files nothing uses. Then `docs.py --write` updates flow 07, the web docs
-    and the guide. On 01-01-2027 both worked on a copy with the draft of Calendar.
-    The owner wants it pushed without tests (01-01-2027).
-  - **On the branch:** `HabitCard` and `HabitLogRow` without the day
-    (`71ad9eda`), the histories in pages (`899814ea`) and `labelHidden` of
-    `SearchField` (`f640b75e`). Never run.
-  - **Page (`page/`), written:** tabs Active and Archived. Active has To review,
-    Build and Quit, each with cards or a list and its own "Filter and organize",
-    then the own labels and subcategories. No views by list, area or label. The
-    search is compact, on the line of the tabs. Archived is a history: by archive
-    date, ten a page, one filter (Build or Quit), and a row opens the summary with
-    Reactivate. It changes three files of Today, allowed by the owner:
-    `section-state.ts`, `section-registry.ts` and `today-section.tsx` (ids
-    `habitsReview`, `habitsBuild`, `habitsQuit`, `habitsOwn`); run the tests of
-    Today after it. Delete `use-habit-list.ts` and `use-habit-organize.ts`.
-  - **Page, left:** look at the search, which sits after the tabs and not at the
-    right edge, and can be wide on a medium window; group the calendar habits as
-    "By its event", never as daily, once Calendar lands.
-  - **Create and edit dialogs (`form/`), written:** one size, 640 by 560 px. Create
-    keeps its steps. In edit, on a wide screen, the horizon joins the measure page
-    and the goal of a calendar habit goes beside the label. Name and description
-    take a full row each, also in the onboarding. Days 7, 30 and 90 stay in three
-    columns. Two fixes: the horizon shows the dates of the chosen goal, and a habit
-    of a checkpoint shows its period, or a sentence without dates when they cannot
-    be read.
-  - **Dialogs, left:** nothing to write. In the edit of a calendar habit the goal
-    goes beside the description and the labels below (approved on 01-01-2027). By
-    calculation every page fits up to 8 labels; look on screen at that page and at
-    the amounts of a habit to quit with the horizon (350 of 354 px).
-  - **Detail (`detail/`), written and reviewed by reading:** tabs Summary,
-    Progress, History and Plan (calendar habits). Summary has the state, three
-    figures, the horizon, what it feeds and the rules. Progress has the period
-    arrows and the filter button, compliance against the period before, total,
-    times at the ideal, a chart with axis, minimum and ideal, a day map and the
-    best weekdays. History is one list, a row per period, that opens its logs.
-  - **Detail, left:** nothing to write. `detail/` also has the final `habit-summary-dialog.tsx` (with Reactivate) and
-    the filter button in the page of a label and the session plans. Starting
-    files `label-page.tsx` and `router.tsx` had changes of other sessions. The
-    detail dialog of Today has to look the same as now. On screen: the row of tabs
-    on a phone, the axis with large amounts, the day map beside the weekdays and
-    the height of the summary dialog.
+- [ ] `ui`, `web`: **try and check the redesign of Habits** (flows 06 and 07;
+  approved by the owner on 01-01-2027). All of it is on the branch (`5dcaacb6`),
+  pushed without tests by order of the owner: no types, lint, unit tests,
+  end-to-end or browser, only Prettier.
+  - **Done:** the page (sections, cards or list, search by the tabs, Archived as a
+    history with Reactivate), the detail (Summary, Progress, one History), the
+    create and edit dialogs at one size, the summary dialog, and the filter button
+    in every history of a habit and a label. Flow 07, the web docs and the guide
+    say it.
+  - **Look at, on a computer and at 360 px:** the search, which sits after the tabs
+    and not at the right edge; the row of Progress with the period and the filter;
+    the axis of the chart with large amounts; the day map beside the weekdays; the
+    height of the summary dialog; the name page of an edited calendar habit, and the
+    amounts of a habit to quit with the horizon (350 of 354 px by calculation); the
+    onboarding, which shares the name fields; and Today, which has to look the same.
+  - **Run:** types and lint of `web`, the tests of `features/habits`,
+    `features/labels`, `features/today` and `features/onboarding`, of `ui` those of
+    `HabitCard`, `HabitLogRow` and `SearchField`, and of `e2e/`
+    `habit-dialog.no-scroll`, `soft-changes` and `breadcrumbs`.
   - Take the re-export of `habitPlanPath` out of `habit-plan-overview.tsx` once
     Today and Sessions import it from `habit-plan-path.ts`.
   - Find the 4 failures not identified of the docs rules of `ui` (1093 passed, 8
     failed; 2 were a stray folder and 2 timeouts).
-  - Open `HabitSummaryDialog` from Goals, Vision and the page of a label, once it
-    is tested. Update flow 07, `web/docs/frontend-architecture.md` and this file.
-  - Then types, lint, unit tests, docs rules and the end-to-end specs of Habits,
-    and look at every screen on a computer and at 360 px.
+  - Open `HabitSummaryDialog` from the pages that still open the page of a habit,
+    such as Goals and the page of a label.
 - [ ] `repo`: with everything on the branch, run the end-to-end tests, the
   coverage gate, the builds and a code review.
 - [ ] **Owner:** try the board of the vision and the dragging of tasks on a
