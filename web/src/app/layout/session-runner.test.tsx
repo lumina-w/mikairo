@@ -67,7 +67,12 @@ describe('the end of a session (flow 16, step 5)', () => {
 });
 
 describe('the warning before the block ends (flow 16, step 5)', () => {
-  const warning = ['Escribir', expect.stringContaining('alarga el bloque'), 'kairo-session-block'];
+  // The matcher is typed as any, which the lint rules do not let into a call.
+  const warning = [
+    'Escribir',
+    expect.stringContaining('alarga el bloque') as string,
+    'kairo-session-block',
+  ];
 
   it('reaches the device once per end with the app hidden', async () => {
     await runningBlock('hidden', 4 * 60_000);
