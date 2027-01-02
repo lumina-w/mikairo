@@ -217,7 +217,7 @@ function Habits() {
               {
                 key: 'all',
                 items: review.map((entry) => (
-                  <HabitItem key={entry.habit.id} entry={entry} view="list" onOpen={setOpened} />
+                  <HabitItem key={entry.habit.id} entry={entry} view="cards" onOpen={setOpened} />
                 )),
               },
             ]}
